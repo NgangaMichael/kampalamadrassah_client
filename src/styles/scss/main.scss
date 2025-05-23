@@ -1,0 +1,25 @@
+$primary-color: rgb(255, 255, 255);
+
+body {
+    background-color: $primary-color;
+}
+
+.card {
+    border: none;
+}
+
+.card1 {
+    background-color: rgb(251, 229, 233);
+}
+.card2 {
+    background-color: rgb(235, 235, 255);
+}
+.card3 {
+    background-color: rgb(254, 235, 255);
+}
+
+.btn {
+    background-color: purple;
+    color: white;
+    border: none;
+}

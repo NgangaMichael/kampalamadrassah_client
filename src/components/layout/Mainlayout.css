@@ -1,0 +1,51 @@
+/* src/components/layout/MainLayout.css */
+
+/* Remove flexbox since sidebar is position: fixed */
+.layout-container {
+  min-height: 100vh;
+  width: 100vw; /* Use viewport width */
+}
+
+.main-content {
+  margin-left: 250px; /* Same as sidebar width */
+  padding: 20px;
+  min-height: 100vh;
+  width: calc(100vw - 250px); /* Full viewport width minus sidebar */
+  box-sizing: border-box;
+}
+
+/* Ensure Bootstrap containers don't add extra padding */
+.main-content .container-fluid {
+  padding-left: 0;
+  padding-right: 0;
+  max-width: none;
+}
+
+/* Fix Bootstrap row to use full width */
+.main-content .row {
+  margin-left: 0;
+  margin-right: 0;
+  width: 100%;
+}
+
+/* Ensure columns don't have extra padding that breaks layout */
+.main-content [class*="col-"] {
+  padding-left: 15px;
+  padding-right: 15px;
+}
+
+i {
+  color: purple;
+}
+
+.usernametop {
+  color: purple;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .main-content {
+    margin-left: 0;
+    width: 100vw;
+  }
+}
