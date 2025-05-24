@@ -95,7 +95,7 @@ function Dashboard() {
             </div>
           </div>
           <div className='col-md-6'>
-            <div className="card card2">
+            <div className="card card3">
               <div className="card-body">
                 <h6 className="card-title text-muted">Best Performers</h6>
                 <div className=''>

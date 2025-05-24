@@ -6,6 +6,7 @@ import './Sidebar.css';
 const menuItems = [
   { id: 'dashboard', label: 'Dashboard', icon: '📊' },
   { id: 'students', label: 'Students', icon: '👨‍🎓' },
+  { id: 'parents', label: 'Parents', icon: '👨‍👩‍👧‍👦' },
   { id: 'teachers', label: 'Teachers', icon: '👩‍🏫' },
   { id: 'classes', label: 'Classes', icon: '🏫' },
   { id: 'attendance', label: 'Attendance', icon: '📋' },

@@ -7,6 +7,7 @@ import './MainLayout.css';
 import Dashboard from '../../pages/dashboard/Dashboard';
 import Students from '../../pages/Students/Students';
 import Teachers from '../../pages/teachers/Teachers';
+import Parents from '../../pages/parents/Parent';
 // import Classes from '../../pages/Classes/Classes';
 // import Attendance from '../../pages/Attendance/Attendance';
 // import Grades from '../../pages/Grades/Grades';
@@ -21,6 +22,7 @@ function MainLayout() {
     dashboard: <Dashboard />,
     students: <Students />,
     teachers: <Teachers />,
+    parents: <Parents />,
     // classes: <Classes />,
     // attendance: <Attendance />,
     // grades: <Grades />,
