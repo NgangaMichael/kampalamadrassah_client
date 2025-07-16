@@ -1,7 +1,11 @@
 import { useState, useEffect } from 'react';
 import { parentService } from '../../services/api';
+import ParentModal from './ParentModal';
+
 
 export default function Parents() {
+  const [editingParentId, setEditingParentId] = useState(null);
+  const [searchTerm, setSearchTerm] = useState('');
   const [parents, setParents] = useState([]);
   const [form, setForm] = useState({
     username: '',
@@ -43,19 +47,32 @@ export default function Parents() {
   const handleSubmit = async () => {
     setLoading(true);
     setError(null);
+
     try {
-      const newParent = await parentService.createParents(form);
-      setParents((prev) => [...prev, newParent]);
-      setForm({ username: '', email: '', phone: '', address: '', relationshiptostudent: '' }); // Reset form
-      // Optionally close modal
+      if (editingParentId) {
+        // ✅ UPDATE
+        const updatedParent = await parentService.updateParent(editingParentId, form);
+        setParents((prev) =>
+          prev.map((p) => (p.id === editingParentId ? updatedParent : p))
+        );
+      } else {
+        // ✅ CREATE
+        const newParent = await parentService.createParents(form);
+        setParents((prev) => [...prev, newParent]);
+      }
+
+      // ✅ Reset form and editing mode
+      setForm({ username: '', email: '', phone: '', address: '', relationshiptostudent: '' });
+      setEditingParentId(null);
       document.getElementById('closeModalBtn')?.click();
     } catch (err) {
-      setError('Failed to add parent');
-      console.error('Error creating parent:', err);
+      setError(editingParentId ? 'Failed to update parent' : 'Failed to add parent');
+      console.error('Error in parent submit:', err);
     } finally {
       setLoading(false);
     }
   };
+
 
   const handleDelete = async (parentId) => {
     if (window.confirm('Are you sure you want to delete this parent?')) {
@@ -73,6 +90,10 @@ export default function Parents() {
     }
   };
 
+  const filteredParents = parents.filter((p) =>
+    p.username.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
   return (
     <div>
       {error && (
@@ -82,109 +103,36 @@ export default function Parents() {
         </div>
       )}
 
+      <input
+        type="text"
+        className="form-control form-control-sm float-end w-25 mx-1"
+        placeholder="Search by parent name..."
+        value={searchTerm}
+        onChange={(e) => setSearchTerm(e.target.value)}
+      />
+
       <button 
         type="button" 
         className="btn btn-light btn-sm float-end" 
         data-bs-toggle="modal" 
         data-bs-target="#exampleModal"
         disabled={loading}
+        onClick={() => {
+          setForm({ username: '', email: '', phone: '', address: '', relationshiptostudent: '' });
+          setEditingParentId(parent.id);
+        }}
       >
         Add Parent
       </button>
 
-      <div className="modal fade" id="exampleModal" tabIndex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-        <div className="modal-dialog">
-          <div className="modal-content">
-            <div className="modal-header">
-              <h5 className="" id="exampleModalLabel">Add Parent</h5>
-              <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div className="modal-body">
-              <form>
-                <div className="mb-2">
-                  <label htmlFor="name" className="form-label">Name</label>
-                  <input 
-                    type="text" 
-                    className="form-control" 
-                    id="username" 
-                    value={form.username} 
-                    onChange={handleChange} 
-                    disabled={loading}
-                  />
-                </div>
-                <div className="mb-2">
-                  <div className='row'>
-                    <div className='col-md-6'>
-                      <label htmlFor="age" className="form-label">Email</label>
-                      <input 
-                        type="email" 
-                        className="form-control" 
-                        id="email" 
-                        value={form.email} 
-                        onChange={handleChange} 
-                        disabled={loading}
-                      />
-                    </div>
-                    <div className='col-md-6'>
-                      <label htmlFor="grade" className="form-label">Phone</label>
-                      <input 
-                        type="number" 
-                        className="form-control" 
-                        id="phone" 
-                        value={form.phone} 
-                        onChange={handleChange} 
-                        disabled={loading}
-                      />
-                    </div>
-                  </div>
-                </div>
-                
-                <div className="mb-2">
-                  <label htmlFor="parent" className="form-label">Address</label>
-                  <input 
-                    type="text" 
-                    className="form-control" 
-                    id="address" 
-                    value={form.address} 
-                    onChange={handleChange} 
-                    disabled={loading}
-                  />
-                </div>
-                <div className="mb-2">
-                  <label htmlFor="year" className="form-label">Relationship</label>
-                  <input 
-                    type="text" 
-                    className="form-control" 
-                    id="relationshiptostudent" 
-                    value={form.relationshiptostudent} 
-                    onChange={handleChange} 
-                    disabled={loading}
-                  />
-                </div>
-              </form>
-            </div>
-            <div className="modal-footer">
-              <button 
-                type="button" 
-                className="btn btn-sm btn-secondary" 
-                data-bs-dismiss="modal"
-                id="closeModalBtn"
-                disabled={loading}
-              >
-                Close
-              </button>
-              <button 
-                type="button" 
-                className="btn btn-sm btn-primary" 
-                onClick={handleSubmit}
-                disabled={loading}
-              >
-                {loading ? 'Submitting...' : 'Submit'}
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
+
+      <ParentModal
+        form={form}
+        onChange={handleChange}
+        onSubmit={handleSubmit}
+        loading={loading}
+        isEditing={!!editingParentId}
+      />
 
       <h6>Parents List</h6>
       {loading && <div className="text-center">Loading...</div>}
@@ -202,7 +150,7 @@ export default function Parents() {
           </tr>
         </thead>
         <tbody>
-          {parents.map((parent, index) => (
+          {filteredParents.map((parent, index) => (
             <tr key={parent.id || index}>
               <td>{index + 1}</td>
               <td>{parent.username}</td>
@@ -213,7 +161,24 @@ export default function Parents() {
               <td>{parent.createdAt?.substring(0, 10)}</td>
               <td>
                 <i className="fa-solid fa-eye" style={{cursor: 'pointer'}}></i>
-                <i className="fa-solid fa-pen-to-square mx-1" style={{cursor: 'pointer'}}></i>
+                {/* <i className="fa-solid fa-pen-to-square mx-1" style={{cursor: 'pointer'}}></i> */}
+                <i
+                  className="fa-solid fa-pen-to-square mx-1"
+                  style={{ cursor: 'pointer' }}
+                  data-bs-toggle="modal"
+                  data-bs-target="#exampleModal"
+                  onClick={() => {
+                    setForm({
+                      username: parent.username,
+                      email: parent.email,
+                      phone: parent.phone,
+                      address: parent.address,
+                      relationshiptostudent: parent.relationshiptostudent,
+                    });
+                    setEditingParentId(parent.id);
+                  }}
+                ></i>
+
                 <i 
                   className="fa-solid fa-trash" 
                   style={{cursor: 'pointer'}} 

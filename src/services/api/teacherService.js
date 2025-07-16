@@ -19,7 +19,7 @@ export const teacherService = {
   async createTeachers(teacherData) {
     try {
       const payload = {
-        name: teacherData.name,
+        username: teacherData.username,
         email: teacherData.email,
         password: teacherData.password,
         designation: teacherData.designation,
@@ -49,7 +49,7 @@ export const teacherService = {
   async updateTeacher(id, teacherData) {
     try {
       const payload = {
-        name: teacherData.name,
+        username: teacherData.username,
         email: teacherData.email,
         password: teacherData.password,
         designation: teacherData.designation,

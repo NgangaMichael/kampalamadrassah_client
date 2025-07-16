@@ -1,7 +1,12 @@
 import { useState, useEffect } from 'react';
 import { schoolfeeService } from '../../services/api';
+import SchoolfeeModal from './SchoolfeeModal';
+import { studentService, parentService } from '../../services/api';
 
 export default function Schoolfees() {
+  const [students, setStudents] = useState([]);
+  const [parents, setParents] = useState([]);
+  const [editingId, setEditingId] = useState(null); // null means creating, otherwise editing
   const [schoolfees, setSchoolfees] = useState([]);
   const [form, setForm] = useState({
     student: '',
@@ -14,7 +19,6 @@ export default function Schoolfees() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  // Fetch schoolfees from API
   useEffect(() => {
     const fetchSchoolfees = async () => {
       setLoading(true);
@@ -29,9 +33,27 @@ export default function Schoolfees() {
         setLoading(false);
       }
     };
-
     fetchSchoolfees();
   }, []);
+
+    useEffect(() => {
+    const fetchDropdownData = async () => {
+      try {
+        const [studentData, parentData] = await Promise.all([
+          studentService.getAllStudents(),
+          parentService.getAllParents()
+        ]);
+
+        setStudents(studentData);
+        setParents(parentData);
+      } catch (err) {
+        console.error('Error fetching dropdown data:', err);
+      }
+    };
+
+    fetchDropdownData();
+  }, []);
+
 
   const handleChange = (e) => {
     const { id, value } = e.target;
@@ -42,21 +64,32 @@ export default function Schoolfees() {
   };
 
   const handleSubmit = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const newSchoolfee = await schoolfeeService.createSchoolfees(form);
-      setSchoolfees((prev) => [...prev, newSchoolfee]);
-      setForm({ student: '', amount: '', term: '', year: '', parent: '', balance: '' }); // Reset form
-      // Optionally close modal
+  setLoading(true);
+  setError(null);
+
+  try {
+    if (editingId) {
+      const updated = await schoolfeeService.updateSchoolfee(editingId, form);
+        setSchoolfees((prev) =>
+          prev.map((fee) => (fee.id === editingId ? updated : fee))
+        );
+      } else {
+        const newSchoolfee = await schoolfeeService.createSchoolfees(form);
+        setSchoolfees((prev) => [...prev, newSchoolfee]);
+      }
+
+      // Reset form
+      setForm({ student: '', amount: '', term: '', year: '', parent: '', balance: '' });
+      setEditingId(null);
       document.getElementById('closeModalBtn')?.click();
     } catch (err) {
-      setError('Failed to add schoolfee');
-      console.error('Error creating schoolfee:', err);
+      setError(editingId ? 'Failed to update schoolfee' : 'Failed to add schoolfee');
+      console.error('Error submitting schoolfee:', err);
     } finally {
       setLoading(false);
     }
   };
+
 
   const handleDelete = async (schoolfeeId) => {
     if (window.confirm('Are you sure you want to delete this schoolfee?')) {
@@ -83,134 +116,42 @@ export default function Schoolfees() {
         </div>
       )}
 
-      <button 
-        type="button" 
-        className="btn btn-light btn-sm float-end" 
-        data-bs-toggle="modal" 
+      <button
+        className="btn btn-sm btn-light float-end"
+        data-bs-toggle="modal"
         data-bs-target="#exampleModal"
+        onClick={() => {
+          setForm({ student: '', amount: '', term: '', year: '', parent: '', balance: '' });
+          setEditingId(null);
+        }}
         disabled={loading}
       >
         Add Schoolfee
       </button>
 
-      <div className="modal fade" id="exampleModal" tabIndex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-        <div className="modal-dialog">
-          <div className="modal-content">
-            <div className="modal-header">
-              <h5 className="" id="exampleModalLabel">Add Schoolfee</h5>
-              <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div className="modal-body">
-              <form>
-                <div className="mb-2">
-                  <label htmlFor="student" className="form-label">Student</label>
-                  <input 
-                    type="text" 
-                    className="form-control" 
-                    id="student" 
-                    value={form.student} 
-                    onChange={handleChange} 
-                    disabled={loading}
-                  />
-                </div>
-                <div className="mb-2">
-                  <div className='row'>
-                    <div className='col-md-6'>
-                      <label htmlFor="amount" className="form-label">Amount</label>
-                      <input 
-                        type="text" 
-                        className="form-control" 
-                        id="amount" 
-                        value={form.amount} 
-                        onChange={handleChange} 
-                        disabled={loading}
-                      />
-                    </div>
-                    <div className='col-md-6'>
-                      <label htmlFor="term" className="form-label">Term</label>
-                      <input 
-                        type="text" 
-                        className="form-control" 
-                        id="term" 
-                        value={form.term} 
-                        onChange={handleChange} 
-                        disabled={loading}
-                      />
-                    </div>
-                  </div>
-                </div>
-                
-                <div className="mb-2">
-                  <label htmlFor="year" className="form-label">Year</label>
-                  <input 
-                    type="date" 
-                    className="form-control" 
-                    id="year" 
-                    value={form.year} 
-                    onChange={handleChange} 
-                    disabled={loading}
-                  />
-                </div>
-                <div className="mb-2">
-                  <label htmlFor="parent" className="form-label">Parent</label>
-                  <input 
-                    type="text" 
-                    className="form-control" 
-                    id="parent" 
-                    value={form.parent} 
-                    onChange={handleChange} 
-                    disabled={loading}
-                  />
-                </div>
-                <div className="mb-2">
-                  <label htmlFor="balance" className="form-label">Balance</label>
-                  <input 
-                    type="number" 
-                    className="form-control" 
-                    id="balance" 
-                    value={form.balance} 
-                    onChange={handleChange} 
-                    disabled={loading}
-                  />
-                </div>
-              </form>
-            </div>
-            <div className="modal-footer">
-              <button 
-                type="button" 
-                className="btn btn-sm btn-secondary" 
-                data-bs-dismiss="modal"
-                id="closeModalBtn"
-                disabled={loading}
-              >
-                Close
-              </button>
-              <button 
-                type="button" 
-                className="btn btn-sm btn-primary" 
-                onClick={handleSubmit}
-                disabled={loading}
-              >
-                {loading ? 'Submitting...' : 'Submit'}
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
+      <SchoolfeeModal 
+        form={form}
+        handleChange={handleChange}
+        handleSubmit={handleSubmit}
+        loading={loading}
+        students={students}
+        parents={parents}
+      />
 
       <h6>Schoolfees List</h6>
       {loading && <div className="text-center">Loading...</div>}
       <table className="table table-striped">
         <thead>
           <tr>
-            <th scope="col">#</th>
-            <th scope="col">Student</th>
-            <th scope="col">Amount</th>
-            <th scope="col">Term</th>
-            <th scope="col">Year</th>
-            <th scope="col">Parent</th>
-            <th scope="col">Balance</th>
-            <th scope="col">Actions</th>
+            <th>#</th>
+            <th>Student</th>
+            <th>Amount</th>
+            <th>Term</th>
+            <th>Year</th>
+            <th>Parent</th>
+            <th>Balance</th>
+            <th>Created At</th>
+            <th>Actions</th>
           </tr>
         </thead>
         <tbody>
@@ -226,7 +167,26 @@ export default function Schoolfees() {
               <td>{schoolfee.createdAt?.substring(0, 10)}</td>
               <td>
                 <i className="fa-solid fa-eye" style={{cursor: 'pointer'}}></i>
-                <i className="fa-solid fa-pen-to-square mx-1" style={{cursor: 'pointer'}}></i>
+                {/* <i className="fa-solid fa-pen-to-square mx-1" style={{cursor: 'pointer'}}></i> */}
+                
+                  <i
+                  className="fa-solid fa-pen-to-square mx-1"
+                  style={{ cursor: 'pointer' }}
+                  data-bs-toggle="modal"
+                  data-bs-target="#exampleModal"
+                  onClick={() => {
+                    setForm({
+                      student: schoolfee.student,
+                      amount: schoolfee.amount,
+                      term: schoolfee.term,
+                      year: schoolfee.year,
+                      parent: schoolfee.parent,
+                      balance: schoolfee.balance
+                    });
+                    setEditingId(schoolfee.id);
+                  }}
+                ></i>
+
                 <i 
                   className="fa-solid fa-trash" 
                   style={{cursor: 'pointer'}} 
