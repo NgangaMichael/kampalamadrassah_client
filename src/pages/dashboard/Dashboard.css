@@ -1,1 +1,7 @@
 /* src/pages/Dashboard/Dashboard.css */
+.cardt {
+    background-color: rgb(255, 255, 255);
+    border-radius: 1rem;
+    color: purple;
+    padding: 0.2rem;
+}

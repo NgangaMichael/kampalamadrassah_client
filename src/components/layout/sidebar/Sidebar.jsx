@@ -1,53 +1,54 @@
 // src/components/layout/Sidebar/Sidebar.jsx
-import { useState } from 'react';
+import { useLocation, Link } from 'react-router-dom';
 import './Sidebar.css';
+import Cookies from 'js-cookie'; // ← Import js-cookie
 
-// Menu item data - would come from a configuration or state management in a real app
+// Menu item data
 const menuItems = [
-  { id: 'dashboard', label: 'Dashboard', icon: '📊' },
-  { id: 'students', label: 'Students', icon: '👨‍🎓' },
-  { id: 'parents', label: 'Parents', icon: '👨‍👩‍👧‍👦' },
-  { id: 'teachers', label: 'Teachers', icon: '👩‍🏫' },
-  { id: 'classes', label: 'Classes', icon: '🏫' },
-  { id: 'attendance', label: 'Attendance', icon: '📋' },
-  { id: 'grades', label: 'Grades', icon: '🎯' },
-  { id: 'schedule', label: 'Schedule', icon: '📅' },
-  { id: 'settings', label: 'Settings', icon: '⚙️' }
+  { id: 'dashboard', label: 'Dashboard', icon: 'fas fa-chart-bar' },
+  { id: 'students', label: 'Students', icon: 'fas fa-user-graduate' },
+  { id: 'parents', label: 'Parents', icon: 'fas fa-users' },
+  { id: 'teachers', label: 'Teachers', icon: 'fas fa-chalkboard-teacher' },
+  { id: 'subjects', label: 'Subjects', icon: 'fas fa-book' },
+  { id: 'timetable', label: 'Timetable', icon: 'fas fa-calendar-alt' },
+  { id: 'fees', label: 'Fees', icon: 'fas fa-money-bill-wave' },
+  { id: 'grade', label: 'Grade', icon: 'fas fa-clipboard-list' },
+  { id: 'clas', label: 'Class', icon: 'fas fa-school' },
+  { id: 'scores', label: 'Scores', icon: 'fas fa-poll' },
 ];
 
-function Sidebar({ onMenuSelect }) {
-  const [activeItem, setActiveItem] = useState('dashboard');
-  
-  const handleMenuClick = (itemId) => {
-    setActiveItem(itemId);
-    onMenuSelect(itemId);
-  };
-  
+function Sidebar() {
+  const location = useLocation();
+  const username = Cookies.get('username') || 'User';
+  console.log(username)
+
   return (
     <aside className="sidebar">
       <div className="sidebar-header">
-        <h4 className="school-logo">Madrassah</h4>
-      </div>
-      
+        <img src="/logo4.png" className='img-fluid logo' alt="logo" />
+      </div> 
+
       <nav className="sidebar-nav">
         <ul className="menu-list">
-          {menuItems.map((item) => (
-            <li 
-              key={item.id}
-              className={`menu-item ${activeItem === item.id ? 'active' : ''}`}
-              onClick={() => handleMenuClick(item.id)}
-            >
-              <span className="menu-icon">{item.icon}</span>
-              <span className="menu-label">{item.label}</span>
-            </li>
-          ))}
+          {menuItems.map((item) => {
+            const path = `/${item.id}`;
+            const isActive = location.pathname === path;
+            return (
+              <li key={item.id} className={`menu-item ${isActive ? 'active' : ''}`}>
+                <Link to={path} className="menu-link">
+                  <i className={`menu-icon ${item.icon}`}></i>
+                  <span className="menu-label">{item.label}</span>
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       </nav>
-      
+
       <div className="sidebar-footer">
         <div className="user-info">
-          <div className="avatar">👤</div>
-          <div className="user-name">Admin User</div>
+          <div><i className="fa-solid fa-user-tie fa-2x"></i></div>
+          <div className="user-name">{username}</div>
         </div>
       </div>
     </aside>

@@ -1,7 +1,7 @@
 // services/api/clients/apiClient.js
 
 class ApiClient {
-  constructor(baseURL = 'http://localhost:8080/api') {
+  constructor(baseURL = `${import.meta.env.VITE_APP_SERVER_API}`) {
     this.baseURL = baseURL;
   }
 

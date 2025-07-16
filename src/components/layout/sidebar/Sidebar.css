@@ -12,6 +12,13 @@
   transition: width 0.3s ease;
 }
 
+.logo {
+  max-width: 30px;
+  max-height: 30px;
+  /* padding: 0.5rem; Optional: adds space around the image */
+}
+
+
 .sidebar-header {
   padding: 19px;
   border-bottom: 1px solid #e2e4e7;
@@ -29,6 +36,8 @@
   flex: 1;
   padding: 20px 0;
   overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #d1d5db transparent;
 }
 
 .menu-list {
@@ -52,8 +61,16 @@
 
 .menu-item.active {
   background-color: rgb(157, 24, 157);
-  color: white;
   position: relative;
+  color: white; /* <-- Add this line */
+}
+
+.menu-item.active .menu-label {
+  color: white; /* <-- Add this to target the label text */
+}
+
+.menu-item.active .menu-icon {
+  color: white; /* Optional: make the icon white too */
 }
 
 .menu-item.active::before {
@@ -75,6 +92,7 @@
 
 .menu-label {
   font-size: 0.9rem;
+  color: purple;
 }
 
 .sidebar-footer {

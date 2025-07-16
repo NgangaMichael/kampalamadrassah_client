@@ -1,14 +1,15 @@
-import { useState } from 'react'
-import './styles/scss/main.scss'
-import MainLayout from './components/layout/Mainlayout';
+import './styles/scss/main.scss';
+import { BrowserRouter as Router } from 'react-router-dom';
+import AppRoutes from './routes/index.jsx';
 
 function App() {
-
   return (
     <>
-      <MainLayout />
+      <Router>
+        <AppRoutes />
+      </Router>
     </>
-  )
+  );
 }
 
-export default App
+export default App;

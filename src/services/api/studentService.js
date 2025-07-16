@@ -24,6 +24,7 @@ export const studentService = {
         gender: studentData.gender,
         grade: studentData.grade,
         parent: studentData.parent,
+        clas: studentData.clas,
         year: studentData.year
       };
 
@@ -56,6 +57,7 @@ export const studentService = {
         gender: studentData.gender,
         grade: studentData.grade,
         parent: studentData.parent,
+        clas: studentData.clas,
         year: studentData.year
       };
 

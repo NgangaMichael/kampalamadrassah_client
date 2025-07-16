@@ -1,0 +1,42 @@
+import { Route, Routes } from 'react-router-dom';
+import Auth from '../auth/Auth';
+import Loginpage from '../pages/Login';
+import Notfound from '../pages/Notfoundpage';
+import MainLayout from '../components/layout/MainLayout';
+
+import Dashboard from '../pages/dashboard/Dashboard';
+import Students from '../pages/Students/Students';
+import Parents from '../pages/parents/Parent';
+import Teachers from '../pages/teachers/Teachers';
+import Subjects from '../pages/subjects/Subject';
+import Timetables from '../pages/timetable/Timetable';
+import Schoolfees from '../pages/schoolfees/Schoolfees';
+import Grade from '../pages/grades/Grade';
+import Clas from '../pages/clases/Clas';
+import Score from '../pages/scores/Score';
+
+const AppRoutes = () => {
+  return (
+    <Routes>
+      <Route exact path="/" element={<Loginpage />} />
+
+      {/* Protected layout wrapper */}
+      <Route path="/" element={<Auth><MainLayout /></Auth>}>
+        <Route path="dashboard" element={<Dashboard />} />
+        <Route path="students" element={<Students />} />
+        <Route path="parents" element={<Parents />} />
+        <Route path="teachers" element={<Teachers />} />
+        <Route path="subjects" element={<Subjects />} />
+        <Route path="timetable" element={<Timetables />} />
+        <Route path="fees" element={<Schoolfees />} />
+        <Route path="grade" element={<Grade />} />
+        <Route path="clas" element={<Clas />} />
+        <Route path="scores" element={<Score />} />
+      </Route>
+
+      <Route path="*" element={<Notfound />} />
+    </Routes>
+  );
+};
+
+export default AppRoutes;
