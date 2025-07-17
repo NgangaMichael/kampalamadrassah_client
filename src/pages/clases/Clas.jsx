@@ -1,207 +1,162 @@
-import { useState, useEffect } from 'react';
-import { clasService } from '../../services/api';
+import { useState, useEffect } from "react";
+import { clasService, gradeService, teacherService } from "../../services/api";
+import ClasModal from "./ClasModal";
 
 export default function Clas() {
   const [clases, setClases] = useState([]);
+  const [grades, setGrades] = useState([]);
+  const [teachers, setTeachers] = useState([]);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState({
-    clas: '',
-    grade: '',
-    classteacher: '',
-    totalstudents: '',
+    clas: "",
+    grade: "",
+    classteacher: "",
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  // Fetch clases from API
+  // Fetch classes
   useEffect(() => {
-    const fetchClases = async () => {
+    const fetchData = async () => {
       setLoading(true);
-      setError(null);
       try {
-        const data = await clasService.getAllClases();
-        setClases(data);
+        const [classData, gradeData, teacherData] = await Promise.all([
+          clasService.getAllClases(),
+          gradeService.getAllGrades(),
+          teacherService.getAllTeachers(),
+        ]);
+        setClases(classData);
+        setGrades(gradeData);
+        setTeachers(teacherData);
       } catch (err) {
-        setError('Failed to fetch clases');
-        console.error('Error fetching clases:', err);
+        setError("Failed to load data");
+        console.error(err);
       } finally {
         setLoading(false);
       }
     };
-
-    fetchClases();
+    fetchData();
   }, []);
 
   const handleChange = (e) => {
     const { id, value } = e.target;
-    setForm((prev) => ({
-      ...prev,
-      [id]: value
-    }));
+    setForm((prev) => ({ ...prev, [id]: value }));
   };
 
   const handleSubmit = async () => {
     setLoading(true);
-    setError(null);
     try {
-      const newClase = await clasService.createClases(form);
-      setClases((prev) => [...prev, newClase]);
-      setForm({ clas: '', grade: '', classteacher: '', totalstudents: '' }); // Reset form
+      if (editingId) {
+        const updatedClas = await clasService.updateClas(editingId, form);
+        setClases((prev) => prev.map((c) => (c.id === editingId ? updatedClas : c)));
+      } else {
+        const newClas = await clasService.createClases(form);
+        setClases((prev) => [...prev, newClas]);
+      }
+      setForm({ clas: "", grade: "", classteacher: "" });
+      setEditingId(null);
+      document.getElementById("closeModalBtn")?.click();
     } catch (err) {
-      setError('Failed to add clas');
-      console.error('Error creating clas:', err);
+      setError(editingId ? "Failed to update class" : "Failed to add class");
+      console.error(err);
     } finally {
       setLoading(false);
     }
   };
 
-  const handleDelete = async (clasId) => {
-    if (window.confirm('Are you sure you want to delete this clas?')) {
+  const handleDelete = async (id) => {
+    if (window.confirm("Delete this class?")) {
       setLoading(true);
-      setError(null);
       try {
-        await clasService.deleteClas(clasId);
-        setClases((prev) => prev.filter(clas => clas.id !== clasId));
+        await clasService.deleteClas(id);
+        setClases((prev) => prev.filter((c) => c.id !== id));
       } catch (err) {
-        setError('Failed to delete clas');
-        console.error('Error deleting clas:', err);
+        setError("Failed to delete class");
+        console.error(err);
       } finally {
         setLoading(false);
       }
     }
   };
 
+  const filteredClases = clases.filter((c) => c.clas.toLowerCase().includes(searchTerm.toLowerCase()));
+
   return (
     <div>
       {error && (
-        <div className="alert alert-danger alert-dismissible fade show" role="alert">
+        <div className="alert alert-danger alert-dismissible fade show">
           {error}
           <button type="button" className="btn-close" onClick={() => setError(null)}></button>
         </div>
       )}
 
-      <button 
-        type="button" 
-        className="btn btn-light btn-sm float-end" 
-        data-bs-toggle="modal" 
-        data-bs-target="#exampleModal"
-        disabled={loading}
-      >
-        Add Class
-      </button>
+        <input
+          type="text"
+          className="form-control form-control-sm w-25 float-end mx-1"
+          placeholder="Search class..."
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+        /> 
 
-      <div className="modal fade" id="exampleModal" tabIndex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-        <div className="modal-dialog">
-          <div className="modal-content">
-            <div className="modal-header">
-              <h5 className="" id="exampleModalLabel">Add Class</h5>
-              <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div className="modal-body">
-              <form>
-                <div className="mb-2">
-                  <label htmlFor="class" className="form-label">Class</label>
-                  <input 
-                    type="text" 
-                    className="form-control" 
-                    id="clas" 
-                    value={form.clas} 
-                    onChange={handleChange} 
-                    disabled={loading}
-                  />
-                </div>
-                <div className="mb-2">
-                  <div className='row'>
-                    <div className='col-md-6'>
-                      <label htmlFor="grade" className="form-label">Grade</label>
-                      <input 
-                        type="text" 
-                        className="form-control" 
-                        id="grade" 
-                        value={form.grade} 
-                        onChange={handleChange} 
-                        disabled={loading}
-                      />
-                    </div>
-                    <div className='col-md-6'>
-                      <label htmlFor="classteacher" className="form-label">Class Teacher</label>
-                      <input 
-                        type="text" 
-                        className="form-control" 
-                        id="classteacher" 
-                        value={form.classteacher} 
-                        onChange={handleChange} 
-                        disabled={loading}
-                      />
-                    </div>
-                  </div>
-                </div>
-                
-                <div className="mb-2">
-                  <label htmlFor="totalstudents" className="form-label">Total Students</label>
-                  <input 
-                    type="text" 
-                    className="form-control" 
-                    id="totalstudents" 
-                    value={form.totalstudents} 
-                    onChange={handleChange} 
-                    disabled={loading}
-                  />
-                </div>
-              </form>
-            </div>
-            <div className="modal-footer">
-              <button 
-                type="button" 
-                className="btn btn-sm btn-secondary" 
-                data-bs-dismiss="modal"
-                id="closeModalBtn"
-                disabled={loading}
-              >
-                Close
-              </button>
-              <button 
-                type="button" 
-                className="btn btn-sm btn-primary" 
-                onClick={handleSubmit}
-                disabled={loading}
-              >
-                {loading ? 'Submitting...' : 'Submit'}
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
+        <button
+          className="btn btn-sm btn-light float-end "
+          data-bs-toggle="modal"
+          data-bs-target="#clasModal"
+          onClick={() => {
+            setForm({ clas: "", grade: "", classteacher: "" });
+            setEditingId(null);
+          }}
+        >
+          Add Class
+        </button>
 
-      <h6>Parents List</h6>
+      <ClasModal
+        form={form}
+        handleChange={handleChange}
+        handleSubmit={handleSubmit}
+        loading={loading}
+        editingId={editingId}
+        grades={grades}
+        teachers={teachers}
+      />
+
+      <h6>Classes List</h6>
       {loading && <div className="text-center">Loading...</div>}
       <table className="table table-striped">
         <thead>
           <tr>
-            <th scope="col">#</th>
-            <th scope="col">Class</th>
-            <th scope="col">Grade</th>
-            <th scope="col">Class Teacher</th>
-            <th scope="col">Total Students</th>
-            <th scope="col">Actions</th>
+            <th>#</th>
+            <th>Class</th>
+            <th>Grade</th>
+            <th>Class Teacher</th>
+            <th>Total Students</th>
+            <th>Actions</th>
           </tr>
         </thead>
         <tbody>
-          {clases.map((clase, index) => (
-            <tr key={clase.id || index}>
-              <td>{index + 1}</td>
-              <td>{clase.clas}</td>
-              <td>{clase.grade}</td>
-              <td>{clase.classteacher}</td>
-              <td>{clase.totalstudents}</td>
-              <td>{clase.createdAt?.substring(0, 10)}</td>
+          {filteredClases.map((c, i) => (
+            <tr key={c.id}>
+              <td>{i + 1}</td>
+              <td>{c.clas}</td>
+              <td>{c.grade}</td>
+              <td>{c.classteacher}</td>
+              <td>{c.totalstudents}</td>
               <td>
                 <i className="fa-solid fa-eye" style={{cursor: 'pointer'}}></i>
-                <i className="fa-solid fa-pen-to-square mx-1" style={{cursor: 'pointer'}}></i>
-                <i 
-                  className="fa-solid fa-trash" 
-                  style={{cursor: 'pointer'}} 
-                  onClick={() => handleDelete(clase.id)}
+                <i
+                  className="fa-solid fa-pen-to-square mx-1"
+                  data-bs-toggle="modal"
+                  data-bs-target="#clasModal"
+                  style={{ cursor: "pointer" }}
+                  onClick={() => {
+                    setForm({ clas: c.clas, grade: c.grade, classteacher: c.classteacher
+
+                     });
+                    setEditingId(c.id);
+                  }}
                 ></i>
+                <i className="fa-solid fa-trash" style={{ cursor: "pointer" }} onClick={() => handleDelete(c.id)}></i>
               </td>
             </tr>
           ))}

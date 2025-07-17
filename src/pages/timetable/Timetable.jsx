@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'react';
-import { timetableService, subjectService, teacherService } from '../../services/api';
+import { timetableService, subjectService, teacherService, clasService, gradeService } from '../../services/api';
 import TimetableModal from './TimetableModal';
 
 export default function Timetables() {
   const [timetables, setTimetables] = useState([]);
   const [subjects, setSubjects] = useState([]);
   const [teachers, setTeachers] = useState([]);
+  const [classes, setClasses] = useState([]);
+  const [grades, setGrades] = useState([]);
   const [form, setForm] = useState({
-    subject: '', starttime: '', closetime: '', teacher: '', day: '', minutes: ''
+    subject: '', clas: '', grade: '', starttime: '', closetime: '', teacher: '', day: '', minutes: ''
   });
   const [editingId, setEditingId] = useState(null);
   const [search, setSearch] = useState('');
@@ -20,14 +22,18 @@ export default function Timetables() {
       setLoading(true);
       setError(null);
       try {
-        const [tt, subs, tchs] = await Promise.all([
+        const [tt, subs, tchs, cls, grd] = await Promise.all([
           timetableService.getAllTimetables(),
           subjectService.getAllSubjects(),
-          teacherService.getAllTeachers()
+          teacherService.getAllTeachers(),
+          clasService.getAllClases(),
+          gradeService.getAllGrades()
         ]);
         setTimetables(tt);
         setSubjects(subs);
         setTeachers(tchs);
+        setClasses(cls);
+        setGrades(grd);
       } catch (err) {
         setError('Failed load data');
         console.error(err);
@@ -54,7 +60,7 @@ export default function Timetables() {
         const created = await timetableService.createTimetable(form);
         setTimetables(prev => [...prev, created]);
       }
-      setForm({ subject: '', starttime: '', closetime: '', teacher: '', day: '', minutes: '' });
+      setForm({ subject: '', clas: '', grade: '', starttime: '', closetime: '', teacher: '', day: '', minutes: '' });
       setEditingId(null);
       document.getElementById('closeModalBtn')?.click();
     } catch (err) {
@@ -93,26 +99,26 @@ export default function Timetables() {
         </div>
       )}
 
-        <input
-          type="text"
-          className="form-control form-control-sm w-25 float-end mx-1"
-          placeholder="Search by subject"
-          value={search}
-          onChange={e => setSearch(e.target.value)}
-        />
+      <input
+        type="text"
+        className="form-control form-control-sm w-25 float-end mx-1"
+        placeholder="Search by subject"
+        value={search}
+        onChange={e => setSearch(e.target.value)}
+      />
 
-        <button
-          className="btn btn-sm btn-light float-end"
-          data-bs-toggle="modal"
-          data-bs-target="#exampleModal"
-          disabled={loading}
-          onClick={() => {
-            setForm({ subject: '', starttime: '', closetime: '', teacher: '', day: '', minutes: '' });
-            setEditingId(null);
-          }}
-        >
-          Add Timetable
-        </button>
+      <button
+        className="btn btn-sm btn-light float-end"
+        data-bs-toggle="modal"
+        data-bs-target="#exampleModal"
+        disabled={loading}
+        onClick={() => {
+          setForm({ subject: '', clas: '', grade: '', starttime: '', closetime: '', teacher: '', day: '', minutes: '' });
+          setEditingId(null);
+        }}
+      >
+        Add Timetable
+      </button>
 
       <TimetableModal
         form={form}
@@ -122,6 +128,8 @@ export default function Timetables() {
         isEditing={!!editingId}
         subjects={subjects}
         teachers={teachers}
+        classes={classes}
+        grades={grades}
       />
 
       <h6>Timetables List</h6>
@@ -129,7 +137,7 @@ export default function Timetables() {
       <table className="table table-striped">
         <thead>
           <tr>
-            <th>#</th><th>Subject</th><th>Teacher</th><th>Day</th>
+            <th>#</th><th>Subject</th><th>Class</th><th>Grade</th><th>Teacher</th><th>Day</th>
             <th>Start</th><th>Close</th><th>Minutes</th><th>Actions</th>
           </tr>
         </thead>
@@ -138,6 +146,8 @@ export default function Timetables() {
             <tr key={tt.id || i}>
               <td>{i + 1}</td>
               <td>{tt.subject}</td>
+              <td>{tt.clas}</td>
+              <td>{tt.grade}</td>
               <td>{tt.teacher}</td>
               <td>{tt.day}</td>
               <td>{tt.starttime}</td>
@@ -151,7 +161,7 @@ export default function Timetables() {
                   data-bs-toggle="modal"
                   data-bs-target="#exampleModal"
                   onClick={() => {
-                    setForm({ subject: tt.subject, starttime: tt.starttime, closetime: tt.closetime, teacher: tt.teacher, day: tt.day, minutes: tt.minutes });
+                    setForm({ subject: tt.subject, clas: tt.clas, grade: tt.grade, starttime: tt.starttime, closetime: tt.closetime, teacher: tt.teacher, day: tt.day, minutes: tt.minutes });
                     setEditingId(tt.id);
                   }}
                 ></i>

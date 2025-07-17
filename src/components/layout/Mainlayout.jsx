@@ -21,7 +21,7 @@ function MainLayout() {
             <i className="fa-solid fa-bell float-end"></i>
             <i className="fa-solid fa-circle-user float-end mx-3"></i>
             <i className="fa-solid fa-house-user float-end"></i>
-            <h5 className='usernametop'>Michael King</h5>
+            <h5 className='usernametop'>Where Thinkers Become Builders</h5>
           </div>
         </div>
         <hr />

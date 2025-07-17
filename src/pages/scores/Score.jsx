@@ -1,222 +1,165 @@
-import { useState, useEffect } from 'react';
-import { scoreService } from '../../services/api';
+import { useState, useEffect } from "react";
+import { scoreService, studentService, subjectService, gradeService, clasService } from "../../services/api";
+import ScoreModal from "./ScoreModal";
 
 export default function Score() {
   const [scores, setScores] = useState([]);
-  const [form, setForm] = useState({
-    student: '',
-    subject: '',
-    grade: '',
-    clas: '',
-    marks: '',
-  });
+  const [students, setStudents] = useState([]);
+  const [subjects, setSubjects] = useState([]);
+  const [grades, setGrades] = useState([]);
+  const [classes, setClasses] = useState([]);
+  const [form, setForm] = useState({ student: "", subject: "", grade: "", clas: "", marks: "" });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [editingId, setEditingId] = useState(null);
+  const [searchTerm, setSearchTerm] = useState("");
 
-  // Fetch scores from API
+  // Fetch data for dropdowns and scores
   useEffect(() => {
-    const fetchScores = async () => {
+    const fetchData = async () => {
       setLoading(true);
-      setError(null);
       try {
-        const data = await scoreService.getAllScores();
-        setScores(data);
+        const [scoreData, studentData, subjectData, gradeData, classData] = await Promise.all([
+          scoreService.getAllScores(),
+          studentService.getAllStudents(),
+          subjectService.getAllSubjects(),
+          gradeService.getAllGrades(),
+          clasService.getAllClases(),
+        ]);
+        setScores(scoreData);
+        setStudents(studentData);
+        setSubjects(subjectData);
+        setGrades(gradeData);
+        setClasses(classData);
       } catch (err) {
-        setError('Failed to fetch scores');
-        console.error('Error fetching scores:', err);
+        setError("Failed to load data");
+        console.error(err);
       } finally {
         setLoading(false);
       }
     };
-
-    fetchScores();
+    fetchData();
   }, []);
 
   const handleChange = (e) => {
     const { id, value } = e.target;
-    setForm((prev) => ({
-      ...prev,
-      [id]: value
-    }));
+    setForm((prev) => ({ ...prev, [id]: value }));
   };
 
   const handleSubmit = async () => {
     setLoading(true);
-    setError(null);
     try {
-      const newScore = await scoreService.createScores(form);
-      setScores((prev) => [...prev, newScore]);
-      setForm({ student: '', subject: '', grade: '', clas: '', marks: '' }); // Reset form
-      // Optionally close modal
-      document.getElementById('closeModalBtn')?.click();
+      if (editingId) {
+        const updatedScore = await scoreService.updateScore(editingId, form);
+        setScores((prev) => prev.map((s) => (s.id === editingId ? updatedScore : s)));
+      } else {
+        const newScore = await scoreService.createScores(form);
+        setScores((prev) => [...prev, newScore]);
+      }
+      setForm({ student: "", subject: "", grade: "", clas: "", marks: "" });
+      setEditingId(null);
+      document.getElementById("closeModalBtn")?.click();
     } catch (err) {
-      setError('Failed to add score');
-      console.error('Error creating score:', err);
+      setError(editingId ? "Failed to update score" : "Failed to add score");
+      console.error(err);
     } finally {
       setLoading(false);
     }
   };
 
-  const handleDelete = async (scoreId) => {
-    if (window.confirm('Are you sure you want to delete this score?')) {
+  const handleDelete = async (id) => {
+    if (window.confirm("Delete this score?")) {
       setLoading(true);
-      setError(null);
       try {
-        await scoreService.deleteScore(scoreId);
-        setScores((prev) => prev.filter(score => score.id !== scoreId));
+        await scoreService.deleteScore(id);
+        setScores((prev) => prev.filter((s) => s.id !== id));
       } catch (err) {
-        setError('Failed to delete score');
-        console.error('Error deleting score:', err);
+        setError("Failed to delete score");
+        console.error(err);
       } finally {
         setLoading(false);
       }
     }
   };
 
+  const filteredScores = scores.filter((s) => s.student.toLowerCase().includes(searchTerm.toLowerCase()));
+
   return (
     <div>
       {error && (
-        <div className="alert alert-danger alert-dismissible fade show" role="alert">
+        <div className="alert alert-danger alert-dismissible fade show">
           {error}
           <button type="button" className="btn-close" onClick={() => setError(null)}></button>
         </div>
       )}
 
-      <button 
-        type="button" 
-        className="btn btn-light btn-sm float-end" 
-        data-bs-toggle="modal" 
-        data-bs-target="#exampleModal"
-        disabled={loading}
-      >
-        Add Score
-      </button>
+        <input
+          type="text"
+          className="form-control form-control-sm w-25 float-end mx-1"
+          placeholder="Search by student..."
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+        />
 
-      <div className="modal fade" id="exampleModal" tabIndex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-        <div className="modal-dialog">
-          <div className="modal-content">
-            <div className="modal-header">
-              <h5 className="" id="exampleModalLabel">Add Score</h5>
-              <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div className="modal-body">
-              <form>
-                <div className="mb-2">
-                  <label htmlFor="student" className="form-label">Student</label>
-                  <input 
-                    type="text" 
-                    className="form-control" 
-                    id="student" 
-                    value={form.student} 
-                    onChange={handleChange} 
-                    disabled={loading}
-                  />
-                </div>
-                <div className="mb-2">
-                  <div className='row'>
-                    <div className='col-md-6'>
-                      <label htmlFor="subbject" className="form-label">Subject</label>
-                      <input 
-                        type="text" 
-                        className="form-control" 
-                        id="subject" 
-                        value={form.subject} 
-                        onChange={handleChange} 
-                        disabled={loading}
-                      />
-                    </div>
-                    <div className='col-md-6'>
-                      <label htmlFor="grade" className="form-label">Grade</label>
-                      <input 
-                        type="text" 
-                        className="form-control" 
-                        id="grade" 
-                        value={form.grade} 
-                        onChange={handleChange} 
-                        disabled={loading}
-                      />
-                    </div>
-                  </div>
-                </div>
-                
-                <div className="mb-2">
-                  <label htmlFor="class" className="form-label">Class</label>
-                  <input 
-                    type="text" 
-                    className="form-control" 
-                    id="clas" 
-                    value={form.clas} 
-                    onChange={handleChange} 
-                    disabled={loading}
-                  />
-                </div>
-                <div className="mb-2">
-                  <label htmlFor="marks" className="form-label">Marks</label>
-                  <input 
-                    type="text" 
-                    className="form-control" 
-                    id="marks" 
-                    value={form.marks} 
-                    onChange={handleChange} 
-                    disabled={loading}
-                  />
-                </div>
-              </form>
-            </div>
-            <div className="modal-footer">
-              <button 
-                type="button" 
-                className="btn btn-sm btn-secondary" 
-                data-bs-dismiss="modal"
-                id="closeModalBtn"
-                disabled={loading}
-              >
-                Close
-              </button>
-              <button 
-                type="button" 
-                className="btn btn-sm btn-primary" 
-                onClick={handleSubmit}
-                disabled={loading}
-              >
-                {loading ? 'Submitting...' : 'Submit'}
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
+        <button
+          className="btn btn-sm btn-light float-end"
+          data-bs-toggle="modal"
+          data-bs-target="#scoreModal"
+          onClick={() => {
+            setForm({ student: "", subject: "", grade: "", clas: "", marks: "" });
+            setEditingId(null);
+          }}
+        >
+          Add Score
+        </button>
+
+      <ScoreModal
+        form={form}
+        handleChange={handleChange}
+        handleSubmit={handleSubmit}
+        loading={loading}
+        editingId={editingId}
+        students={students}
+        subjects={subjects}
+        grades={grades}
+        classes={classes}
+      />
 
       <h6>Scores List</h6>
       {loading && <div className="text-center">Loading...</div>}
       <table className="table table-striped">
         <thead>
           <tr>
-            <th scope="col">#</th>
-            <th scope="col">Student</th>
-            <th scope="col">Subject</th>
-            <th scope="col">Grade</th>
-            <th scope="col">Class</th>
-            <th scope="col">Marks</th>
+            <th>#</th>
+            <th>Student</th>
+            <th>Subject</th>
+            <th>Grade</th>
+            <th>Class</th>
+            <th>Marks</th>
+            <th>Actions</th>
           </tr>
         </thead>
         <tbody>
-          {scores.map((score, index) => (
-            <tr key={score.id || index}>
-              <td>{index + 1}</td>
-              <td>{score.student}</td>
-              <td>{score.subject}</td>
-              <td>{score.grade}</td>
-              <td>{score.clas}</td>
-              <td>{score.marks}</td>
-              <td>{score.createdAt?.substring(0, 10)}</td>
+          {filteredScores.map((s, i) => (
+            <tr key={s.id}>
+              <td>{i + 1}</td>
+              <td>{s.student}</td>
+              <td>{s.subject}</td>
+              <td>{s.grade}</td>
+              <td>{s.clas}</td>
+              <td>{s.marks}</td>
               <td>
-                <i className="fa-solid fa-eye" style={{cursor: 'pointer'}}></i>
-                <i className="fa-solid fa-pen-to-square mx-1" style={{cursor: 'pointer'}}></i>
-                <i 
-                  className="fa-solid fa-trash" 
-                  style={{cursor: 'pointer'}} 
-                  onClick={() => handleDelete(score.id)}
+                <i
+                  className="fa-solid fa-pen-to-square mx-1"
+                  data-bs-toggle="modal"
+                  data-bs-target="#scoreModal"
+                  style={{ cursor: "pointer" }}
+                  onClick={() => {
+                    setForm({ student: s.student, subject: s.subject, grade: s.grade, clas: s.clas, marks: s.marks });
+                    setEditingId(s.id);
+                  }}
                 ></i>
+                <i className="fa-solid fa-trash" style={{ cursor: "pointer" }} onClick={() => handleDelete(s.id)}></i>
               </td>
             </tr>
           ))}

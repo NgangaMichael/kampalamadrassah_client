@@ -20,7 +20,9 @@ export const subjectService = {
     try {
       const payload = {
         subjectname: subjectData.subjectname,
-        teacher: subjectData.teacher
+        teacher: subjectData.teacher,
+        clas: subjectData.clas,
+        grade: subjectData.grade
       };
 
       console.log('Creating subject:', payload);
@@ -48,7 +50,9 @@ export const subjectService = {
     try {
       const payload = {
         subjectname: subjectData.subjectname,
-        teacher: subjectData.teacher
+        teacher: subjectData.teacher,
+        clas: subjectData.clas,
+        grade: subjectData.grade
       };
 
       console.log('Updating subject:', payload);

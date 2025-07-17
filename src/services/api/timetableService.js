@@ -20,6 +20,8 @@ export const timetableService = {
     try {
       const payload = {
         subject: timetableData.subject,
+        clas: timetableData.clas,
+        grade: timetableData.grade,
         starttime: timetableData.starttime,
         closetime: timetableData.closetime,
         teacher: timetableData.teacher,
@@ -52,6 +54,8 @@ export const timetableService = {
     try {
       const payload = {
         subject: timetableData.subject,
+        clas: timetableData.clas,
+        grade: timetableData.grade,
         starttime: timetableData.starttime,
         closetime: timetableData.closetime,
         teacher: timetableData.teacher,

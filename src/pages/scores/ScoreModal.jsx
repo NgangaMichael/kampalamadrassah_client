@@ -1,0 +1,116 @@
+import React from "react";
+
+export default function ScoreModal({ form, handleChange, handleSubmit, loading, editingId, students, subjects, grades, classes }) {
+  return (
+    <div className="modal fade" id="scoreModal" tabIndex="-1" aria-labelledby="scoreModalLabel" aria-hidden="true">
+      <div className="modal-dialog">
+        <div className="modal-content">
+          <div className="modal-header">
+            <h5 className="modal-title">{editingId ? "Edit Score" : "Add Score"}</h5>
+            <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div className="modal-body">
+            <form>
+              {/* Student Dropdown */}
+              <div className="mb-2">
+                <label htmlFor="student" className="form-label">Student</label>
+                <select
+                  id="student"
+                  className="form-select"
+                  value={form.student}
+                  onChange={handleChange}
+                  disabled={loading}
+                >
+                  <option value="">Select Student</option>
+                  {students.map((student) => (
+                    <option key={student.id} value={student.name}>
+                      {student.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Subject Dropdown */}
+              <div className="mb-2">
+                <label htmlFor="subject" className="form-label">Subject</label>
+                <select
+                  id="subject"
+                  className="form-select"
+                  value={form.subject}
+                  onChange={handleChange}
+                  disabled={loading}
+                >
+                  <option value="">Select Subject</option>
+                  {subjects.map((subject) => (
+                    <option key={subject.id} value={subject.subjectname}>
+                      {subject.subjectname}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Grade Dropdown */}
+              <div className="mb-2">
+                <label htmlFor="grade" className="form-label">Grade</label>
+                <select
+                  id="grade"
+                  className="form-select"
+                  value={form.grade}
+                  onChange={handleChange}
+                  disabled={loading}
+                >
+                  <option value="">Select Grade</option>
+                  {grades.map((grade) => (
+                    <option key={grade.id} value={grade.gradename}>
+                      {grade.gradename}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Class Dropdown */}
+              <div className="mb-2">
+                <label htmlFor="clas" className="form-label">Class</label>
+                <select
+                  id="clas"
+                  className="form-select"
+                  value={form.clas}
+                  onChange={handleChange}
+                  disabled={loading}
+                >
+                  <option value="">Select Class</option>
+                  {classes.map((c) => (
+                    <option key={c.id} value={c.clas}>
+                      {c.clas}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Marks Input */}
+              <div className="mb-2">
+                <label htmlFor="marks" className="form-label">Marks</label>
+                <input
+                  type="number"
+                  className="form-control"
+                  id="marks"
+                  value={form.marks}
+                  onChange={handleChange}
+                  disabled={loading}
+                />
+              </div>
+            </form>
+          </div>
+          <div className="modal-footer">
+            <button type="button" className="btn btn-sm btn-secondary" data-bs-dismiss="modal" id="closeModalBtn">
+              Close
+            </button>
+            <button type="button" className="btn btn-sm btn-primary" onClick={handleSubmit} disabled={loading}>
+              {loading ? "Submitting..." : editingId ? "Update" : "Submit"}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

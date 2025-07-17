@@ -1,14 +1,24 @@
-export default function TimetableModal({ form, onChange, onSubmit, loading, isEditing, subjects, teachers }) {
+export default function TimetableModal({
+  form,
+  onChange,
+  onSubmit,
+  loading,
+  isEditing,
+  subjects,
+  teachers,
+  classes,
+  grades
+}) {
   return (
     <div className="modal fade" id="exampleModal" tabIndex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
       <div className="modal-dialog">
         <div className="modal-content">
-          
+
           <div className="modal-header">
             <h5 className="modal-title" id="exampleModalLabel">{isEditing ? 'Update Timetable' : 'Add Timetable'}</h5>
             <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
-          
+
           <div className="modal-body">
             <form>
               {/* Subject dropdown */}
@@ -24,6 +34,40 @@ export default function TimetableModal({ form, onChange, onSubmit, loading, isEd
                   <option value="">Select Subject</option>
                   {subjects.map((s) => (
                     <option key={s.id} value={s.subjectname}>{s.subjectname}</option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Class dropdown */}
+              <div className="mb-2">
+                <label htmlFor="clas" className="form-label">Class</label>
+                <select
+                  id="clas"
+                  className="form-select form-select-sm"
+                  value={form.clas}
+                  onChange={onChange}
+                  disabled={loading}
+                >
+                  <option value="">Select Class</option>
+                  {classes.map((c) => (
+                    <option key={c.id} value={c.clas}>{c.clas}</option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Grade dropdown */}
+              <div className="mb-2">
+                <label htmlFor="grade" className="form-label">Grade</label>
+                <select
+                  id="grade"
+                  className="form-select form-select-sm"
+                  value={form.grade}
+                  onChange={onChange}
+                  disabled={loading}
+                >
+                  <option value="">Select Grade</option>
+                  {grades.map((g) => (
+                    <option key={g.id} value={g.gradename}>{g.gradename}</option>
                   ))}
                 </select>
               </div>
@@ -102,7 +146,7 @@ export default function TimetableModal({ form, onChange, onSubmit, loading, isEd
               </div>
             </form>
           </div>
-          
+
           <div className="modal-footer">
             <button type="button" className="btn btn-sm btn-secondary" data-bs-dismiss="modal" id="closeModalBtn" disabled={loading}>Close</button>
             <button type="button" className="btn btn-sm btn-primary" onClick={onSubmit} disabled={loading}>

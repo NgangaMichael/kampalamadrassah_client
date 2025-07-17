@@ -1,28 +1,34 @@
 import { useEffect, useState } from 'react';
-import { subjectService, teacherService } from '../../services/api';
+import { subjectService, teacherService, clasService, gradeService } from '../../services/api';
 import SubjectModal from './SubjectModal';
 
 export default function Subjects() {
   const [subjects, setSubjects] = useState([]);
   const [teachers, setTeachers] = useState([]);
-  const [form, setForm] = useState({ subjectname: '', teacher: '' });
+  const [classes, setClasses] = useState([]);
+  const [grades, setGrades] = useState([]);
+  const [form, setForm] = useState({ subjectname: '', teacher: '', clas: '', grade: '' });
   const [editingId, setEditingId] = useState(null);
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  // Fetch subjects & teachers
+  // Fetch subjects, teachers, classes, grades
   useEffect(() => {
     const fetchData = async () => {
       setLoading(true);
       setError(null);
       try {
-        const [subjectData, teacherData] = await Promise.all([
+        const [subjectData, teacherData, classData, gradeData] = await Promise.all([
           subjectService.getAllSubjects(),
-          teacherService.getAllTeachers()
+          teacherService.getAllTeachers(),
+          clasService.getAllClases(),
+          gradeService.getAllGrades()
         ]);
         setSubjects(subjectData);
         setTeachers(teacherData);
+        setClasses(classData);
+        setGrades(gradeData);
       } catch (err) {
         setError('Failed to fetch data');
         console.error(err);
@@ -50,7 +56,7 @@ export default function Subjects() {
         setSubjects((prev) => [...prev, created]);
       }
 
-      setForm({ subjectname: '', teacher: '' });
+      setForm({ subjectname: '', teacher: '', clas: '', grade: '' });
       setEditingId(null);
       document.getElementById('closeModalBtn')?.click();
     } catch (err) {
@@ -89,26 +95,26 @@ export default function Subjects() {
         </div>
       )}
 
-        <input
-          type="text"
-          className="form-control form-control-sm w-25 float-end mx-1"
-          placeholder="Search subject"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
+      <input
+        type="text"
+        className="form-control form-control-sm w-25 float-end mx-1"
+        placeholder="Search subject"
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+      />
 
-        <button
-          className="btn btn-sm btn-light float-end"
-          data-bs-toggle="modal"
-          data-bs-target="#exampleModal"
-          onClick={() => {
-            setForm({ subjectname: '', teacher: '' });
-            setEditingId(null);
-          }}
-          disabled={loading}
-        >
-          Add Subject
-        </button>
+      <button
+        className="btn btn-sm btn-light float-end"
+        data-bs-toggle="modal"
+        data-bs-target="#exampleModal"
+        onClick={() => {
+          setForm({ subjectname: '', teacher: '', clas: '', grade: '' });
+          setEditingId(null);
+        }}
+        disabled={loading}
+      >
+        Add Subject
+      </button>
 
       <SubjectModal
         form={form}
@@ -117,6 +123,8 @@ export default function Subjects() {
         loading={loading}
         isEditing={!!editingId}
         teachers={teachers}
+        classes={classes}
+        grades={grades}
       />
 
       <h6>Subjects List</h6>
@@ -127,6 +135,8 @@ export default function Subjects() {
             <th>#</th>
             <th>Subject</th>
             <th>Teacher</th>
+            <th>Class</th>
+            <th>Grade</th>
             <th>Date</th>
             <th>Actions</th>
           </tr>
@@ -137,6 +147,8 @@ export default function Subjects() {
               <td>{index + 1}</td>
               <td>{subject.subjectname}</td>
               <td>{subject.teacher}</td>
+              <td>{subject.clas}</td>
+              <td>{subject.grade}</td>
               <td>{subject.createdAt?.substring(0, 10)}</td>
               <td>
                 <i className="fa-solid fa-eye" style={{ cursor: 'pointer' }}></i>
@@ -146,7 +158,12 @@ export default function Subjects() {
                   data-bs-toggle="modal"
                   data-bs-target="#exampleModal"
                   onClick={() => {
-                    setForm({ subjectname: subject.subjectname, teacher: subject.teacher });
+                    setForm({
+                      subjectname: subject.subjectname,
+                      teacher: subject.teacher,
+                      clas: subject.clas,
+                      grade: subject.grade
+                    });
                     setEditingId(subject.id);
                   }}
                 ></i>

@@ -22,7 +22,6 @@ export const clasService = {
         clas: clasData.clas,
         grade: clasData.grade,
         classteacher: clasData.classteacher,
-        totalstudents: clasData.totalstudents
     };
 
       console.log('Creating clas:', payload);
@@ -52,7 +51,6 @@ export const clasService = {
         clas: clasData.clas,
         grade: clasData.grade,
         classteacher: clasData.classteacher,
-        totalstudents: clasData.totalstudents
       };
 
       console.log('Updating clas:', payload);
