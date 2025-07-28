@@ -1,16 +1,18 @@
 import { useEffect, useState } from 'react';
 import { timetableService, subjectService, teacherService, clasService, gradeService } from '../../services/api';
 import TimetableModal from './TimetableModal';
+import { useAuth } from '../../context/AuthContext';
 
 export default function Timetables() {
+  const { user } = useAuth();
+  const madrasahId = user?.madrasahId;
+
   const [timetables, setTimetables] = useState([]);
   const [subjects, setSubjects] = useState([]);
   const [teachers, setTeachers] = useState([]);
   const [classes, setClasses] = useState([]);
   const [grades, setGrades] = useState([]);
-  const [form, setForm] = useState({
-    subject: '', clas: '', grade: '', starttime: '', closetime: '', teacher: '', day: '', minutes: ''
-  });
+  const [form, setForm] = useState({ subject: '', clas: '', grade: '', starttime: '', closetime: '', teacher: '', day: '', minutes: '', madrasahid: madrasahId });
   const [editingId, setEditingId] = useState(null);
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(false);
@@ -60,7 +62,7 @@ export default function Timetables() {
         const created = await timetableService.createTimetable(form);
         setTimetables(prev => [...prev, created]);
       }
-      setForm({ subject: '', clas: '', grade: '', starttime: '', closetime: '', teacher: '', day: '', minutes: '' });
+      setForm({ subject: '', clas: '', grade: '', starttime: '', closetime: '', teacher: '', day: '', minutes: '', madrasahid: madrasahId });
       setEditingId(null);
       document.getElementById('closeModalBtn')?.click();
     } catch (err) {
@@ -113,7 +115,7 @@ export default function Timetables() {
         data-bs-target="#exampleModal"
         disabled={loading}
         onClick={() => {
-          setForm({ subject: '', clas: '', grade: '', starttime: '', closetime: '', teacher: '', day: '', minutes: '' });
+          setForm({ subject: '', clas: '', grade: '', starttime: '', closetime: '', teacher: '', day: '', minutes: '', madrasahid: madrasahId });
           setEditingId(null);
         }}
       >

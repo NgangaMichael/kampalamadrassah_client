@@ -1,5 +1,6 @@
 // src/components/layout/Sidebar/Sidebar.jsx
 import { useLocation, Link } from 'react-router-dom';
+import { useAuth } from '../../../context/AuthContext';
 import './Sidebar.css';
 import Cookies from 'js-cookie'; // ← Import js-cookie
 
@@ -15,11 +16,15 @@ const menuItems = [
   { id: 'grade', label: 'Grade', icon: 'fas fa-clipboard-list' },
   { id: 'clas', label: 'Class', icon: 'fas fa-school' },
   { id: 'scores', label: 'Scores', icon: 'fas fa-poll' },
+  { id: 'madrasah', label: 'Madrasahs', icon: 'fa-solid fa-mosque' },
 ];
 
 function Sidebar() {
+
+  const { user } = useAuth();
+  const username = user?.username;
+
   const location = useLocation();
-  const username = Cookies.get('username') || 'User';
   console.log(username)
 
   return (
@@ -47,8 +52,7 @@ function Sidebar() {
 
       <div className="sidebar-footer">
         <div className="user-info">
-          <div><i className="fa-solid fa-user-tie fa-2x"></i></div>
-          <div className="user-name">{username}</div>
+          <div className="user-name"><i className="fa-solid fa-user-tie fa-2x"></i> <span className='mx-2 fw-bold'>{username}</span></div>
         </div>
       </div>
     </aside>

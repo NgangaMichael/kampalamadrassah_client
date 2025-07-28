@@ -25,7 +25,8 @@ export const studentService = {
         grade: studentData.grade,
         parent: studentData.parent,
         clas: studentData.clas,
-        year: studentData.year
+        year: studentData.year,
+        madrasahid: studentData.madrasahid
       };
 
       console.log('Creating student:', payload);

@@ -1,9 +1,12 @@
 import { useState, useEffect } from 'react';
 import { parentService } from '../../services/api';
 import ParentModal from './ParentModal';
-
+import { useAuth } from '../../context/AuthContext';
 
 export default function Parents() {
+  const { user } = useAuth();
+  const madrasahId = user?.madrasahId;
+
   const [editingParentId, setEditingParentId] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [parents, setParents] = useState([]);
@@ -13,6 +16,7 @@ export default function Parents() {
     phone: '',
     address: '',
     relationshiptostudent: '',
+    madrasahid: madrasahId
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -62,7 +66,7 @@ export default function Parents() {
       }
 
       // ✅ Reset form and editing mode
-      setForm({ username: '', email: '', phone: '', address: '', relationshiptostudent: '' });
+      setForm({ username: '', email: '', phone: '', address: '', relationshiptostudent: '', madrasahid: madrasahId });
       setEditingParentId(null);
       document.getElementById('closeModalBtn')?.click();
     } catch (err) {
@@ -118,7 +122,7 @@ export default function Parents() {
         data-bs-target="#exampleModal"
         disabled={loading}
         onClick={() => {
-          setForm({ username: '', email: '', phone: '', address: '', relationshiptostudent: '' });
+          setForm({ username: '', email: '', phone: '', address: '', relationshiptostudent: '', madrasahid: madrasahId });
           setEditingParentId(parent.id);
         }}
       >

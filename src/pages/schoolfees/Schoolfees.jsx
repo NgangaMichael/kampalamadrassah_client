@@ -2,8 +2,12 @@ import { useState, useEffect } from 'react';
 import { schoolfeeService } from '../../services/api';
 import SchoolfeeModal from './SchoolfeeModal';
 import { studentService, parentService } from '../../services/api';
+import { useAuth } from '../../context/AuthContext';
 
 export default function Schoolfees() {
+  const { user } = useAuth();
+  const madrasahId = user?.madrasahId;
+
   const [students, setStudents] = useState([]);
   const [parents, setParents] = useState([]);
   const [editingId, setEditingId] = useState(null); // null means creating, otherwise editing
@@ -14,7 +18,8 @@ export default function Schoolfees() {
     term: '',
     year: '',
     parent: '',
-    balance: ''
+    balance: '',
+    madrasahid: madrasahId
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -79,7 +84,7 @@ export default function Schoolfees() {
       }
 
       // Reset form
-      setForm({ student: '', amount: '', term: '', year: '', parent: '', balance: '' });
+      setForm({ student: '', amount: '', term: '', year: '', parent: '', balance: '', madrasahid: madrasahId });
       setEditingId(null);
       document.getElementById('closeModalBtn')?.click();
     } catch (err) {
@@ -121,7 +126,7 @@ export default function Schoolfees() {
         data-bs-toggle="modal"
         data-bs-target="#exampleModal"
         onClick={() => {
-          setForm({ student: '', amount: '', term: '', year: '', parent: '', balance: '' });
+          setForm({ student: '', amount: '', term: '', year: '', parent: '', balance: '', madrasahid: madrasahId });
           setEditingId(null);
         }}
         disabled={loading}

@@ -1,13 +1,17 @@
 import { useEffect, useState } from 'react';
 import { subjectService, teacherService, clasService, gradeService } from '../../services/api';
 import SubjectModal from './SubjectModal';
+import { useAuth } from '../../context/AuthContext';
 
 export default function Subjects() {
+  const { user } = useAuth();
+  const madrasahId = user?.madrasahId;
+
   const [subjects, setSubjects] = useState([]);
   const [teachers, setTeachers] = useState([]);
   const [classes, setClasses] = useState([]);
   const [grades, setGrades] = useState([]);
-  const [form, setForm] = useState({ subjectname: '', teacher: '', clas: '', grade: '' });
+  const [form, setForm] = useState({ subjectname: '', teacher: '', clas: '', grade: '', madrasahid: madrasahId });
   const [editingId, setEditingId] = useState(null);
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(false);
@@ -56,7 +60,7 @@ export default function Subjects() {
         setSubjects((prev) => [...prev, created]);
       }
 
-      setForm({ subjectname: '', teacher: '', clas: '', grade: '' });
+      setForm({ subjectname: '', teacher: '', clas: '', grade: '', madrasahid: madrasahId });
       setEditingId(null);
       document.getElementById('closeModalBtn')?.click();
     } catch (err) {
@@ -108,7 +112,7 @@ export default function Subjects() {
         data-bs-toggle="modal"
         data-bs-target="#exampleModal"
         onClick={() => {
-          setForm({ subjectname: '', teacher: '', clas: '', grade: '' });
+          setForm({ subjectname: '', teacher: '', clas: '', grade: '', madrasahid: madrasahId });
           setEditingId(null);
         }}
         disabled={loading}

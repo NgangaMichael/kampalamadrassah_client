@@ -26,7 +26,8 @@ export const timetableService = {
         closetime: timetableData.closetime,
         teacher: timetableData.teacher,
         day: timetableData.day,
-        minutes: timetableData.minutes
+        minutes: timetableData.minutes,
+        madrasahid: timetableData.madrasahid
       };
 
       console.log('Creating timetable:', payload);

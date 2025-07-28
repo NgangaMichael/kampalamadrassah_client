@@ -23,7 +23,8 @@ export const parentService = {
         email: parentData.email,
         phone: parentData.phone,
         address: parentData.address,
-        relationshiptostudent: parentData.relationshiptostudent
+        relationshiptostudent: parentData.relationshiptostudent,
+        madrasahid: parentData.madrasahid
       };
 
       console.log('Creating parent:', payload);

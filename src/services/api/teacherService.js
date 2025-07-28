@@ -23,6 +23,7 @@ export const teacherService = {
         email: teacherData.email,
         password: teacherData.password,
         designation: teacherData.designation,
+        madrasahid: teacherData.madrasahid
       };
 
       console.log('Creating teacher:', payload);

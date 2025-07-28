@@ -20,7 +20,8 @@ export const gradeService = {
     try {
       const payload = {
         gradename: gradeData.gradename,
-        fees: gradeData.fees
+        fees: gradeData.fees,
+        madrasahid: gradeData.madrasahid
       };
 
       console.log('Creating grade:', payload);

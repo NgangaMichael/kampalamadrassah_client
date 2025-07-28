@@ -24,7 +24,8 @@ export const schoolfeeService = {
         term: schoolfeeData.term,
         year: schoolfeeData.year,
         parent: schoolfeeData.parent,
-        balance: schoolfeeData.balance
+        balance: schoolfeeData.balance,
+        madrasahid: schoolfeeData.madrasahid
       };
 
       console.log('Creating schoolfee:', payload);

@@ -1,8 +1,12 @@
 import { useState, useEffect } from "react";
 import { clasService, gradeService, teacherService } from "../../services/api";
 import ClasModal from "./ClasModal";
+import { useAuth } from '../../context/AuthContext';
 
 export default function Clas() {
+  const { user } = useAuth();
+  const madrasahId = user?.madrasahId;
+
   const [clases, setClases] = useState([]);
   const [grades, setGrades] = useState([]);
   const [teachers, setTeachers] = useState([]);
@@ -12,6 +16,7 @@ export default function Clas() {
     clas: "",
     grade: "",
     classteacher: "",
+    madrasahid: madrasahId
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -54,7 +59,7 @@ export default function Clas() {
         const newClas = await clasService.createClases(form);
         setClases((prev) => [...prev, newClas]);
       }
-      setForm({ clas: "", grade: "", classteacher: "" });
+      setForm({ clas: "", grade: "", classteacher: "", madrasahid: madrasahId });
       setEditingId(null);
       document.getElementById("closeModalBtn")?.click();
     } catch (err) {
@@ -104,7 +109,7 @@ export default function Clas() {
           data-bs-toggle="modal"
           data-bs-target="#clasModal"
           onClick={() => {
-            setForm({ clas: "", grade: "", classteacher: "" });
+            setForm({ clas: "", grade: "", classteacher: "", madrasahid: madrasahId});
             setEditingId(null);
           }}
         >

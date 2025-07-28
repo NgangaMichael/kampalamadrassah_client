@@ -1,10 +1,14 @@
 import { useState, useEffect } from 'react';
 import { teacherService } from '../../services/api';
 import TeacherModal from './TeacherModal';
+import { useAuth } from '../../context/AuthContext';
 
 export default function Teachers() {
+  const { user } = useAuth();
+  const madrasahId = user?.madrasahId;
+
   const [teachers, setTeachers] = useState([]);
-  const [form, setForm] = useState({ username: '', email: '', password: '', designation: '' });
+  const [form, setForm] = useState({ username: '', email: '', password: '', designation: '', madrasahid: madrasahId });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [editingId, setEditingId] = useState(null);
@@ -47,7 +51,7 @@ export default function Teachers() {
         setTeachers((prev) => [...prev, created]);
       }
 
-      setForm({ username: '', email: '', password: '', designation: '' });
+      setForm({ username: '', email: '', password: '', designation: '', madrasahid: madrasahId });
       setEditingId(null);
       document.getElementById('closeModalBtn')?.click();
     } catch (err) {
@@ -101,7 +105,7 @@ export default function Teachers() {
           data-bs-target="#exampleModal"
           disabled={loading}
           onClick={() => {
-            setForm({ username: '', email: '', password: '', designation: '' });
+            setForm({ username: '', email: '', password: '', designation: '', madrasahid: madrasahId });
             setEditingId(null);
           }}
         >

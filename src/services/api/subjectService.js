@@ -22,7 +22,8 @@ export const subjectService = {
         subjectname: subjectData.subjectname,
         teacher: subjectData.teacher,
         clas: subjectData.clas,
-        grade: subjectData.grade
+        grade: subjectData.grade,
+        madrasahid: subjectData.madrasahid
       };
 
       console.log('Creating subject:', payload);

@@ -23,7 +23,8 @@ export const scoreService = {
         subject: scoreData.subject,
         grade: scoreData.grade,
         clas: scoreData.clas,
-        marks: scoreData.marks
+        marks: scoreData.marks,
+        madrasahid: scoreData.madrasahid
       };
 
       console.log('Creating score:', payload);

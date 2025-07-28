@@ -4,8 +4,12 @@ import { parentService } from '../../services/api';
 import { gradeService } from '../../services/api';
 import { clasService } from '../../services/api';
 import StudentModal from './StudentModal';
+import { useAuth } from '../../context/AuthContext';
 
 export default function Students() {
+  const { user } = useAuth();
+  const madrasahId = user?.madrasahId;
+
   const [searchTerm, setSearchTerm] = useState('');
   const [editingStudentId, setEditingStudentId] = useState(null);
   const [students, setStudents] = useState([]);
@@ -16,7 +20,8 @@ export default function Students() {
     grade: '',
     parent: '',
     clas: '',
-    year: ''
+    year: '',
+    madrasahid: madrasahId
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -86,7 +91,7 @@ export default function Students() {
     }
 
     // Reset state
-    setForm({ name: '', age: '', gender: '', grade: '', parent: '', clas: '', year: '' });
+    setForm({ name: '', age: '', gender: '', grade: '', parent: '', clas: '', year: '', madrasahid: madrasahId });
     setEditingStudentId(null);
     document.getElementById('closeModalBtn')?.click();
   } catch (err) {
@@ -136,7 +141,7 @@ export default function Students() {
         data-bs-target="#exampleModal"
         disabled={loading}
         onClick={() => {
-          setForm({ name: '', age: '', gender: '', grade: '', parent: '', clas: '', year: '' });
+          setForm({ name: '', age: '', gender: '', grade: '', parent: '', clas: '', year: '', madrasahid: madrasahId });
           setEditingStudentId(null);
         }}
       >

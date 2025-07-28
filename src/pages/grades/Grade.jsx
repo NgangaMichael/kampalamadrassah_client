@@ -1,8 +1,12 @@
 import { useState, useEffect } from "react";
 import { gradeService } from "../../services/api";
 import GradeModal from "./GradeModal";
+import { useAuth } from '../../context/AuthContext';
 
 export default function Grade() {
+  const { user } = useAuth();
+  const madrasahId = user?.madrasahId;
+
   const [grades, setGrades] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [editingId, setEditingId] = useState(null);
@@ -44,7 +48,7 @@ export default function Grade() {
         const newGrade = await gradeService.createGrades(form);
         setGrades((prev) => [...prev, newGrade]);
       }
-      setForm({ gradename: "", fees: "" });
+      setForm({ gradename: "", fees: "", madrasahid: madrasahId });
       setEditingId(null);
       document.getElementById("closeModalBtn")?.click();
     } catch (err) {
@@ -96,7 +100,7 @@ export default function Grade() {
           data-bs-toggle="modal"
           data-bs-target="#gradeModal"
           onClick={() => {
-            setForm({ gradename: "", fees: "" });
+            setForm({ gradename: "", fees: "", madrasahid: madrasahId });
             setEditingId(null);
           }}
           disabled={loading}

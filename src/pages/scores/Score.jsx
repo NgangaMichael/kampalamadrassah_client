@@ -1,14 +1,18 @@
 import { useState, useEffect } from "react";
 import { scoreService, studentService, subjectService, gradeService, clasService } from "../../services/api";
 import ScoreModal from "./ScoreModal";
+import { useAuth } from '../../context/AuthContext';
 
 export default function Score() {
+  const { user } = useAuth();
+  const madrasahId = user?.madrasahId;
+
   const [scores, setScores] = useState([]);
   const [students, setStudents] = useState([]);
   const [subjects, setSubjects] = useState([]);
   const [grades, setGrades] = useState([]);
   const [classes, setClasses] = useState([]);
-  const [form, setForm] = useState({ student: "", subject: "", grade: "", clas: "", marks: "" });
+  const [form, setForm] = useState({ student: "", subject: "", grade: "", clas: "", marks: "", madrasahid: madrasahId });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [editingId, setEditingId] = useState(null);
@@ -56,7 +60,7 @@ export default function Score() {
         const newScore = await scoreService.createScores(form);
         setScores((prev) => [...prev, newScore]);
       }
-      setForm({ student: "", subject: "", grade: "", clas: "", marks: "" });
+      setForm({ student: "", subject: "", grade: "", clas: "", marks: "", madrasahid: madrasahId });
       setEditingId(null);
       document.getElementById("closeModalBtn")?.click();
     } catch (err) {
@@ -106,7 +110,7 @@ export default function Score() {
           data-bs-toggle="modal"
           data-bs-target="#scoreModal"
           onClick={() => {
-            setForm({ student: "", subject: "", grade: "", clas: "", marks: "" });
+            setForm({ student: "", subject: "", grade: "", clas: "", marks: "", madrasahid: madrasahId });
             setEditingId(null);
           }}
         >

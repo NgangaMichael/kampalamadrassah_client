@@ -22,6 +22,7 @@ export const clasService = {
         clas: clasData.clas,
         grade: clasData.grade,
         classteacher: clasData.classteacher,
+        madrasahid: clasData.madrasahid
     };
 
       console.log('Creating clas:', payload);
