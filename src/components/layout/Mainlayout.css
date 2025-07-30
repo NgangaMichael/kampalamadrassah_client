@@ -7,19 +7,19 @@
 }
 
 .main-content {
-  margin-left: 250px; /* Same as sidebar width */
-  padding: 20px;
+  margin-left: 200px; /* Same as sidebar width */
+  padding-top: 20px;
   min-height: 100vh;
-  width: calc(100vw - 250px); /* Full viewport width minus sidebar */
+  width: calc(100vw - 200px); /* Full viewport width minus sidebar */
   box-sizing: border-box;
 }
 
 /* Ensure Bootstrap containers don't add extra padding */
-.main-content .container-fluid {
+/* .main-content .container-fluid {
   padding-left: 0;
   padding-right: 0;
   max-width: none;
-}
+} */
 
 /* Fix Bootstrap row to use full width */
 .main-content .row {

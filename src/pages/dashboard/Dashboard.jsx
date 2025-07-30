@@ -45,7 +45,7 @@ function Dashboard() {
 
   return (
     <>
-    <div className="dashboard-wrapper">
+    <div className="">
         <div className='row'>
           <div className='col-12'>
             <h6 className='text-muted'>Navigate the future of Education</h6>

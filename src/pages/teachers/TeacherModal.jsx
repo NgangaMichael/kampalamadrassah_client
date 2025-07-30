@@ -63,6 +63,7 @@ export default function TeacherModal({ form, onChange, onSubmit, loading, isEdit
                     <option value="Academic Dean">Academic Dean</option>
                     <option value="Games Master">Games Master</option>
                     <option value="Counselor">Counselor</option>
+                    <option value="Finance">Finance</option>
                 </select>
                 </div>
 

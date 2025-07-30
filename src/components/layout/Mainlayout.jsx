@@ -1,12 +1,11 @@
 // src/components/layout/MainLayout.jsx
-import { Outlet, useNavigate } from 'react-router-dom';
+import { Outlet } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import Sidebar from './sidebar/Sidebar';
 import axios from 'axios';
 import './MainLayout.css';
 
 function MainLayout() {
-  const navigate = useNavigate();
 
   const { user } = useAuth();
   const username = user?.username;
@@ -26,9 +25,11 @@ function MainLayout() {
 
       // Remove any local storage flags
       localStorage.removeItem('auth');
+      localStorage.clear();
 
-      // Redirect user
-      navigate('/');
+      // Redirect to homepage
+      window.location.href = '/';
+
     } catch (err) {
       console.error('Logout error:', err.response?.data || err.message);
     }
@@ -38,7 +39,7 @@ function MainLayout() {
   return (
     <div className="layout-container">
       <Sidebar />
-      <div className='main-content'>
+      <div className='main-content container'>
         <div className='row'>
           <div className='col-12'>
             <i className="fa-solid fa-right-from-bracket float-end mx-3" style={{ color: 'red' }} onClick={handleLogout}></i>

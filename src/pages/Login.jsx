@@ -18,12 +18,33 @@ function Login() {
         { withCredentials: true } // allow cookies to be sent/stored
       );
 
+      // inside handleLogin() after successful login:
       if (response.data.success) {
-        // You could store a token if needed
+        await new Promise(resolve => setTimeout(resolve, 100));
+
+        // Fetch user data
+        const me = await axios.get(`${import.meta.env.VITE_APP_SERVER_API}/auth/me`, { withCredentials: true });
         localStorage.setItem('auth', 'true');
-        navigate('/dashboard');
-      } else {
-        setError(response.data.message || 'Login failed');
+        const role = me.data.user.designation;
+
+        // Redirect based on role
+        if (role === 'Finance') {
+          window.location.href = '/fees';
+        } else if (role === 'Class Teacher') {
+          window.location.href = '/timetable';
+        } else if (role === 'Academic Dean') {
+          window.location.href = '/timetable';
+        }else if (role === 'Discipline Master') {
+          window.location.href = '/timetable';
+        }else if (role === 'Head Teacher') {
+          window.location.href = '/timetable';
+        }else if (role === 'Deputy Head') {
+          window.location.href = '/timetable';
+        }else if (role === 'Subject Teacher') {
+          window.location.href = '/timetable';
+        }else {
+          window.location.href = '/dashboard';
+        }
       }
     } catch (err) {
       setError(err.response?.data?.message || 'Server error');
