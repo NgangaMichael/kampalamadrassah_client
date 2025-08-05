@@ -63,6 +63,18 @@ export const clasService = {
     }
   },
 
+  // soft delete 
+  async softdelete(id, data) {
+    console.log('ndio iyo', data, id)
+    try {
+      const softdeleteClas = await apiClient.put(CLAS_ENDPOINTS.UPDATE(id), data);
+      return softdeleteClas;
+    } catch (error) {
+      console.error('Error updating clas:', error);
+      throw error;
+    }
+  },
+
   // Delete clas
   async deleteClas(id) {
     try {

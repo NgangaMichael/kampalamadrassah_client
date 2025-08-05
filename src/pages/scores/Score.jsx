@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { scoreService, studentService, subjectService, gradeService, clasService } from "../../services/api";
 import ScoreModal from "./ScoreModal";
 import { useAuth } from '../../context/AuthContext';
+import { ToastContainer, toast } from 'react-toastify';
 
 export default function Score() {
   const { user } = useAuth();
@@ -14,9 +15,14 @@ export default function Score() {
   const [classes, setClasses] = useState([]);
   const [form, setForm] = useState({ student: "", subject: "", grade: "", clas: "", marks: "", madrasahid: madrasahId });
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
   const [editingId, setEditingId] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
+
+  const [filterSubject, setFilterSubject] = useState('');
+  const [filterGrade, setFilterGrade] = useState('');
+  const [filterClass, setFilterClass] = useState('');
+
+  const totalBands = grades.length;
 
   // Fetch data for dropdowns and scores
   useEffect(() => {
@@ -36,7 +42,6 @@ export default function Score() {
         setGrades(gradeData);
         setClasses(classData);
       } catch (err) {
-        setError("Failed to load data");
         console.error(err);
       } finally {
         setLoading(false);
@@ -56,15 +61,17 @@ export default function Score() {
       if (editingId) {
         const updatedScore = await scoreService.updateScore(editingId, form);
         setScores((prev) => prev.map((s) => (s.id === editingId ? updatedScore : s)));
+        toast.success('Scores Updated successfully!');
       } else {
         const newScore = await scoreService.createScores(form);
         setScores((prev) => [...prev, newScore]);
+        toast.success('Scores Added successfully!');
       }
       setForm({ student: "", subject: "", grade: "", clas: "", marks: "", madrasahid: madrasahId });
       setEditingId(null);
       document.getElementById("closeModalBtn")?.click();
     } catch (err) {
-      setError(editingId ? "Failed to update score" : "Failed to add score");
+      toast.error('Error Updating/Adding Scores');
       console.error(err);
     } finally {
       setLoading(false);
@@ -77,8 +84,9 @@ export default function Score() {
       try {
         await scoreService.deleteScore(id);
         setScores((prev) => prev.filter((s) => s.id !== id));
+        toast.success('Score Deleted successfully!');
       } catch (err) {
-        setError("Failed to delete score");
+        toast.success('Error Deleting Score');
         console.error(err);
       } finally {
         setLoading(false);
@@ -86,36 +94,84 @@ export default function Score() {
     }
   };
 
-  const filteredScores = scores.filter((s) => s.student.toLowerCase().includes(searchTerm.toLowerCase()));
+  const filteredScores = scores.filter((s) =>
+    s.student?.toLowerCase().includes(searchTerm.toLowerCase()) &&
+    (filterSubject ? s.subject === filterSubject : true) &&
+    (filterGrade ? s.grade === filterGrade : true) &&
+    (filterClass ? s.clas === filterClass : true)
+  );
+
+  const totalMarks = filteredScores.reduce((sum, s) => sum + Number(s.marks || 0), 0);
+  const meanGrade = filteredScores.length ? (totalMarks / filteredScores.length).toFixed(2) : 0;
 
   return (
-    <div>
-      {error && (
-        <div className="alert alert-danger alert-dismissible fade show">
-          {error}
-          <button type="button" className="btn-close" onClick={() => setError(null)}></button>
+    <div>     
+
+        <div className="card card1">
+        <div className="card-body">
+          <h6 className="card-title cardt"> <span><i class="fa-solid fa-circle-dot"></i></span> Results List</h6>
+          <button
+            className="btn btn-sm btn-light float-end"
+            data-bs-toggle="modal"
+            data-bs-target="#scoreModal"
+            onClick={() => {
+              setForm({ student: "", subject: "", grade: "", clas: "", marks: "", madrasahid: madrasahId });
+              setEditingId(null);
+            }}
+          >
+            Add Result
+          </button>
+
+          <input
+            type="text"
+            className="form-control form-control-sm w-25 float-end mx-1"
+            placeholder="Search by student..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+
+          <div className="d-flex gap-2 float-end">
+            <select
+              className="form-select form-select-sm w-auto"
+              value={filterSubject}
+              onChange={(e) => setFilterSubject(e.target.value)}
+            >
+              <option value="">All Subjects</option>
+              {subjects.map((s) => (
+                <option key={s.id} value={s.subjectname}>{s.subjectname}</option>
+              ))}
+            </select>
+
+            <select
+              className="form-select form-select-sm w-auto"
+              value={filterGrade}
+              onChange={(e) => setFilterGrade(e.target.value)}
+            >
+              <option value="">All Grades</option>
+              {grades.map((g) => (
+                <option key={g.id} value={g.gradename}>{g.gradename}</option>
+              ))}
+            </select>
+
+            <select
+              className="form-select form-select-sm w-auto"
+              value={filterClass}
+              onChange={(e) => setFilterClass(e.target.value)}
+            >
+              <option value="">All Classes</option>
+              {classes.map((c) => (
+                <option key={c.id} value={c.clas}>{c.clas}</option>
+              ))}
+            </select>
+          </div>
+
+
+          <div className=''>
+            <p className="my-1">Total number of Students: <span className="fw-bold">{totalBands}</span></p>
+            <p className="my-1">Mean Grade: <span className="fw-bold">{meanGrade}</span></p>
+          </div>
         </div>
-      )}
-
-        <input
-          type="text"
-          className="form-control form-control-sm w-25 float-end mx-1"
-          placeholder="Search by student..."
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-        />
-
-        <button
-          className="btn btn-sm btn-light float-end"
-          data-bs-toggle="modal"
-          data-bs-target="#scoreModal"
-          onClick={() => {
-            setForm({ student: "", subject: "", grade: "", clas: "", marks: "", madrasahid: madrasahId });
-            setEditingId(null);
-          }}
-        >
-          Add Score
-        </button>
+      </div>
 
       <ScoreModal
         form={form}
@@ -129,7 +185,6 @@ export default function Score() {
         classes={classes}
       />
 
-      <h6>Scores List</h6>
       {loading && <div className="text-center">Loading...</div>}
       <table className="table table-striped">
         <thead>
@@ -169,6 +224,7 @@ export default function Score() {
           ))}
         </tbody>
       </table>
+      <ToastContainer />
     </div>
   );
 }

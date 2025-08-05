@@ -2,10 +2,12 @@ import { useState, useEffect } from "react";
 import { clasService, gradeService, teacherService } from "../../services/api";
 import ClasModal from "./ClasModal";
 import { useAuth } from '../../context/AuthContext';
+import { ToastContainer, toast } from 'react-toastify';
 
 export default function Clas() {
   const { user } = useAuth();
   const madrasahId = user?.madrasahId;
+  const userid = user?.id;
 
   const [clases, setClases] = useState([]);
   const [grades, setGrades] = useState([]);
@@ -19,7 +21,10 @@ export default function Clas() {
     madrasahid: madrasahId
   });
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+  const [filterGrade, setFilterGrade] = useState('');
+  const [filterTeacher, setFilterTeacher] = useState('');
+
+  const totalClases = clases.length;
 
   // Fetch classes
   useEffect(() => {
@@ -35,7 +40,6 @@ export default function Clas() {
         setGrades(gradeData);
         setTeachers(teacherData);
       } catch (err) {
-        setError("Failed to load data");
         console.error(err);
       } finally {
         setLoading(false);
@@ -50,34 +54,64 @@ export default function Clas() {
   };
 
   const handleSubmit = async () => {
+    if (!form.clas.trim()) {
+      toast.error("Class name is required");
+      return;
+    }
+    if (!form.grade.trim()) {
+      toast.error("Grade is required");
+      return;
+    }
+    if (!form.classteacher.trim()) {
+      toast.error("Class teacher is required");
+      return;
+    }
     setLoading(true);
     try {
       if (editingId) {
         const updatedClas = await clasService.updateClas(editingId, form);
         setClases((prev) => prev.map((c) => (c.id === editingId ? updatedClas : c)));
+        toast.success('Clas Updated successfully!');
       } else {
         const newClas = await clasService.createClases(form);
         setClases((prev) => [...prev, newClas]);
+        toast.success('Clas added successfully!');
       }
       setForm({ clas: "", grade: "", classteacher: "", madrasahid: madrasahId });
       setEditingId(null);
       document.getElementById("closeModalBtn")?.click();
     } catch (err) {
-      setError(editingId ? "Failed to update class" : "Failed to add class");
-      console.error(err);
+      console.log(err);
+      toast.error('Error creating class');
     } finally {
       setLoading(false);
     }
   };
 
-  const handleDelete = async (id) => {
+  // const handleDelete = async (id) => {
+  //   if (window.confirm("Delete this class?")) {
+  //     setLoading(true);
+  //     try {
+  //       await clasService.deleteClas(id);
+  //       setClases((prev) => prev.filter((c) => c.id !== id));
+  //     } catch (err) {
+  //       setError("Failed to delete class");
+  //       console.error(err);
+  //     } finally {
+  //       setLoading(false);
+  //     }
+  //   }
+  // };
+
+  const handleSoftDelete = async (id) => {
     if (window.confirm("Delete this class?")) {
       setLoading(true);
       try {
-        await clasService.deleteClas(id);
+        await clasService.softdelete(id, {userid});
         setClases((prev) => prev.filter((c) => c.id !== id));
+        toast.success('Clas Deleted successfully!');
       } catch (err) {
-        setError("Failed to delete class");
+        toast.error('Error Deleting Clas');
         console.error(err);
       } finally {
         setLoading(false);
@@ -85,36 +119,70 @@ export default function Clas() {
     }
   };
 
-  const filteredClases = clases.filter((c) => c.clas.toLowerCase().includes(searchTerm.toLowerCase()));
+  const filteredClases = clases.filter((c) => {
+    const matchSearch = c.clas.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchGrade = filterGrade ? c.grade === filterGrade : true;
+    const matchTeacher = filterTeacher ? c.classteacher === filterTeacher : true;
+    
+    return matchSearch && matchGrade && matchTeacher;
+  });
+
 
   return (
     <div>
-      {error && (
-        <div className="alert alert-danger alert-dismissible fade show">
-          {error}
-          <button type="button" className="btn-close" onClick={() => setError(null)}></button>
+        <div className="card card1">
+        <div className="card-body">
+          <h6 className="card-title cardt"> <span><i class="fa-solid fa-circle-dot"></i></span> Clas List</h6>
+          <button
+            className="btn btn-sm btn-light float-end "
+            data-bs-toggle="modal"
+            data-bs-target="#clasModal"
+            onClick={() => {
+              setForm({ clas: "", grade: "", classteacher: "", madrasahid: madrasahId});
+              setEditingId(null);
+            }}
+          >
+            Add Class
+          </button>
+
+          <input
+            type="text"
+            className="form-control form-control-sm w-25 float-end mx-1"
+            placeholder="Search class..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          /> 
+
+          <div className="d-flex gap-2 float-end">
+            <select
+              className="form-select form-select-sm"
+              value={filterGrade}
+              onChange={(e) => setFilterGrade(e.target.value)}
+            >
+              <option value="">All Grades</option>
+              {grades.map((g) => (
+                <option key={g.id} value={g.gradename}>{g.gradename}</option>
+              ))}
+            </select>
+
+            <select
+              className="form-select form-select-sm"
+              value={filterTeacher}
+              onChange={(e) => setFilterTeacher(e.target.value)}
+            >
+              <option value="">All Teachers</option>
+              {teachers.map((t) => (
+                <option key={t.id} value={t.username}>{t.username}</option>
+              ))}
+            </select>
+          </div>
+
+
+          <div className=''>
+            <p className="my-1">Total number of Classes: <span className="fw-bold">{totalClases}</span></p>
+          </div>
         </div>
-      )}
-
-        <input
-          type="text"
-          className="form-control form-control-sm w-25 float-end mx-1"
-          placeholder="Search class..."
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-        /> 
-
-        <button
-          className="btn btn-sm btn-light float-end "
-          data-bs-toggle="modal"
-          data-bs-target="#clasModal"
-          onClick={() => {
-            setForm({ clas: "", grade: "", classteacher: "", madrasahid: madrasahId});
-            setEditingId(null);
-          }}
-        >
-          Add Class
-        </button>
+      </div>
 
       <ClasModal
         form={form}
@@ -126,14 +194,13 @@ export default function Clas() {
         teachers={teachers}
       />
 
-      <h6>Classes List</h6>
       {loading && <div className="text-center">Loading...</div>}
       <table className="table table-striped">
         <thead>
           <tr>
             <th>#</th>
             <th>Class</th>
-            <th>Grade</th>
+            <th>Band</th>
             <th>Class Teacher</th>
             <th>Total Students</th>
             <th>Actions</th>
@@ -161,12 +228,14 @@ export default function Clas() {
                     setEditingId(c.id);
                   }}
                 ></i>
-                <i className="fa-solid fa-trash" style={{ cursor: "pointer" }} onClick={() => handleDelete(c.id)}></i>
+                {/* <i className="fa-solid fa-trash" style={{ cursor: "pointer" }} onClick={() => handleDelete(c.id)}></i> */}
+                <i className="fa-solid fa-trash" style={{ cursor: "pointer" }} onClick={() => handleSoftDelete(c.id)}></i>
               </td>
             </tr>
           ))}
         </tbody>
       </table>
+      <ToastContainer />
     </div>
   );
 }

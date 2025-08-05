@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { parentService } from '../../services/api';
 import ParentModal from './ParentModal';
 import { useAuth } from '../../context/AuthContext';
+import { ToastContainer, toast } from 'react-toastify';
 
 export default function Parents() {
   const { user } = useAuth();
@@ -19,18 +20,18 @@ export default function Parents() {
     madrasahid: madrasahId
   });
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+  const [filterRelationship, setFilterRelationship] = useState('');
+
+  const totalParents = parents.length;
 
   // Fetch parents from API
   useEffect(() => {
     const fetchParents = async () => {
       setLoading(true);
-      setError(null);
       try {
         const data = await parentService.getAllParents();
         setParents(data);
       } catch (err) {
-        setError('Failed to fetch parents');
         console.error('Error fetching parents:', err);
       } finally {
         setLoading(false);
@@ -50,8 +51,6 @@ export default function Parents() {
 
   const handleSubmit = async () => {
     setLoading(true);
-    setError(null);
-
     try {
       if (editingParentId) {
         // ✅ UPDATE
@@ -59,10 +58,12 @@ export default function Parents() {
         setParents((prev) =>
           prev.map((p) => (p.id === editingParentId ? updatedParent : p))
         );
+        toast.success("Parent Updated Succesfully");
       } else {
         // ✅ CREATE
         const newParent = await parentService.createParents(form);
         setParents((prev) => [...prev, newParent]);
+        toast.success("Parent Created Succesfully");
       }
 
       // ✅ Reset form and editing mode
@@ -70,8 +71,8 @@ export default function Parents() {
       setEditingParentId(null);
       document.getElementById('closeModalBtn')?.click();
     } catch (err) {
-      setError(editingParentId ? 'Failed to update parent' : 'Failed to add parent');
       console.error('Error in parent submit:', err);
+      toast.error("Error creating Parent");
     } finally {
       setLoading(false);
     }
@@ -81,12 +82,12 @@ export default function Parents() {
   const handleDelete = async (parentId) => {
     if (window.confirm('Are you sure you want to delete this parent?')) {
       setLoading(true);
-      setError(null);
       try {
         await parentService.deleteParent(parentId);
         setParents((prev) => prev.filter(parent => parent.id !== parentId));
+        toast.success("Parent Deleted Succesfully");
       } catch (err) {
-        setError('Failed to delete parent');
+        toast.success("Error Deleting Parent");
         console.error('Error deleting parent:', err);
       } finally {
         setLoading(false);
@@ -94,40 +95,60 @@ export default function Parents() {
     }
   };
 
-  const filteredParents = parents.filter((p) =>
-    p.username.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const filteredParents = parents.filter((p) => {
+    const matchName = p.username.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchRelationship = filterRelationship ? p.relationshiptostudent === filterRelationship : true;
+    return matchName && matchRelationship;
+  });
+
 
   return (
-    <div>
-      {error && (
-        <div className="alert alert-danger alert-dismissible fade show" role="alert">
-          {error}
-          <button type="button" className="btn-close" onClick={() => setError(null)}></button>
+    <div>  
+
+      <div className="card card1">
+        <div className="card-body">
+          <h6 className="card-title cardt"> <span><i class="fa-solid fa-circle-dot"></i></span> Parents List</h6>
+          <button 
+              type="button" 
+              className="btn btn-light btn-sm float-end" 
+              data-bs-toggle="modal" 
+              data-bs-target="#exampleModal"
+              disabled={loading}
+              onClick={() => {
+                setForm({ username: '', email: '', phone: '', address: '', relationshiptostudent: '', madrasahid: madrasahId });
+                setEditingParentId(parent.id);
+              }}
+            >
+              Add Parent
+          </button>
+
+          <input
+            type="text"
+            className="form-control form-control-sm float-end w-25 mx-1"
+            placeholder="Search by parent name..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+
+          <select
+            className="form-select form-select-sm w-auto mx-1 float-end"
+            value={filterRelationship}
+            onChange={(e) => setFilterRelationship(e.target.value)}
+          >
+            <option value="">All Relationships</option>
+            {/* These should match your actual data values */}
+            <option value="Father">Father</option>
+            <option value="Mother">Mother</option>
+            <option value="Guardian">Guardian</option>
+            <option value="Uncle">Uncle</option>
+          </select>
+
+
+          <div className=''>
+            <p className="my-1">Total number of Parents: <span className="fw-bold">{totalParents}</span></p>
+          </div>
         </div>
-      )}
-
-      <input
-        type="text"
-        className="form-control form-control-sm float-end w-25 mx-1"
-        placeholder="Search by parent name..."
-        value={searchTerm}
-        onChange={(e) => setSearchTerm(e.target.value)}
-      />
-
-      <button 
-        type="button" 
-        className="btn btn-light btn-sm float-end" 
-        data-bs-toggle="modal" 
-        data-bs-target="#exampleModal"
-        disabled={loading}
-        onClick={() => {
-          setForm({ username: '', email: '', phone: '', address: '', relationshiptostudent: '', madrasahid: madrasahId });
-          setEditingParentId(parent.id);
-        }}
-      >
-        Add Parent
-      </button>
+      </div>
 
 
       <ParentModal
@@ -138,8 +159,6 @@ export default function Parents() {
         isEditing={!!editingParentId}
       />
 
-      <h6>Parents List</h6>
-      {loading && <div className="text-center">Loading...</div>}
       <table className="table table-striped">
         <thead>
           <tr>
@@ -193,6 +212,7 @@ export default function Parents() {
           ))}
         </tbody>
       </table>
+    <ToastContainer />
     </div>
   );
 }

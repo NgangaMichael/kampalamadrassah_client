@@ -14,7 +14,7 @@ export default function GradeModal({ form, handleChange, handleSubmit, loading, 
           <div className="modal-body">
             <form>
               <div className="mb-2">
-                <label htmlFor="gradename" className="form-label">Grade Name</label>
+                <label htmlFor="gradename" className="form-label">Band Name</label>
                 <input
                   type="text"
                   className="form-control"

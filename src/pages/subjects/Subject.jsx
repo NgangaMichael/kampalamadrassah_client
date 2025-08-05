@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { subjectService, teacherService, clasService, gradeService } from '../../services/api';
 import SubjectModal from './SubjectModal';
 import { useAuth } from '../../context/AuthContext';
+import { ToastContainer, toast } from 'react-toastify';
 
 export default function Subjects() {
   const { user } = useAuth();
@@ -15,13 +16,17 @@ export default function Subjects() {
   const [editingId, setEditingId] = useState(null);
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+
+  const [filterTeacher, setFilterTeacher] = useState('');
+  const [filterClas, setFilterClas] = useState('');
+  const [filterGrade, setFilterGrade] = useState('');
+
+  const totalSubjects = subjects.length;
 
   // Fetch subjects, teachers, classes, grades
   useEffect(() => {
     const fetchData = async () => {
       setLoading(true);
-      setError(null);
       try {
         const [subjectData, teacherData, classData, gradeData] = await Promise.all([
           subjectService.getAllSubjects(),
@@ -34,7 +39,6 @@ export default function Subjects() {
         setClasses(classData);
         setGrades(gradeData);
       } catch (err) {
-        setError('Failed to fetch data');
         console.error(err);
       } finally {
         setLoading(false);
@@ -50,21 +54,22 @@ export default function Subjects() {
 
   const handleSubmit = async () => {
     setLoading(true);
-    setError(null);
     try {
       if (editingId) {
         const updated = await subjectService.updateSubject(editingId, form);
         setSubjects((prev) => prev.map((s) => (s.id === editingId ? updated : s)));
+        toast.success("Subject Updated Succesfully");
       } else {
         const created = await subjectService.createSubjects(form);
         setSubjects((prev) => [...prev, created]);
+        toast.success("Subject Added Succesfully");
       }
 
       setForm({ subjectname: '', teacher: '', clas: '', grade: '', madrasahid: madrasahId });
       setEditingId(null);
       document.getElementById('closeModalBtn')?.click();
     } catch (err) {
-      setError('Failed to save subject');
+      toast.error("Error Creating/Updating subject")
       console.error(err);
     } finally {
       setLoading(false);
@@ -74,51 +79,82 @@ export default function Subjects() {
   const handleDelete = async (id) => {
     if (!window.confirm('Are you sure you want to delete this subject?')) return;
     setLoading(true);
-    setError(null);
     try {
       await subjectService.deleteSubject(id);
       setSubjects((prev) => prev.filter((s) => s.id !== id));
+      toast.success("Subject Deleted Succesfully");
     } catch (err) {
-      setError('Failed to delete subject');
+      toast.success("Error Deleting Subject");
       console.error(err);
     } finally {
       setLoading(false);
     }
   };
 
-  const filteredSubjects = subjects.filter((s) =>
-    s.subjectname?.toLowerCase().includes(search.toLowerCase())
-  );
+  const filteredSubjects = subjects.filter((s) => {
+    const matchSearch = s.subjectname?.toLowerCase().includes(search.toLowerCase());
+    const matchTeacher = filterTeacher ? s.teacher === filterTeacher : true;
+    const matchClas = filterClas ? s.clas === filterClas : true;
+    const matchGrade = filterGrade ? s.grade === filterGrade : true;
+
+    return matchSearch && matchTeacher && matchClas && matchGrade;
+  });
+
 
   return (
     <div>
-      {error && (
-        <div className="alert alert-danger alert-dismissible fade show" role="alert">
-          {error}
-          <button type="button" className="btn-close" onClick={() => setError(null)}></button>
+      <div className="card card1">
+        <div className="card-body">
+          <h6 className="card-title cardt"> <span><i class="fa-solid fa-circle-dot"></i></span> Subjects List</h6>
+          <button
+            className="btn btn-sm btn-light float-end"
+            data-bs-toggle="modal"
+            data-bs-target="#exampleModal"
+            onClick={() => {
+              setForm({ subjectname: '', teacher: '', clas: '', grade: '', madrasahid: madrasahId });
+              setEditingId(null);
+            }}
+            disabled={loading}
+          >
+            Add Subject
+          </button>
+          <input
+            type="text"
+            className="form-control form-control-sm w-25 float-end mx-1"
+            placeholder="Search subject"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+
+          <div className="d-flex gap-2 float-end">
+            <select className="form-select form-select-sm" value={filterTeacher} onChange={(e) => setFilterTeacher(e.target.value)}>
+              <option value="">All Teachers</option>
+              {teachers.map((t) => (
+                <option key={t.id} value={t.username}>{t.username}</option>
+              ))}
+            </select>
+
+            <select className="form-select form-select-sm" value={filterClas} onChange={(e) => setFilterClas(e.target.value)}>
+              <option value="">All Classes</option>
+              {classes.map((c) => (
+                <option key={c.id} value={c.clas}>{c.clas}</option>
+              ))}
+            </select>
+
+            <select className="form-select form-select-sm" value={filterGrade} onChange={(e) => setFilterGrade(e.target.value)}>
+              <option value="">All Grades</option>
+              {grades.map((g) => (
+                <option key={g.id} value={g.gradename}>{g.gradename}</option>
+              ))}
+            </select>
+          </div>
+
+
+          <div className=''>
+            <p className="my-1">Total number of Subjects: <span className="fw-bold">{totalSubjects}</span></p>
+          </div>
         </div>
-      )}
-
-      <input
-        type="text"
-        className="form-control form-control-sm w-25 float-end mx-1"
-        placeholder="Search subject"
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-      />
-
-      <button
-        className="btn btn-sm btn-light float-end"
-        data-bs-toggle="modal"
-        data-bs-target="#exampleModal"
-        onClick={() => {
-          setForm({ subjectname: '', teacher: '', clas: '', grade: '', madrasahid: madrasahId });
-          setEditingId(null);
-        }}
-        disabled={loading}
-      >
-        Add Subject
-      </button>
+      </div>
 
       <SubjectModal
         form={form}
@@ -181,6 +217,7 @@ export default function Subjects() {
           ))}
         </tbody>
       </table>
+    <ToastContainer />
     </div>
   );
 }

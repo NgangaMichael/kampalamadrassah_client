@@ -20,6 +20,7 @@ export default function ClasModal({ form, handleChange, handleSubmit, loading, e
                   value={form.clas}
                   onChange={handleChange}
                   disabled={loading}
+                  required
                 />
               </div>
 
@@ -35,7 +36,7 @@ export default function ClasModal({ form, handleChange, handleSubmit, loading, e
                 >
                   <option value="">Select Grade</option>
                   {grades.map((grade) => (
-                    <option key={grade.id} value={grade.gradename}>
+                    <option key={grade.id} value={grade.id}>
                       {grade.gradename}
                     </option>
                   ))}

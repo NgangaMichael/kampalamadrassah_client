@@ -8,6 +8,7 @@ export { schoolfeeService } from './schoolfeeService.js';
 export { timetableService } from './timetableService.js';
 export { clasService } from './clasService.js';
 export { gradeService } from './gradeService.js';
+export { archiveService } from './archiveService.js';
 export { scoreService } from './scoreService.js';
 
 export { default as apiClient } from './clients/apiClient.js';
@@ -20,4 +21,5 @@ export { SCHOOLFEE_ENDPOINTS } from './endpoints/schoolfeeEndpoints.js';
 export { TIMETABLE_ENDPOINTS } from './endpoints/timetableEndpoint.js';
 export { CLAS_ENDPOINTS } from './endpoints/clasEndpoints.js';
 export { GRADE_ENDPOINTS } from './endpoints/gradeEndpoints.js';
+export { ARCHIVE_ENDPOINTS } from './endpoints/archiveEndpoint.js';
 export { SCORE_ENDPOINTS } from './endpoints/scoreEndpoints';

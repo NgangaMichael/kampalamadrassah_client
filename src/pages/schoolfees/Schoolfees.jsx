@@ -3,6 +3,7 @@ import { schoolfeeService } from '../../services/api';
 import SchoolfeeModal from './SchoolfeeModal';
 import { studentService, parentService } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
+import { ToastContainer, toast } from 'react-toastify';
 
 export default function Schoolfees() {
   const { user } = useAuth();
@@ -22,17 +23,22 @@ export default function Schoolfees() {
     madrasahid: madrasahId
   });
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+  const [searchTerm, setSearchTerm] = useState('');
+
+  const [filterTerm, setFilterTerm] = useState('');
+  const [filterParent, setFilterParent] = useState('');
+
+  const totalStudents = students.length;
+  const paidFee = schoolfees.reduce((acc, fee) => acc + Number(fee.amount || 0), 0);
+  const balanceFee = schoolfees.reduce((acc, fee) => acc + Number(fee.balance || 0), 0);
 
   useEffect(() => {
     const fetchSchoolfees = async () => {
       setLoading(true);
-      setError(null);
       try {
         const data = await schoolfeeService.getAllSchoolfees();
         setSchoolfees(data);
       } catch (err) {
-        setError('Failed to fetch schoolfees');
         console.error('Error fetching schoolfees:', err);
       } finally {
         setLoading(false);
@@ -70,7 +76,6 @@ export default function Schoolfees() {
 
   const handleSubmit = async () => {
   setLoading(true);
-  setError(null);
 
   try {
     if (editingId) {
@@ -78,9 +83,11 @@ export default function Schoolfees() {
         setSchoolfees((prev) =>
           prev.map((fee) => (fee.id === editingId ? updated : fee))
         );
+        toast.success('Fee Updated successfully!');
       } else {
         const newSchoolfee = await schoolfeeService.createSchoolfees(form);
         setSchoolfees((prev) => [...prev, newSchoolfee]);
+        toast.success('Fee added successfully!');
       }
 
       // Reset form
@@ -88,7 +95,7 @@ export default function Schoolfees() {
       setEditingId(null);
       document.getElementById('closeModalBtn')?.click();
     } catch (err) {
-      setError(editingId ? 'Failed to update schoolfee' : 'Failed to add schoolfee');
+      toast.error('Error Adding/Updating Fee');
       console.error('Error submitting schoolfee:', err);
     } finally {
       setLoading(false);
@@ -99,12 +106,12 @@ export default function Schoolfees() {
   const handleDelete = async (schoolfeeId) => {
     if (window.confirm('Are you sure you want to delete this schoolfee?')) {
       setLoading(true);
-      setError(null);
       try {
         await schoolfeeService.deleteSchoolfee(schoolfeeId);
         setSchoolfees((prev) => prev.filter(schoolfee => schoolfee.id !== schoolfeeId));
+        toast.success('Fee Deleted successfully!');
       } catch (err) {
-        setError('Failed to delete schoolfee');
+        toast.success('Error Deleting Fee');
         console.error('Error deleting schoolfee:', err);
       } finally {
         setLoading(false);
@@ -114,25 +121,64 @@ export default function Schoolfees() {
 
   return (
     <div>
-      {error && (
-        <div className="alert alert-danger alert-dismissible fade show" role="alert">
-          {error}
-          <button type="button" className="btn-close" onClick={() => setError(null)}></button>
-        </div>
-      )}
 
-      <button
-        className="btn btn-sm btn-light float-end"
-        data-bs-toggle="modal"
-        data-bs-target="#exampleModal"
-        onClick={() => {
-          setForm({ student: '', amount: '', term: '', year: '', parent: '', balance: '', madrasahid: madrasahId });
-          setEditingId(null);
-        }}
-        disabled={loading}
-      >
-        Add Schoolfee
-      </button>
+      <div className="card card1">
+        <div className="card-body">
+          <h6 className="card-title cardt"> <span><i class="fa-solid fa-circle-dot"></i></span> Fees List</h6>
+          <button
+            className="btn btn-sm btn-light float-end"
+            data-bs-toggle="modal"
+            data-bs-target="#exampleModal"
+            onClick={() => {
+              setForm({ student: '', amount: '', term: '', year: '', parent: '', balance: '', madrasahid: madrasahId });
+              setEditingId(null);
+            }}
+            disabled={loading}
+          >
+            Pay Schoolfee
+          </button>
+
+          <input
+            type="text"
+            className="form-control form-control-sm w-25 float-end mx-1"
+            placeholder="Search by student name..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+
+          <div className="d-flex gap-2 float-end">
+            <select
+              className="form-select form-select-sm w-auto"
+              value={filterTerm}
+              onChange={(e) => setFilterTerm(e.target.value)}
+            >
+              <option value="">All Terms</option>
+              <option value="Term 1">Term 1</option>
+              <option value="Term 2">Term 2</option>
+              <option value="Term 3">Term 3</option>
+            </select>
+
+            <select
+              className="form-select form-select-sm w-auto"
+              value={filterParent}
+              onChange={(e) => setFilterParent(e.target.value)}
+            >
+              <option value="">All Parents</option>
+              {parents.map((parent) => (
+                <option key={parent.id} value={parent.username}>
+                  {parent.username}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className=''>
+            <p className="my-1">Total number of Students: <span className="fw-bold">{totalStudents}</span></p>
+            <p className="my-1">Cumulative Paid Fees: <span className="fw-bold">{paidFee}</span></p>
+            <p className="my-1">Cumulative Fees Balance: <span className="fw-bold">{balanceFee}</span></p>
+          </div>
+        </div>
+      </div>
 
       <SchoolfeeModal 
         form={form}
@@ -143,7 +189,6 @@ export default function Schoolfees() {
         parents={parents}
       />
 
-      <h6>Schoolfees List</h6>
       {loading && <div className="text-center">Loading...</div>}
       <table className="table table-striped">
         <thead>
@@ -160,7 +205,13 @@ export default function Schoolfees() {
           </tr>
         </thead>
         <tbody>
-          {schoolfees.map((schoolfee, index) => (
+          {schoolfees
+            .filter((fee) => 
+              fee.student?.toLowerCase().includes(searchTerm.toLowerCase()) &&
+              (filterTerm ? fee.term === filterTerm : true) &&
+              (filterParent ? fee.parent === filterParent : true)
+            )
+            .map((schoolfee, index) => (
             <tr key={schoolfee.id || index}>
               <td>{index + 1}</td>
               <td>{schoolfee.student}</td>
@@ -202,6 +253,7 @@ export default function Schoolfees() {
           ))}
         </tbody>
       </table>
+      <ToastContainer />
     </div>
   );
 }

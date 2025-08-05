@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { timetableService, subjectService, teacherService, clasService, gradeService } from '../../services/api';
 import TimetableModal from './TimetableModal';
 import { useAuth } from '../../context/AuthContext';
+import { ToastContainer, toast } from 'react-toastify';
 
 export default function Timetables() {
   const { user } = useAuth();
@@ -16,13 +17,18 @@ export default function Timetables() {
   const [editingId, setEditingId] = useState(null);
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+
+  const [filterClass, setFilterClass] = useState('');
+  const [filterGrade, setFilterGrade] = useState('');
+  const [filterTeacher, setFilterTeacher] = useState('');
+  const [filterDay, setFilterDay] = useState('');
+
+  const totalSchedules = timetables.length;
 
   // Fetch resources
   useEffect(() => {
     const loadAll = async () => {
       setLoading(true);
-      setError(null);
       try {
         const [tt, subs, tchs, cls, grd] = await Promise.all([
           timetableService.getAllTimetables(),
@@ -37,7 +43,6 @@ export default function Timetables() {
         setClasses(cls);
         setGrades(grd);
       } catch (err) {
-        setError('Failed load data');
         console.error(err);
       } finally {
         setLoading(false);
@@ -53,20 +58,21 @@ export default function Timetables() {
 
   const handleSubmit = async () => {
     setLoading(true);
-    setError(null);
     try {
       if (editingId) {
         const updated = await timetableService.updateTimetable(editingId, form);
         setTimetables(prev => prev.map(tt => tt.id === editingId ? updated : tt));
+        toast.success('Schedule Updated successfully!');
       } else {
         const created = await timetableService.createTimetable(form);
         setTimetables(prev => [...prev, created]);
+        toast.success('Schedule Added successfully!');
       }
       setForm({ subject: '', clas: '', grade: '', starttime: '', closetime: '', teacher: '', day: '', minutes: '', madrasahid: madrasahId });
       setEditingId(null);
       document.getElementById('closeModalBtn')?.click();
     } catch (err) {
-      setError('Failed saving timetable');
+      toast.error('Error Adding/Updating Schedule');
       console.error(err);
     } finally {
       setLoading(false);
@@ -76,12 +82,12 @@ export default function Timetables() {
   const handleDelete = async (id) => {
     if (!window.confirm('Delete this timetable entry?')) return;
     setLoading(true);
-    setError(null);
     try {
       await timetableService.deleteTimetable(id);
       setTimetables(prev => prev.filter(tt => tt.id !== id));
+      toast.success('Schedule Deleted successfully!');
     } catch (err) {
-      setError('Failed to delete entry');
+      toast.success('Error Deleting Schedule');
       console.error(err);
     } finally {
       setLoading(false);
@@ -89,38 +95,92 @@ export default function Timetables() {
   };
 
   const filtered = timetables.filter(tt =>
-    tt.subject.toLowerCase().includes(search.toLowerCase())
+    tt.subject.toLowerCase().includes(search.toLowerCase()) &&
+    (filterClass ? tt.clas === filterClass : true) &&
+    (filterGrade ? tt.grade === filterGrade : true) &&
+    (filterTeacher ? tt.teacher === filterTeacher : true) &&
+    (filterDay ? tt.day === filterDay : true)
   );
+
 
   return (
     <div>
-      {error && (
-        <div className="alert alert-danger alert-dismissible fade show" role="alert">
-          {error}
-          <button type="button" className="btn-close" onClick={() => setError(null)}></button>
+      
+      <div className="card card1">
+        <div className="card-body">
+          <h6 className="card-title cardt"> <span><i class="fa-solid fa-circle-dot"></i></span> Timetables List</h6>
+          <button
+            className="btn btn-sm btn-light float-end"
+            data-bs-toggle="modal"
+            data-bs-target="#exampleModal"
+            disabled={loading}
+            onClick={() => {
+              setForm({ subject: '', clas: '', grade: '', starttime: '', closetime: '', teacher: '', day: '', minutes: '', madrasahid: madrasahId });
+              setEditingId(null);
+            }}
+          >
+            Add Schedule
+          </button>
+
+          <input
+            type="text"
+            className="form-control form-control-sm w-25 float-end mx-1"
+            placeholder="Search by subject"
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+          />
+
+          <div className="d-flex gap-2 float-end">
+            <select
+              className="form-select form-select-sm w-auto"
+              value={filterClass}
+              onChange={(e) => setFilterClass(e.target.value)}
+            >
+              <option value="">All Classes</option>
+              {classes.map(c => (
+                <option key={c.id} value={c.clas}>{c.clas}</option>
+              ))}
+            </select>
+
+            <select
+              className="form-select form-select-sm w-auto"
+              value={filterGrade}
+              onChange={(e) => setFilterGrade(e.target.value)}
+            >
+              <option value="">All Grades</option>
+              {grades.map(g => (
+                <option key={g.id} value={g.gradename}>{g.gradename}</option>
+              ))}
+            </select>
+
+            <select
+              className="form-select form-select-sm w-auto"
+              value={filterTeacher}
+              onChange={(e) => setFilterTeacher(e.target.value)}
+            >
+              <option value="">All Teachers</option>
+              {teachers.map(t => (
+                <option key={t.id} value={t.username}>{t.username}</option>
+              ))}
+            </select>
+
+            <select
+              className="form-select form-select-sm w-auto"
+              value={filterDay}
+              onChange={(e) => setFilterDay(e.target.value)}
+            >
+              <option value="">All Days</option>
+              {["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"].map(day => (
+                <option key={day} value={day}>{day}</option>
+              ))}
+            </select>
+          </div>
+
+          <div className=''>
+            <p className="my-1">Total number of Schedules: <span className="fw-bold">{totalSchedules}</span></p>
+          </div>
         </div>
-      )}
-
-      <input
-        type="text"
-        className="form-control form-control-sm w-25 float-end mx-1"
-        placeholder="Search by subject"
-        value={search}
-        onChange={e => setSearch(e.target.value)}
-      />
-
-      <button
-        className="btn btn-sm btn-light float-end"
-        data-bs-toggle="modal"
-        data-bs-target="#exampleModal"
-        disabled={loading}
-        onClick={() => {
-          setForm({ subject: '', clas: '', grade: '', starttime: '', closetime: '', teacher: '', day: '', minutes: '', madrasahid: madrasahId });
-          setEditingId(null);
-        }}
-      >
-        Add Timetable
-      </button>
+      </div>
 
       <TimetableModal
         form={form}
@@ -134,7 +194,6 @@ export default function Timetables() {
         grades={grades}
       />
 
-      <h6>Timetables List</h6>
       {loading && <div className="text-center">Loading...</div>}
       <table className="table table-striped">
         <thead>
@@ -177,6 +236,7 @@ export default function Timetables() {
           ))}
         </tbody>
       </table>
+      <ToastContainer />
     </div>
   );
 }
