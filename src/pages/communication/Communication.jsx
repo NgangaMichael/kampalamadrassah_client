@@ -1,0 +1,226 @@
+import { useState, useEffect } from "react";
+import { communicationService} from "../../services/api";
+import CommunicationModal from "./CommunicationModal";
+import { useAuth } from '../../context/AuthContext';
+import { ToastContainer, toast } from 'react-toastify';
+
+export default function Communication() {
+  const { user } = useAuth();
+  const madrasahId = user?.madrasahId;
+
+  const [comms, setComms] = useState([]);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [editingId, setEditingId] = useState(null);
+  const [form, setForm] = useState({ title: "", content: "" });
+  const [loading, setLoading] = useState(false);
+  const [expandedCards, setExpandedCards] = useState(new Set()); // Track expanded cards
+
+  const totalComms = comms.length;
+
+  // Function to toggle card expansion
+  const toggleCardExpansion = (commId, event) => {
+    // Prevent any event bubbling
+    if (event) {
+      event.stopPropagation();
+    }
+    
+    setExpandedCards(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(commId)) {
+        newSet.delete(commId);
+      } else {
+        newSet.add(commId);
+      }
+      return newSet;
+    });
+  };
+
+  // Function to truncate text to specified word count
+  const truncateText = (text, wordLimit = 30) => {
+    const words = text.split(' ');
+    if (words.length <= wordLimit) {
+      return { text, needsTruncation: false };
+    }
+    return {
+      text: words.slice(0, wordLimit).join(' '),
+      needsTruncation: true
+    };
+  };
+
+  const handleChange = (e) => {
+      const { id, value } = e.target;
+      setForm((prev) => ({ ...prev, [id]: value }));
+    };
+  
+    const handleSubmit = async () => {
+      if (!form.title.trim() || !form.content.trim()) {
+        toast.error("Fill in all required fields");
+        return;
+      }
+      setLoading(true);
+      try {
+        if (editingId) {
+          const updatedComm = await communicationService.updateComm(editingId, form);
+          setComms((prev) => prev.map((g) => (g.id === editingId ? updatedComm : g)));
+          toast.success("Communication Updated Successfully");
+        } else {
+          const newComm = await communicationService.createComms(form);
+          setComms((prev) => [...prev, newComm]);
+          toast.success("Communication Added Successfully");
+        }
+        setForm({ title: "", content: "", madrasahid: madrasahId });
+        setEditingId(null);
+        document.getElementById("closeModalBtn")?.click();
+      } catch (err) {
+        toast.error("Failed to add Communication");
+        console.log(err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+  // Fetch communications
+    useEffect(() => {
+      const fetchCommunications = async () => {
+        setLoading(true);
+        try {
+          const data = await communicationService.getAllComms();
+          setComms(data);
+        } catch (err) {
+          toast.error("Failed to fetch communications, Try again");
+          console.error("Error fetching communications:", err);
+        } finally {
+          setLoading(false);
+        }
+      };
+      fetchCommunications();
+    }, []);
+
+    const handleDelete = async (commId) => {
+        if (window.confirm("Are you sure you want to delete this communication?")) {
+          setLoading(true);
+          try {
+            await communicationService.deleteComm(commId);
+            setComms((prev) => prev.filter((comm) => comm.id !== commId));
+            // Remove any expanded states for this communication
+            setExpandedCards(prev => {
+              const newSet = new Set(prev);
+              // Remove all entries that start with this commId (handles the uniqueId format)
+              Array.from(newSet).forEach(id => {
+                if (id.toString().startsWith(commId.toString())) {
+                  newSet.delete(id);
+                }
+              });
+              return newSet;
+            });
+            toast.success("Communication Deleted Successfully");
+          } catch (err) {
+            toast.error("Communication Unable To Delete, Try Again");
+            console.error("Error deleting communication:", err);
+          } finally {
+            setLoading(false);
+          }
+        }
+      };
+    
+      const filteredComms = comms.filter((comm) =>
+        comm.title.toLowerCase().includes(searchTerm.toLowerCase())
+      );
+
+  return (
+    <div>
+      <CommunicationModal
+        form={form}
+        handleChange={handleChange}
+        handleSubmit={handleSubmit}
+        loading={loading}
+        editingId={editingId}
+      />
+
+      <div className="card card1">
+        <div className="card-body">
+          <h6 className="card-title cardt"> <span><i className="fa-solid fa-circle-dot"></i></span> Communications</h6>
+          <button
+            className="btn btn-sm btn-light float-end"
+            data-bs-toggle="modal"
+            data-bs-target="#commModel"
+            onClick={() => {
+              setForm({ gradename: "", fees: "", madrasahid: madrasahId, user: user, deletestatus: 0, status: 0 });
+              setEditingId(null);
+            }}
+            disabled={loading}
+          >
+            Communicate
+          </button>
+
+          <input
+            type="text"
+            className="form-control form-control-sm w-25 float-end mx-1"
+            placeholder="Search by title"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+          <div className=''>
+            <p className="my-1">Total number of Communications: <span className="fw-bold">{totalComms}</span></p>
+          </div>
+        </div>
+      </div>
+
+      <div className="row mt-4">
+        {filteredComms.map((comm, index) => {
+          // Use a unique identifier that combines id and index for extra safety
+          const uniqueId = `${comm.id}-${index}`;
+          const isExpanded = expandedCards.has(uniqueId);
+          const { text: truncatedText, needsTruncation } = truncateText(comm.content, 30);
+          
+          return (
+            <div className="col-md-4 mb-3" key={uniqueId}>
+              <div className="card shadow-sm">
+                <div className="card-body">
+                  <h5 className="card-title">Title: {comm.title}</h5>
+                  <p className="card-text">
+                    {isExpanded ? comm.content : truncatedText}
+                    {needsTruncation && (
+                      <span
+                        className="text-primary ms-2"
+                        style={{ 
+                          cursor: "pointer", 
+                          textDecoration: "underline",
+                          fontSize: "0.9em",
+                          fontWeight: "500"
+                        }}
+                        onClick={(event) => toggleCardExpansion(uniqueId, event)}
+                      >
+                        {isExpanded ? "See less" : "...See more"}
+                      </span>
+                    )}
+                  </p>
+                </div>
+                <div className="card-footer bg-transparent border-0">  
+                  <small className="text-muted">
+                    Posted on: {new Date(comm.createdAt).toLocaleDateString()} at {new Date(comm.createdAt).toLocaleTimeString()}
+                  </small>             
+                  <i
+                    className="fa-solid fa-pen-to-square mx-1 float-end"
+                    style={{ cursor: "pointer" }}
+                    data-bs-toggle="modal"
+                    data-bs-target="#commModel"
+                    onClick={() => {
+                      setForm({ title: comm.title, content: comm.content });
+                      setEditingId(comm.id);
+                    }}
+                  ></i>
+                  <i
+                    className="fa-solid fa-trash ms-2 float-end"
+                    style={{ cursor: "pointer" }}
+                    onClick={() => handleDelete(comm.id)}
+                  ></i>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  )
+}

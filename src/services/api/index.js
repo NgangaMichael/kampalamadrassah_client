@@ -10,6 +10,7 @@ export { clasService } from './clasService.js';
 export { gradeService } from './gradeService.js';
 export { archiveService } from './archiveService.js';
 export { scoreService } from './scoreService.js';
+export { communicationService } from './communicationService.js';
 
 export { default as apiClient } from './clients/apiClient.js';
 export { STUDENT_ENDPOINTS } from './endpoints/studentEndpoints.js';
@@ -23,3 +24,4 @@ export { CLAS_ENDPOINTS } from './endpoints/clasEndpoints.js';
 export { GRADE_ENDPOINTS } from './endpoints/gradeEndpoints.js';
 export { ARCHIVE_ENDPOINTS } from './endpoints/archiveEndpoint.js';
 export { SCORE_ENDPOINTS } from './endpoints/scoreEndpoints';
+export { COMMUNICATION_ENDPOINTS } from './endpoints/communicationEndpoint.js';

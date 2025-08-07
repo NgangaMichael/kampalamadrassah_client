@@ -16,6 +16,7 @@ import Clas from '../pages/clases/Clas';
 import Score from '../pages/scores/Score';
 import Madrasah from '../pages/madrasah/Madrasah';
 import Archive from '../pages/archive/Archive';
+import Communication from '../pages/communication/Communication';
 
 const AppRoutes = () => {
   return (
@@ -36,6 +37,7 @@ const AppRoutes = () => {
         <Route path="scores" element={<Score />} />
         <Route path="madrasah" element={<Madrasah />} />
         <Route path="archive" element={<Archive />} />
+        <Route path="communication" element={<Communication />} />
       </Route>
 
       <Route path="*" element={<Notfound />} />
