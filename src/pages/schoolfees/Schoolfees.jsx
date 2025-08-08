@@ -75,6 +75,23 @@ export default function Schoolfees() {
   };
 
   const handleSubmit = async () => {
+    const requiredFields = [
+      { key: 'student', label: 'Student' },
+      { key: 'amount', label: 'Amount' },
+      { key: 'term', label: 'Term' },
+      { key: 'year', label: 'Year' },
+      { key: 'parent', label: 'Parent' },
+      { key: 'balance', label: 'Balance' },
+    ];
+
+    const missingFields = requiredFields.filter(field => !form[field.key]?.toString().trim());
+
+    if (missingFields.length > 0) {
+      const missingLabels = missingFields.map(field => field.label).join(', ');
+      toast.error(`Missing: ${missingLabels}`);
+      return;
+    }
+
   setLoading(true);
 
   try {

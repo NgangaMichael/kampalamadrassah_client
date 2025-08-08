@@ -88,36 +88,35 @@ export default function Clas() {
     }
   };
 
-  // const handleDelete = async (id) => {
-  //   if (window.confirm("Delete this class?")) {
-  //     setLoading(true);
-  //     try {
-  //       await clasService.deleteClas(id);
-  //       setClases((prev) => prev.filter((c) => c.id !== id));
-  //     } catch (err) {
-  //       setError("Failed to delete class");
-  //       console.error(err);
-  //     } finally {
-  //       setLoading(false);
-  //     }
-  //   }
-  // };
-
-  const handleSoftDelete = async (id) => {
+  const handleDelete = async (id) => {
     if (window.confirm("Delete this class?")) {
       setLoading(true);
       try {
-        await clasService.softdelete(id, {userid});
+        await clasService.deleteClas(id);
         setClases((prev) => prev.filter((c) => c.id !== id));
-        toast.success('Clas Deleted successfully!');
       } catch (err) {
-        toast.error('Error Deleting Clas');
         console.error(err);
       } finally {
         setLoading(false);
       }
     }
   };
+
+  // const handleSoftDelete = async (id) => {
+  //   if (window.confirm("Delete this class?")) {
+  //     setLoading(true);
+  //     try {
+  //       await clasService.softdelete(id, {userid});
+  //       setClases((prev) => prev.filter((c) => c.id !== id));
+  //       toast.success('Clas Deleted successfully!');
+  //     } catch (err) {
+  //       toast.error('Error Deleting Clas');
+  //       console.error(err);
+  //     } finally {
+  //       setLoading(false);
+  //     }
+  //   }
+  // };
 
   const filteredClases = clases.filter((c) => {
     const matchSearch = c.clas.toLowerCase().includes(searchTerm.toLowerCase());
@@ -228,8 +227,8 @@ export default function Clas() {
                     setEditingId(c.id);
                   }}
                 ></i>
-                {/* <i className="fa-solid fa-trash" style={{ cursor: "pointer" }} onClick={() => handleDelete(c.id)}></i> */}
-                <i className="fa-solid fa-trash" style={{ cursor: "pointer" }} onClick={() => handleSoftDelete(c.id)}></i>
+                <i className="fa-solid fa-trash" style={{ cursor: "pointer" }} onClick={() => handleDelete(c.id)}></i>
+                {/* <i className="fa-solid fa-trash" style={{ cursor: "pointer" }} onClick={() => handleSoftDelete(c.id)}></i> */}
               </td>
             </tr>
           ))}

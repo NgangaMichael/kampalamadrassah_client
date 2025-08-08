@@ -17,6 +17,23 @@ export default function Communication() {
 
   const totalComms = comms.length;
 
+  // Fetch communications
+    useEffect(() => {
+      const fetchCommunications = async () => {
+        setLoading(true);
+        try {
+          const data = await communicationService.getAllComms();
+          setComms(data);
+        } catch (err) {
+          toast.error("Failed to fetch communications, Try again");
+          console.error("Error fetching communications:", err);
+        } finally {
+          setLoading(false);
+        }
+      };
+      fetchCommunications();
+    }, []);
+
   // Function to toggle card expansion
   const toggleCardExpansion = (commId, event) => {
     // Prevent any event bubbling
@@ -48,15 +65,24 @@ export default function Communication() {
   };
 
   const handleChange = (e) => {
-      const { id, value } = e.target;
-      setForm((prev) => ({ ...prev, [id]: value }));
-    };
+    const { id, value } = e.target;
+    setForm((prev) => ({ ...prev, [id]: value }));
+  };
   
     const handleSubmit = async () => {
-      if (!form.title.trim() || !form.content.trim()) {
-        toast.error("Fill in all required fields");
+      const requiredFields = [
+        { key: 'title', label: 'Title' },
+        { key: 'content', label: 'Content' }
+      ];
+
+      const missingFields = requiredFields.filter(field => !form[field.key]?.toString().trim());
+
+      if (missingFields.length > 0) {
+        const missingLabels = missingFields.map(field => field.label).join(', ');
+        toast.error(`Missing: ${missingLabels}`);
         return;
       }
+
       setLoading(true);
       try {
         if (editingId) {
@@ -78,23 +104,6 @@ export default function Communication() {
         setLoading(false);
       }
     };
-
-  // Fetch communications
-    useEffect(() => {
-      const fetchCommunications = async () => {
-        setLoading(true);
-        try {
-          const data = await communicationService.getAllComms();
-          setComms(data);
-        } catch (err) {
-          toast.error("Failed to fetch communications, Try again");
-          console.error("Error fetching communications:", err);
-        } finally {
-          setLoading(false);
-        }
-      };
-      fetchCommunications();
-    }, []);
 
     const handleDelete = async (commId) => {
         if (window.confirm("Are you sure you want to delete this communication?")) {
@@ -221,6 +230,7 @@ export default function Communication() {
           );
         })}
       </div>
+      <ToastContainer />
     </div>
   )
 }

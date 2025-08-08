@@ -32,73 +32,90 @@ export default function ScoreModal({ form, handleChange, handleSubmit, loading, 
 
               {/* Subject Dropdown */}
               <div className="mb-2">
-                <label htmlFor="subject" className="form-label">Subject</label>
-                <select
-                  id="subject"
-                  className="form-select"
-                  value={form.subject}
-                  onChange={handleChange}
-                  disabled={loading}
-                >
-                  <option value="">Select Subject</option>
-                  {subjects.map((subject) => (
-                    <option key={subject.id} value={subject.subjectname}>
-                      {subject.subjectname}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Grade Dropdown */}
-              <div className="mb-2">
-                <label htmlFor="grade" className="form-label">Grade</label>
-                <select
-                  id="grade"
-                  className="form-select"
-                  value={form.grade}
-                  onChange={handleChange}
-                  disabled={loading}
-                >
-                  <option value="">Select Grade</option>
-                  {grades.map((grade) => (
-                    <option key={grade.id} value={grade.gradename}>
-                      {grade.gradename}
-                    </option>
-                  ))}
-                </select>
+                <div className="row">
+                  <div className="col-md-6">
+                    <label htmlFor="subject" className="form-label">Subject</label>
+                      <select
+                        id="subject"
+                        className="form-select"
+                        value={form.subject}
+                        onChange={handleChange}
+                        disabled={loading}
+                      >
+                        <option value="">Select Subject</option>
+                        {subjects.map((subject) => (
+                          <option key={subject.id} value={subject.subjectname}>
+                            {subject.subjectname}
+                          </option>
+                        ))}
+                      </select>
+                  </div>
+                  <div className="col-md-6">
+                    <label htmlFor="grade" className="form-label">Grade</label>
+                      <select
+                        id="grade"
+                        className="form-select"
+                        value={form.grade}
+                        onChange={handleChange}
+                        disabled={loading}
+                      >
+                        <option value="">Select Grade</option>
+                        {grades.map((grade) => (
+                          <option key={grade.id} value={grade.gradename}>
+                            {grade.gradename}
+                          </option>
+                        ))}
+                      </select>
+                  </div>
+                </div>
               </div>
 
               {/* Class Dropdown */}
               <div className="mb-2">
-                <label htmlFor="clas" className="form-label">Class</label>
-                <select
-                  id="clas"
-                  className="form-select"
-                  value={form.clas}
-                  onChange={handleChange}
-                  disabled={loading}
-                >
-                  <option value="">Select Class</option>
-                  {classes.map((c) => (
-                    <option key={c.id} value={c.clas}>
-                      {c.clas}
-                    </option>
-                  ))}
-                </select>
+                <div className="row">
+                  <div className="col-md-6">
+                    <label htmlFor="clas" className="form-label">Class</label>
+                      <select
+                        id="clas"
+                        className="form-select"
+                        value={form.clas}
+                        onChange={handleChange}
+                        disabled={loading}
+                      >
+                        <option value="">Select Class</option>
+                        {classes.map((c) => (
+                          <option key={c.id} value={c.clas}>
+                            {c.clas}
+                          </option>
+                        ))}
+                      </select>
+                  </div>
+                  <div className="col-md-6">
+                    <label htmlFor="marks" className="form-label">Marks</label>
+                    <input
+                      type="number"
+                      className="form-control"
+                      id="marks"
+                      value={form.marks}
+                      onChange={handleChange}
+                      disabled={loading}
+                    />
+                  </div>
+                </div>
               </div>
 
-              {/* Marks Input */}
               <div className="mb-2">
-                <label htmlFor="marks" className="form-label">Marks</label>
-                <input
+                <label htmlFor="remarks" className="form-label">Remarks</label>
+                <textarea
                   type="number"
                   className="form-control"
-                  id="marks"
-                  value={form.marks}
+                  id="remarks"
+                  value={form.remarks}
                   onChange={handleChange}
                   disabled={loading}
                 />
               </div>
+
             </form>
           </div>
           <div className="modal-footer">

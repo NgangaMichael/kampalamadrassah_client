@@ -24,6 +24,7 @@ export const scoreService = {
         grade: scoreData.grade,
         clas: scoreData.clas,
         marks: scoreData.marks,
+        remarks: scoreData.remarks,
         madrasahid: scoreData.madrasahid
       };
 
@@ -55,7 +56,8 @@ export const scoreService = {
         subject: scoreData.subject,
         grade: scoreData.grade,
         clas: scoreData.clas,
-        marks: scoreData.marks
+        marks: scoreData.marks,
+        remarks: scoreData.remarks
       };
 
       console.log('Updating score:', payload);

@@ -40,6 +40,21 @@ export default function Teachers() {
   };
 
   const handleSubmit = async () => {
+    const requiredFields = [
+      { key: 'username', label: 'Name' },
+      { key: 'email', label: 'Email' },
+      { key: 'password', label: 'Password' },
+      { key: 'designation', label: 'Designation' },
+    ];
+
+    const missingFields = requiredFields.filter(field => !form[field.key]?.trim());
+
+    if (missingFields.length > 0) {
+      const missingNames = missingFields.map(field => field.label).join(', ');
+      toast.error(`Missing: ${missingNames}`);
+      return;
+    }
+
     setLoading(true);
 
     try {

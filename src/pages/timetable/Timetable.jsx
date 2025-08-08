@@ -57,6 +57,25 @@ export default function Timetables() {
   };
 
   const handleSubmit = async () => {
+    const requiredFields = [
+      { key: 'subject', label: 'Subject' },
+      { key: 'clas', label: 'Class' },
+      { key: 'grade', label: 'Grade' },
+      { key: 'starttime', label: 'Start Time' },
+      { key: 'closetime', label: 'Close Time' },
+      { key: 'teacher', label: 'Teacher' },
+      { key: 'day', label: 'Day' },
+      { key: 'minutes', label: 'Minutes' },
+    ];
+
+    const missingFields = requiredFields.filter(field => !form[field.key]?.trim());
+
+    if (missingFields.length > 0) {
+      const missingNames = missingFields.map(field => field.label).join(', ');
+      toast.error(`Missing: ${missingNames}`);
+      return;
+    }
+
     setLoading(true);
     try {
       if (editingId) {

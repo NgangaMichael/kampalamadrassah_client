@@ -11,7 +11,7 @@ export const menuItems = [
   { id: 'grade', label: 'Bands', icon: 'fas fa-clipboard-list', roles: ['Head Teacher','Deputy Head', 'Class Teacher', 'Academic Dean'] },
   { id: 'clas', label: 'Class', icon: 'fas fa-school', roles: ['Head Teacher','Deputy Head', 'Class Teacher', 'Academic Dean'] },
   { id: 'scores', label: 'Results', icon: 'fas fa-poll', roles: ['Head Teacher','Deputy Head', 'Class Teacher', 'Subject Teacher', 'Academic Dean', 'Discipline Master'] },
-  { id: 'archive', label: 'Archive', icon: 'fa-solid fa-box-archive', roles: ['Head Teacher','Deputy Head'] },
   { id: 'communication', label: 'Communication', icon: 'fa-solid fa-walkie-talkie', roles: ['Head Teacher','Deputy Head', 'Class Teacher', 'Subject Teacher', 'Academic Dean', 'Discipline Master'] },
+  { id: 'archive', label: 'Archive', icon: 'fa-solid fa-box-archive', roles: ['Head Teacher','Deputy Head'] },
   { id: 'madrasah', label: 'Madrasahs', icon: 'fa-solid fa-mosque', roles: ['Super Admin'] },
 ];

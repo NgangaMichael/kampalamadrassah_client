@@ -6,8 +6,13 @@ export default function Archive() {
 
   const [archives, setArchives] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [filterType, setFilterType] = useState('');
 
-  const totalBands = archives.length;
+  const filteredArchives = filterType
+  ? archives.filter(arc => arc.entity_type === filterType)
+  : archives;
+
+  const totalArchives = filteredArchives.length;
 
   // Fetch archives
   useEffect(() => {
@@ -59,14 +64,28 @@ export default function Archive() {
     }
   };
 
+  const archiveTypes = [...new Set(archives.map(a => a.entity_type))];
+
   return (
     <div>    
       <div className="card card1">
         <div className="card-body">
           <h6 className="card-title cardt"> <span><i class="fa-solid fa-circle-dot"></i></span> Archive List</h6>
           <div className=''>
-            <p className="my-1">Total number of lists: <span className="fw-bold">{totalBands}</span></p>
+            <p className="my-1">Total number of lists: <span className="fw-bold">{totalArchives}</span></p>
           </div>
+
+          <select
+            className="form-select form-select-sm w-auto float-end"
+            value={filterType}
+            onChange={(e) => setFilterType(e.target.value)}
+          >
+            <option value="">All Types</option>
+            {archiveTypes.map(type => (
+              <option key={type} value={type}>{type}</option>
+            ))}
+          </select>
+
         </div>
       </div>
       
@@ -83,7 +102,7 @@ export default function Archive() {
           </tr>
         </thead>
         <tbody>
-          {archives.map((archive, index) => (
+          {filteredArchives.map((archive, index) => (
             <tr key={archive.id || index}>
               <td>{index + 1}</td>
               <td>{archive.entity_type}</td>

@@ -50,6 +50,22 @@ export default function Parents() {
   };
 
   const handleSubmit = async () => {
+    const requiredFields = [
+      { key: 'username', label: 'Name' },
+      { key: 'email', label: 'Email' },
+      { key: 'phone', label: 'Phone' },
+      { key: 'address', label: 'Address' },
+      { key: 'relationshiptostudent', label: 'Relationship to Student' }
+    ];
+
+    const missingFields = requiredFields.filter(field => !form[field.key]?.trim());
+
+    if (missingFields.length > 0) {
+      const missingNames = missingFields.map(field => field.label).join(', ');
+      toast.error(`Missing: ${missingNames}`);
+      return;
+    }
+
     setLoading(true);
     try {
       if (editingParentId) {

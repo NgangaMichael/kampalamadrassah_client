@@ -13,7 +13,7 @@ export default function Score() {
   const [subjects, setSubjects] = useState([]);
   const [grades, setGrades] = useState([]);
   const [classes, setClasses] = useState([]);
-  const [form, setForm] = useState({ student: "", subject: "", grade: "", clas: "", marks: "", madrasahid: madrasahId });
+  const [form, setForm] = useState({ student: "", subject: "", grade: "", clas: "", marks: "", remarks: "", madrasahid: madrasahId });
   const [loading, setLoading] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
@@ -56,6 +56,23 @@ export default function Score() {
   };
 
   const handleSubmit = async () => {
+    const requiredFields = [
+      { key: 'student', label: 'Student' },
+      { key: 'subject', label: 'Subject' },
+      { key: 'grade', label: 'Grade' },
+      { key: 'clas', label: 'Class' },
+      { key: 'marks', label: 'Marks' },
+      { key: 'remarks', label: 'Remarks' }
+    ];
+
+    const missingFields = requiredFields.filter(field => !form[field.key]?.toString().trim());
+
+    if (missingFields.length > 0) {
+      const missingLabels = missingFields.map(field => field.label).join(', ');
+      toast.error(`Missing: ${missingLabels}`);
+      return;
+    }
+
     setLoading(true);
     try {
       if (editingId) {
@@ -67,7 +84,7 @@ export default function Score() {
         setScores((prev) => [...prev, newScore]);
         toast.success('Scores Added successfully!');
       }
-      setForm({ student: "", subject: "", grade: "", clas: "", marks: "", madrasahid: madrasahId });
+      setForm({ student: "", subject: "", grade: "", clas: "", marks: "", remarks: "", madrasahid: madrasahId });
       setEditingId(null);
       document.getElementById("closeModalBtn")?.click();
     } catch (err) {
@@ -195,7 +212,9 @@ export default function Score() {
             <th>Grade</th>
             <th>Class</th>
             <th>Marks</th>
+            <th>Remarks</th>
             <th>Actions</th>
+            <th>Date</th>
           </tr>
         </thead>
         <tbody>
@@ -207,6 +226,8 @@ export default function Score() {
               <td>{s.grade}</td>
               <td>{s.clas}</td>
               <td>{s.marks}</td>
+              <td>{s.remarks?.substring(0, 20)}{s.remarks?.length > 20 && '...'}</td>
+              <td>{s.createdAt}</td>
               <td>
                 <i
                   className="fa-solid fa-pen-to-square mx-1"

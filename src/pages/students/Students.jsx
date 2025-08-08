@@ -80,6 +80,24 @@ export default function Students() {
   };
 
   const handleSubmit = async () => {
+  const requiredFields = [
+    { key: 'name', label: 'Name' },
+    { key: 'age', label: 'Age' },
+    { key: 'gender', label: 'Gender' },
+    { key: 'grade', label: 'Grade' },
+    { key: 'parent', label: 'Parent' },
+    { key: 'clas', label: 'Class' },
+    { key: 'year', label: 'Year' },
+  ];
+
+  const missingFields = requiredFields.filter(field => !form[field.key]?.trim());
+
+  if (missingFields.length > 0) {
+    const missingNames = missingFields.map(field => field.label).join(', ');
+    toast.error(`Missing: ${missingNames}`);
+    return;
+  }
+
   setLoading(true);
 
   try {
@@ -117,7 +135,7 @@ export default function Students() {
         setStudents((prev) => prev.filter(student => student.id !== studentId));
         toast.success("Student Deleted Succesfully");
       } catch (err) {
-        toast.success("Error Deleting");
+        toast.error("Error Deleting");
         console.error('Error deleting student:', err);
       } finally {
         setLoading(false);
