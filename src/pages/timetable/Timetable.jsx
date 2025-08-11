@@ -121,6 +121,50 @@ export default function Timetables() {
     (filterDay ? tt.day === filterDay : true)
   );
 
+  const daysOfWeek = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+
+  // Extract unique time slots from timetables
+  const timeSlots = Array.from(
+    new Set(
+      timetables.map(tt => `${tt.starttime} - ${tt.closetime}`)
+    )
+  ).sort(); // sort to ensure order
+
+  // Create a lookup: timeSlot -> day -> subject info
+  const timetableMap = {};
+  timeSlots.forEach(slot => {
+    timetableMap[slot] = {};
+    daysOfWeek.forEach(day => {
+      timetableMap[slot][day] = timetables.find(
+        t => `${t.starttime} - ${t.closetime}` === slot && t.day === day
+      ) || null;
+    });
+  });
+
+  // Store subject → color mapping
+const subjectColorMap = {};
+
+function getRandomColorClass() {
+  const bootstrapColors = [
+    "bg-primary text-white",
+    "bg-success text-white",
+    "bg-warning text-dark",
+    "bg-danger text-white",
+    "bg-info text-dark",
+    "bg-secondary text-white",
+    "bg-light text-dark"
+  ];
+  const randomIndex = Math.floor(Math.random() * bootstrapColors.length);
+  return bootstrapColors[randomIndex];
+}
+
+function getSubjectColor(subject) {
+  if (!subjectColorMap[subject]) {
+    subjectColorMap[subject] = getRandomColorClass();
+  }
+  return subjectColorMap[subject];
+}
+
 
   return (
     <div>
@@ -213,7 +257,47 @@ export default function Timetables() {
         grades={grades}
       />
 
+      <hr />
       {loading && <div className="text-center">Loading...</div>}
+      <table className="table table-bordered text-center align-middle">
+        <thead className="table-primary">
+          <tr>
+            <th>Time</th>
+            {daysOfWeek.map(day => (
+              <th key={day}>{day}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {timeSlots.map(slot => (
+            <tr key={slot}>
+              <td className="fw-bold table-secondary">{slot}</td>
+              {daysOfWeek.map(day => {
+                const entry = timetableMap[slot][day];
+                return (
+                  <td 
+                    key={day} 
+                    className={entry ? getSubjectColor(entry.subject) : "bg-light"}
+                  >
+                    {entry ? (
+                      <>
+                        <div className="fw-bold">{entry.subject}</div>
+                        <div className="small">{entry.teacher}</div>
+                        <div className="small">{entry.clas}</div>
+                      </>
+                    ) : (
+                      <span className="text-muted">-</span>
+                    )}
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <hr />
+
       <table className="table table-striped">
         <thead>
           <tr>
@@ -255,6 +339,7 @@ export default function Timetables() {
           ))}
         </tbody>
       </table>
+
       <ToastContainer />
     </div>
   );
