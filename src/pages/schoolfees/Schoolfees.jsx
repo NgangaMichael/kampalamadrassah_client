@@ -4,6 +4,7 @@ import SchoolfeeModal from './SchoolfeeModal';
 import { studentService, parentService } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { ToastContainer, toast } from 'react-toastify';
+import { Link } from 'react-router-dom';
 
 export default function Schoolfees() {
   const { user } = useAuth();
@@ -19,7 +20,8 @@ export default function Schoolfees() {
     term: '',
     year: '',
     parent: '',
-    balance: '',
+    // balance: '',
+    studentId: '',
     madrasahid: madrasahId
   });
   const [loading, setLoading] = useState(false);
@@ -81,7 +83,7 @@ export default function Schoolfees() {
       { key: 'term', label: 'Term' },
       { key: 'year', label: 'Year' },
       { key: 'parent', label: 'Parent' },
-      { key: 'balance', label: 'Balance' },
+      // { key: 'balance', label: 'Balance' },
     ];
 
     const missingFields = requiredFields.filter(field => !form[field.key]?.toString().trim());
@@ -108,7 +110,7 @@ export default function Schoolfees() {
       }
 
       // Reset form
-      setForm({ student: '', amount: '', term: '', year: '', parent: '', balance: '', madrasahid: madrasahId });
+      setForm({ student: '', amount: '', term: '', year: '', parent: '', studentId: '', madrasahid: madrasahId });
       setEditingId(null);
       document.getElementById('closeModalBtn')?.click();
     } catch (err) {
@@ -142,12 +144,15 @@ export default function Schoolfees() {
       <div className="card card1">
         <div className="card-body">
           <h6 className="card-title cardt"> <span><i class="fa-solid fa-circle-dot"></i></span> Fees List</h6>
+          <Link to='/expenses'>
+            <button className="btn btn-sm btn-light float-end mx-1">Expenses</button>
+          </Link>
           <button
             className="btn btn-sm btn-light float-end"
             data-bs-toggle="modal"
             data-bs-target="#exampleModal"
             onClick={() => {
-              setForm({ student: '', amount: '', term: '', year: '', parent: '', balance: '', madrasahid: madrasahId });
+              setForm({ student: '', amount: '', term: '', year: '', parent: '', studentId: '', madrasahid: madrasahId });
               setEditingId(null);
             }}
             disabled={loading}
@@ -236,7 +241,18 @@ export default function Schoolfees() {
               <td>{schoolfee.term}</td>
               <td>{schoolfee.year}</td>
               <td>{schoolfee.parent}</td>
-              <td>{schoolfee.balance}</td>
+              <td
+                style={{
+                  color:
+                    Number(schoolfee.balance) < 0
+                      ? "green"
+                      : Number(schoolfee.balance) > 0
+                      ? "red"
+                      : "black"
+                }}
+              >
+                {schoolfee.balance}
+              </td>
               <td>{schoolfee.createdAt?.substring(0, 10)}</td>
               <td>
                 <i className="fa-solid fa-eye" style={{cursor: 'pointer'}}></i>
@@ -250,11 +266,12 @@ export default function Schoolfees() {
                   onClick={() => {
                     setForm({
                       student: schoolfee.student,
+                      studentId: schoolfee.studentId, // <-- add this
                       amount: schoolfee.amount,
                       term: schoolfee.term,
                       year: schoolfee.year,
                       parent: schoolfee.parent,
-                      balance: schoolfee.balance
+                      // balance: schoolfee.balance
                     });
                     setEditingId(schoolfee.id);
                   }}

@@ -20,6 +20,7 @@ export const schoolfeeService = {
     try {
       const payload = {
         student:schoolfeeData.student,
+        studentId:schoolfeeData.studentId,
         amount: schoolfeeData.amount,
         term: schoolfeeData.term,
         year: schoolfeeData.year,

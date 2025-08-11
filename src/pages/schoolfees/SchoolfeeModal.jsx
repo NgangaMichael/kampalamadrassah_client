@@ -16,19 +16,27 @@ export default function SchoolfeeModal({ form, handleChange, handleSubmit, loadi
               <div className="mb-2">
                 <label htmlFor="student" className="form-label">Student</label>
                 <select
-                    id="student"
-                    className="form-select"
-                    value={form.student}
-                    onChange={handleChange}
-                    disabled={loading}
-                >
-                    <option value="">Select Student</option>
-                    {students.map((student) => (
-                    <option key={student.id} value={student.name}>
-                        {student.name}
-                    </option>
-                    ))}
-                </select>
+                  id="student"
+                  className="form-select"
+                  value={form.studentId} // store ID instead of name
+                  onChange={(e) => {
+                      const selectedId = e.target.value;
+                      const selectedStudent = students.find((s) => s.id === parseInt(selectedId));
+
+                      // update both studentId and student name in the form
+                      handleChange({ target: { id: 'studentId', value: selectedId } });
+                      handleChange({ target: { id: 'student', value: selectedStudent?.name || '' } });
+                  }}
+                  disabled={loading}
+              >
+                  <option value="">Select Student</option>
+                  {students.map((student) => (
+                      <option key={student.id} value={student.id}>
+                          {student.name}
+                      </option>
+                  ))}
+              </select>
+
                 </div>
               <div className="mb-2">
                 <div className='row'>
@@ -89,7 +97,7 @@ export default function SchoolfeeModal({ form, handleChange, handleSubmit, loadi
                     ))}
                 </select>
                 </div>
-              <div className="mb-2">
+              {/* <div className="mb-2">
                 <label htmlFor="balance" className="form-label">Balance</label>
                 <input 
                   type="number" 
@@ -99,7 +107,7 @@ export default function SchoolfeeModal({ form, handleChange, handleSubmit, loadi
                   onChange={handleChange} 
                   disabled={loading}
                 />
-              </div>
+              </div> */}
             </form>
           </div>
           <div className="modal-footer">

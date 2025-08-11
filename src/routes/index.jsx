@@ -17,6 +17,8 @@ import Score from '../pages/scores/Score';
 import Madrasah from '../pages/madrasah/Madrasah';
 import Archive from '../pages/archive/Archive';
 import Communication from '../pages/communication/Communication';
+import Attendance from '../pages/attenadance/Attendance';
+import Expenses from '../pages/schoolfees/Expenses';
 
 const AppRoutes = () => {
   return (
@@ -38,6 +40,8 @@ const AppRoutes = () => {
         <Route path="madrasah" element={<Madrasah />} />
         <Route path="archive" element={<Archive />} />
         <Route path="communication" element={<Communication />} />
+        <Route path="attendance" element={<Attendance />} />
+        <Route path="expenses" element={<Expenses />} />
       </Route>
 
       <Route path="*" element={<Notfound />} />
