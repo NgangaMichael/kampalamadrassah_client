@@ -12,6 +12,7 @@ export { archiveService } from './archiveService.js';
 export { scoreService } from './scoreService.js';
 export { communicationService } from './communicationService.js';
 export { expenseService } from './expenseService.js';
+export { attendanceService } from './attendanceService.js';
 
 export { default as apiClient } from './clients/apiClient.js';
 export { STUDENT_ENDPOINTS } from './endpoints/studentEndpoints.js';
@@ -27,3 +28,4 @@ export { ARCHIVE_ENDPOINTS } from './endpoints/archiveEndpoint.js';
 export { SCORE_ENDPOINTS } from './endpoints/scoreEndpoints';
 export { COMMUNICATION_ENDPOINTS } from './endpoints/communicationEndpoint.js';
 export { EXPENSE_ENDPOINTS } from './endpoints/expenseEndpoint.js';
+export { ATTENDANCE_ENDPOINTS } from './endpoints/attendanceEndpoint.js';

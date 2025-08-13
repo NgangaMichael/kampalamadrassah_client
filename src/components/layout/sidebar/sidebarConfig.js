@@ -2,7 +2,7 @@
 
 export const menuItems = [
   { id: 'dashboard', label: 'Dashboard', icon: 'fas fa-chart-bar', roles: ['Head Teacher','Deputy Head'] },
-  { id: 'students', label: 'Students', icon: 'fas fa-user-graduate', roles: ['Head Teacher','Deputy Head', 'Academic Dean', 'Discipline Master'] },
+  { id: 'students', label: 'Students', icon: 'fas fa-user-graduate', roles: ['Head Teacher','Deputy Head', 'Academic Dean', 'Discipline Master', 'Parent'] },
   { id: 'parents', label: 'Parents', icon: 'fas fa-users', roles: ['Head Teacher','Deputy Head'] },
   { id: 'teachers', label: 'Teachers', icon: 'fas fa-chalkboard-teacher', roles: ['Head Teacher','Deputy Head', 'Academic Dean'] },
   { id: 'subjects', label: 'Subjects', icon: 'fas fa-book', roles: ['Head Teacher','Deputy Head', 'Class Teacher', 'Subject Teacher', 'Academic Dean'] },

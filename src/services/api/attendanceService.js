@@ -18,20 +18,11 @@ export const attendanceService = {
   // Create a new attednance
   async createAttendance(attendanceData) {
     try {
-      const payload = {
-        day: attendanceData.day,
-        student: attendanceData.student,
-        clas: attendanceData.clas,
-        grade: attendanceData.grade,
-        teacher: attendanceData.teacher,
-        madrasahid: attendanceData.madrasahid
-      };
-
-      console.log('Creating attednance:', payload);
-      const newGrade = await apiClient.post(ATTENDANCE_ENDPOINTS.CREATE, payload);
-      return newGrade;
+      // Send as one request — no for loop
+      const response = await apiClient.post(ATTENDANCE_ENDPOINTS.CREATE, attendanceData);
+      return response;
     } catch (error) {
-      console.error('Error creating attednance:', error);
+      console.error('Error creating attendance:', error);
       throw error;
     }
   },
@@ -56,6 +47,7 @@ export const attendanceService = {
         clas: attendanceData.clas,
         grade: attendanceData.grade,
         teacher: attendanceData.teacher,
+        attendance: attendanceData.attendance,
       };
 
       console.log('Updating attednance:', payload);

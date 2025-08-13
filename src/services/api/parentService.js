@@ -23,6 +23,7 @@ export const parentService = {
         email: parentData.email,
         phone: parentData.phone,
         address: parentData.address,
+        password: parentData.password,
         relationshiptostudent: parentData.relationshiptostudent,
         madrasahid: parentData.madrasahid
       };
@@ -55,6 +56,7 @@ export const parentService = {
         email: parentData.email,
         phone: parentData.phone,
         address: parentData.address,
+        password: parentData.password,
         relationshiptostudent: parentData.relationshiptostudent
       };
 

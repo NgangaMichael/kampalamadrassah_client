@@ -42,6 +42,8 @@ function Login() {
           window.location.href = '/timetable';
         }else if (role === 'Subject Teacher') {
           window.location.href = '/timetable';
+        }else if (role === 'Parent') {
+          window.location.href = '/students';
         }else {
           window.location.href = '/dashboard';
         }

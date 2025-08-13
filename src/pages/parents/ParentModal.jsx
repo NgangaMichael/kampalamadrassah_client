@@ -80,7 +80,19 @@ export default function ParentModal({ form, onChange, onSubmit, loading, isEditi
                     <option value="Aunt">Aunt</option>
                     <option value="Guardian">Guardian</option>
                 </select>
-            </div>
+              </div>
+
+              <div className="mb-2">
+                <label htmlFor="password" className="form-label">Password</label>
+                <input
+                  type="password"
+                  className="form-control form-control-sm"
+                  id="password"
+                  value={form.password}
+                  onChange={onChange}
+                  disabled={loading}
+                />
+              </div>
 
             </form>
           </div>

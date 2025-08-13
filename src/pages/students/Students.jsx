@@ -10,6 +10,10 @@ import { ToastContainer, toast } from 'react-toastify';
 export default function Students() {
   const { user } = useAuth();
   const madrasahId = user?.madrasahId;
+  const designation = user?.designation;
+  const parentname = user?.username;
+
+  console.log(user)
 
   const [searchTerm, setSearchTerm] = useState('');
   const [editingStudentId, setEditingStudentId] = useState(null);
@@ -143,19 +147,32 @@ export default function Students() {
     }
   };
 
+  // const filteredStudents = students.filter((student) => {
+  //   const matchName = student.name.toLowerCase().includes(searchTerm.toLowerCase());
+  //   const matchGrade = filterGrade ? student.grade === filterGrade : true;
+  //   const matchClas = filterClas ? student.clas === filterClas : true;
+  //   const matchGender = filterGender ? student.gender === filterGender : true;
+
+  //   return matchName && matchGrade && matchClas && matchGender;
+  // });
+
   const filteredStudents = students.filter((student) => {
     const matchName = student.name.toLowerCase().includes(searchTerm.toLowerCase());
     const matchGrade = filterGrade ? student.grade === filterGrade : true;
     const matchClas = filterClas ? student.clas === filterClas : true;
     const matchGender = filterGender ? student.gender === filterGender : true;
+    
+    // If user is a parent, only show their own students
+    const matchParent =
+      designation === "Parent" ? student.parent === parentname : true;
 
-    return matchName && matchGrade && matchClas && matchGender;
+    return matchName && matchGrade && matchClas && matchGender && matchParent;
   });
 
 
   return (
     <div>
-      <div className="card card1">
+      {designation === 'Parent' ? " " : <div className="card card1">
         <div className="card-body">
           <h6 className="card-title cardt"> <span><i class="fa-solid fa-circle-dot"></i></span> Student List</h6>
           <button
@@ -223,7 +240,7 @@ export default function Students() {
             <p className="my-1">Total Classes: <span className="fw-bold">{totalClasses}</span></p>
           </div>
         </div>
-      </div>
+      </div> }
 
       <StudentModal 
         form={form} 
@@ -262,32 +279,36 @@ export default function Students() {
               <td>{student.clas}</td>
               <td>{student.createdAt?.substring(0, 10)}</td>
               <td>
-                <i className="fa-solid fa-eye" style={{cursor: 'pointer'}}></i>
-                {/* <i className="fa-solid fa-pen-to-square mx-1" style={{cursor: 'pointer'}}></i> */}
-                <i
-                  className="fa-solid fa-pen-to-square mx-1"
-                  style={{ cursor: 'pointer' }}
-                  data-bs-toggle="modal"
-                  data-bs-target="#exampleModal"
-                  onClick={() => {
-                    setForm({
-                      name: student.name,
-                      age: student.age,
-                      gender: student.gender,
-                      grade: student.grade,
-                      parent: student.parent,
-                      clas: student.clas,
-                      year: student.createdAt?.substring(0, 10), // Adjust depending on DB
-                    });
-                    setEditingStudentId(student.id);
-                  }}
-                ></i>
+                <i className="fa-solid fa-eye" style={{ cursor: 'pointer' }}></i>
 
-                <i 
-                  className="fa-solid fa-trash" 
-                  style={{cursor: 'pointer'}} 
-                  onClick={() => handleDelete(student.id)}
-                ></i>
+                {designation !== "Parent" && (
+                  <>
+                    <i
+                      className="fa-solid fa-pen-to-square mx-1"
+                      style={{ cursor: 'pointer' }}
+                      data-bs-toggle="modal"
+                      data-bs-target="#exampleModal"
+                      onClick={() => {
+                        setForm({
+                          name: student.name,
+                          age: student.age,
+                          gender: student.gender,
+                          grade: student.grade,
+                          parent: student.parent,
+                          clas: student.clas,
+                          year: student.createdAt?.substring(0, 10),
+                        });
+                        setEditingStudentId(student.id);
+                      }}
+                    ></i>
+
+                    <i
+                      className="fa-solid fa-trash"
+                      style={{ cursor: 'pointer' }}
+                      onClick={() => handleDelete(student.id)}
+                    ></i>
+                  </>
+                )}
               </td>
             </tr>
           ))}

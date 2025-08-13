@@ -5,6 +5,8 @@ import { studentService, parentService } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { ToastContainer, toast } from 'react-toastify';
 import { Link } from 'react-router-dom';
+import jsPDF from 'jspdf';
+import 'jspdf-autotable';
 
 export default function Schoolfees() {
   const { user } = useAuth();
@@ -138,6 +140,55 @@ export default function Schoolfees() {
     }
   };
 
+const generateFeeNote = (schoolfee) => {
+  const doc = new jsPDF();
+
+  // Header - Logo & Title
+  doc.setFontSize(16);
+  doc.text('Haydari Madrasah Nairobi', 105, 20, { align: 'center' });
+  doc.setFontSize(10);
+  doc.text(`Date: ${new Date().toLocaleDateString()}`, 190, 10, { align: 'right' });
+
+  // File details
+  doc.setFontSize(12);
+  doc.setTextColor(0, 0, 255);
+  doc.text(`FEE NOTE - 1444`, 105, 35, { align: 'center' });
+
+  doc.setTextColor(0, 0, 0);
+  doc.setFontSize(11);
+  doc.text(`File Number: ${schoolfee.fileNumber || 'N/A'}`, 20, 50);
+  doc.text(`Student Name: ${schoolfee.student}`, 20, 60);
+  doc.text(`Class: ${schoolfee.class || 'N/A'}`, 20, 70);
+  doc.text(`Fees: ${schoolfee.amount}/-`, 20, 80);
+
+  // Main note text
+  const noteText = `The Madrasah incurs a cost per child of Ksh. 20,000 per annum. 
+All Parents are requested to make a minimum payment of Ksh. 10,000 per child, 
+and make their best effort to pay the full amount to enable our Madrasah conduct classes smoothly.`;
+  doc.setFontSize(10);
+  doc.text(noteText, 20, 95, { maxWidth: 170 });
+
+  // Conditional balance message
+  let balanceMsg = '';
+  if (Number(schoolfee.balance) > 0) {
+    balanceMsg = `Balance of Ksh. ${schoolfee.balance} should be cleared.`;
+  } else {
+    balanceMsg = `Fee cleared. Thank you.`;
+  }
+  doc.setFontSize(11);
+  doc.setTextColor(0, 0, 255);
+  doc.text(balanceMsg, 20, 120);
+
+  // Footer
+  doc.setFontSize(9);
+  doc.setTextColor(0, 0, 0);
+  doc.text(`If you have already cleared your dues, kindly get in touch with HMN Admin on hmn@saaj.co.ke to update our records.`, 20, 140, { maxWidth: 170 });
+
+  // Save or print
+  doc.save(`Fee_Note_${schoolfee.student}.pdf`);
+};
+
+
   return (
     <div>
 
@@ -256,6 +307,12 @@ export default function Schoolfees() {
               <td>{schoolfee.createdAt?.substring(0, 10)}</td>
               <td>
                 <i className="fa-solid fa-eye" style={{cursor: 'pointer'}}></i>
+                <i 
+                  className="fa-solid fa-print mx-2" 
+                  style={{cursor: 'pointer'}} 
+                  onClick={() => generateFeeNote(schoolfee)}
+                ></i>
+
                 {/* <i className="fa-solid fa-pen-to-square mx-1" style={{cursor: 'pointer'}}></i> */}
                 
                   <i

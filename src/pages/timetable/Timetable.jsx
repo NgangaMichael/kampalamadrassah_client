@@ -132,39 +132,31 @@ export default function Timetables() {
 
   // Create a lookup: timeSlot -> day -> subject info
   const timetableMap = {};
-  timeSlots.forEach(slot => {
-    timetableMap[slot] = {};
-    daysOfWeek.forEach(day => {
-      timetableMap[slot][day] = timetables.find(
-        t => `${t.starttime} - ${t.closetime}` === slot && t.day === day
-      ) || null;
+    timeSlots.forEach(slot => {
+      timetableMap[slot] = {};
+      daysOfWeek.forEach(day => {
+        timetableMap[slot][day] = timetables.find(
+          t => `${t.starttime} - ${t.closetime}` === slot && t.day === day
+        ) || null;
+      });
     });
-  });
 
-  // Store subject → color mapping
-const subjectColorMap = {};
+    // Predefined fixed colors per subject
+  const fixedSubjectColors = {
+    Math: "bg-primary text-white",
+    english: "bg-success text-white",
+    Science: "bg-warning text-dark",
+    history: "bg-danger text-white",
+    Geography: "bg-info text-dark",
+    Arabic: "bg-secondary text-white",
+    Quran: "bg-light text-dark",
+    // Add more subjects here as needed
+  };
 
-function getRandomColorClass() {
-  const bootstrapColors = [
-    "bg-primary text-white",
-    "bg-success text-white",
-    "bg-warning text-dark",
-    "bg-danger text-white",
-    "bg-info text-dark",
-    "bg-secondary text-white",
-    "bg-light text-dark"
-  ];
-  const randomIndex = Math.floor(Math.random() * bootstrapColors.length);
-  return bootstrapColors[randomIndex];
-}
-
-function getSubjectColor(subject) {
-  if (!subjectColorMap[subject]) {
-    subjectColorMap[subject] = getRandomColorClass();
+  function getSubjectColor(subject) {
+    // Default color if subject not in mapping
+    return fixedSubjectColors[subject] || "bg-light text-dark";
   }
-  return subjectColorMap[subject];
-}
-
 
   return (
     <div>

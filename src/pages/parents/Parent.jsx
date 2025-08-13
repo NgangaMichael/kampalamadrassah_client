@@ -16,6 +16,7 @@ export default function Parents() {
     email: '',
     phone: '',
     address: '',
+    password: '',
     relationshiptostudent: '',
     madrasahid: madrasahId
   });
@@ -55,6 +56,7 @@ export default function Parents() {
       { key: 'email', label: 'Email' },
       { key: 'phone', label: 'Phone' },
       { key: 'address', label: 'Address' },
+      { key: 'password', label: 'Password' },
       { key: 'relationshiptostudent', label: 'Relationship to Student' }
     ];
 
@@ -83,7 +85,7 @@ export default function Parents() {
       }
 
       // ✅ Reset form and editing mode
-      setForm({ username: '', email: '', phone: '', address: '', relationshiptostudent: '', madrasahid: madrasahId });
+      setForm({ username: '', email: '', phone: '', password: '', address: '', relationshiptostudent: '', madrasahid: madrasahId });
       setEditingParentId(null);
       document.getElementById('closeModalBtn')?.click();
     } catch (err) {
@@ -131,7 +133,7 @@ export default function Parents() {
               data-bs-target="#exampleModal"
               disabled={loading}
               onClick={() => {
-                setForm({ username: '', email: '', phone: '', address: '', relationshiptostudent: '', madrasahid: madrasahId });
+                setForm({ username: '', email: '', phone: '', password: '', address: '', relationshiptostudent: '', madrasahid: madrasahId });
                 setEditingParentId(parent.id);
               }}
             >
