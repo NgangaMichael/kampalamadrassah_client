@@ -185,7 +185,8 @@ export default function Expense() {
           </tr>
         </thead>
         <tbody>
-          {filteredExpenses.map((expense, index) => (
+          {filteredExpenses.length > 0 ? (
+          filteredExpenses.map((expense, index) => (
             <tr key={expense.id || index}>
               <td>{index + 1}</td>
               <td>{expense.category}</td>
@@ -224,7 +225,13 @@ export default function Expense() {
                 ></i>
               </td>
             </tr>
-          ))}
+          ))):(
+            <tr>
+              <td colSpan="9" className="text-center">
+                No Expenses found.
+              </td>
+            </tr>
+          )}
         </tbody>
       </table>
       <ToastContainer />

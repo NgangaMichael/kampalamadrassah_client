@@ -176,7 +176,8 @@ export default function Communication() {
       </div>
 
       <div className="row mt-4">
-        {filteredComms.map((comm, index) => {
+        {filteredComms.length > 0 ? (
+        filteredComms.map((comm, index) => {
           // Use a unique identifier that combines id and index for extra safety
           const uniqueId = `${comm.id}-${index}`;
           const isExpanded = expandedCards.has(uniqueId);
@@ -228,7 +229,13 @@ export default function Communication() {
               </div>
             </div>
           );
-        })}
+        })):(
+          <tr>
+            <td colSpan="9" className="text-center">
+              No Communications found.
+            </td>
+          </tr>
+        )}
       </div>
       <ToastContainer />
     </div>

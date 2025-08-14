@@ -298,7 +298,8 @@ export default function Timetables() {
           </tr>
         </thead>
         <tbody>
-          {filtered.map((tt, i) => (
+          {filtered.length > 0 ? (
+          filtered.map((tt, i) => (
             <tr key={tt.id || i}>
               <td>{i + 1}</td>
               <td>{tt.subject}</td>
@@ -328,7 +329,13 @@ export default function Timetables() {
                 ></i>
               </td>
             </tr>
-          ))}
+          ))):(
+            <tr>
+              <td colSpan="10" className="text-center">
+                No Subjects found.
+              </td>
+            </tr>
+          )}
         </tbody>
       </table>
 

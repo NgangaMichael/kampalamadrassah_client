@@ -218,7 +218,8 @@ export default function Score() {
           </tr>
         </thead>
         <tbody>
-          {filteredScores.map((s, i) => (
+          {filteredScores.length > 0 ? (
+          filteredScores.map((s, i) => (
             <tr key={s.id}>
               <td>{i + 1}</td>
               <td>{s.student}</td>
@@ -242,7 +243,13 @@ export default function Score() {
                 <i className="fa-solid fa-trash" style={{ cursor: "pointer" }} onClick={() => handleDelete(s.id)}></i>
               </td>
             </tr>
-          ))}
+          ))):(
+            <tr>
+              <td colSpan="9" className="text-center">
+                No Results found.
+              </td>
+            </tr>
+          )}
         </tbody>
       </table>
       <ToastContainer />

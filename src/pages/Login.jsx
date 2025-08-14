@@ -37,9 +37,9 @@ function Login() {
         }else if (role === 'Discipline Master') {
           window.location.href = '/timetable';
         }else if (role === 'Head Teacher') {
-          window.location.href = '/timetable';
+          window.location.href = '/dashboard';
         }else if (role === 'Deputy Head') {
-          window.location.href = '/timetable';
+          window.location.href = '/dashboard';
         }else if (role === 'Subject Teacher') {
           window.location.href = '/timetable';
         }else if (role === 'Parent') {

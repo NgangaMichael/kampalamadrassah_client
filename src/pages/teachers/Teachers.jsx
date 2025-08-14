@@ -166,7 +166,8 @@ export default function Teachers() {
           </tr>
         </thead>
         <tbody>
-          {filteredTeachers.map((teacher, index) => (
+          {filteredTeachers.length > 0 ? (
+          filteredTeachers.map((teacher, index) => (
             <tr key={teacher.id || index}>
               <td>{index + 1}</td>
               <td>{teacher.username}</td>
@@ -196,7 +197,13 @@ export default function Teachers() {
                 ></i>
               </td>
             </tr>
-          ))}
+          ))):(
+            <tr>
+              <td colSpan="9" className="text-center">
+                No Teachers found.
+              </td>
+            </tr>
+          )}
         </tbody>
       </table>
      <ToastContainer />

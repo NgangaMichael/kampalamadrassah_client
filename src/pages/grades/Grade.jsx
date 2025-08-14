@@ -138,7 +138,8 @@ export default function Grade() {
           </tr>
         </thead>
         <tbody>
-          {filteredGrades.map((grade, index) => (
+          {filteredGrades.length > 0 ? (
+          filteredGrades.map((grade, index) => (
             <tr key={grade.id || index}>
               <td>{index + 1}</td>
               <td>{grade.gradename}</td>
@@ -163,7 +164,13 @@ export default function Grade() {
                 ></i>
               </td>
             </tr>
-          ))}
+          ))):(
+            <tr>
+              <td colSpan="9" className="text-center">
+                No Bands found.
+              </td>
+            </tr>
+          )}
         </tbody>
       </table>
     <ToastContainer />

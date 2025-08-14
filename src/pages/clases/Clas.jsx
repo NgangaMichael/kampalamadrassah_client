@@ -206,7 +206,8 @@ export default function Clas() {
           </tr>
         </thead>
         <tbody>
-          {filteredClases.map((c, i) => (
+          {filteredClases.length > 0 ? (
+          filteredClases.map((c, i) => (
             <tr key={c.id}>
               <td>{i + 1}</td>
               <td>{c.clas}</td>
@@ -231,7 +232,13 @@ export default function Clas() {
                 {/* <i className="fa-solid fa-trash" style={{ cursor: "pointer" }} onClick={() => handleSoftDelete(c.id)}></i> */}
               </td>
             </tr>
-          ))}
+          ))):(
+            <tr>
+              <td colSpan="9" className="text-center">
+                No Classes found.
+              </td>
+            </tr>
+          )}
         </tbody>
       </table>
       <ToastContainer />

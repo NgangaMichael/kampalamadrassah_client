@@ -96,7 +96,8 @@ export default function Attendance() {
           </tr>
         </thead>
         <tbody>
-          {students.map((student, index) => (
+          {students.length > 0 ? (
+          students.map((student, index) => (
             <tr key={student.id}>
               <td>{index + 1}</td>
               <td>{student.name}</td>
@@ -119,7 +120,13 @@ export default function Attendance() {
                 </td>
               ))}
             </tr>
-          ))}
+          ))):(
+            <tr>
+              <td colSpan="11" className="text-center">
+                No Attendance found.
+              </td>
+            </tr>
+          )}
         </tbody>
       </table>
 

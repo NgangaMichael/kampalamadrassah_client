@@ -102,7 +102,8 @@ export default function Archive() {
           </tr>
         </thead>
         <tbody>
-          {filteredArchives.map((archive, index) => (
+          {filteredArchives.length > 0 ? (
+          filteredArchives.map((archive, index) => (
             <tr key={archive.id || index}>
               <td>{index + 1}</td>
               <td>{archive.entity_type}</td>
@@ -122,7 +123,13 @@ export default function Archive() {
                 ></i>
               </td>
             </tr>
-          ))}
+          ))):(
+            <tr>
+              <td colSpan="9" className="text-center">
+                No Archives found.
+              </td>
+            </tr>
+          )}
         </tbody>
       </table>
     <ToastContainer />

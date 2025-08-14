@@ -197,7 +197,8 @@ export default function Subjects() {
           </tr>
         </thead>
         <tbody>
-          {filteredSubjects.map((subject, index) => (
+          {filteredSubjects.length > 0 ? (
+          filteredSubjects.map((subject, index) => (
             <tr key={subject.id || index}>
               <td>{index + 1}</td>
               <td>{subject.subjectname}</td>
@@ -229,7 +230,13 @@ export default function Subjects() {
                 ></i>
               </td>
             </tr>
-          ))}
+          ))): (
+            <tr>
+              <td colSpan="9" className="text-center">
+                No Subjects found.
+              </td>
+            </tr>
+          )}
         </tbody>
       </table>
     <ToastContainer />

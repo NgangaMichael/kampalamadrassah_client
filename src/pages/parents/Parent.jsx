@@ -191,7 +191,8 @@ export default function Parents() {
           </tr>
         </thead>
         <tbody>
-          {filteredParents.map((parent, index) => (
+          {filteredParents.length > 0 ? (
+          filteredParents.map((parent, index) => (
             <tr key={parent.id || index}>
               <td>{index + 1}</td>
               <td>{parent.username}</td>
@@ -227,7 +228,14 @@ export default function Parents() {
                 ></i>
               </td>
             </tr>
-          ))}
+          ))): (
+            <tr>
+              <td colSpan="9" className="text-center">
+                No Parents found.
+              </td>
+            </tr>
+          )}
+
         </tbody>
       </table>
     <ToastContainer />

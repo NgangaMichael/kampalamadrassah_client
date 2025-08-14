@@ -278,7 +278,8 @@ and make their best effort to pay the full amount to enable our Madrasah conduct
           </tr>
         </thead>
         <tbody>
-          {schoolfees
+          {schoolfees.length > 0 ? (
+          schoolfees
             .filter((fee) => 
               fee.student?.toLowerCase().includes(searchTerm.toLowerCase()) &&
               (filterTerm ? fee.term === filterTerm : true) &&
@@ -341,7 +342,13 @@ and make their best effort to pay the full amount to enable our Madrasah conduct
                 ></i>
               </td>
             </tr>
-          ))}
+          ))):(
+            <tr>
+              <td colSpan="9" className="text-center">
+                No Fees found.
+              </td>
+            </tr>
+          )}
         </tbody>
       </table>
       <ToastContainer />
