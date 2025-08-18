@@ -222,9 +222,7 @@ export default function Clas() {
                   data-bs-target="#clasModal"
                   style={{ cursor: "pointer" }}
                   onClick={() => {
-                    setForm({ clas: c.clas, grade: c.grade, classteacher: c.classteacher
-
-                     });
+                    setForm({ clas: c.clas, grade: c.grade, classteacher: c.classteacher});
                     setEditingId(c.id);
                   }}
                 ></i>

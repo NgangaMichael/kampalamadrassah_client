@@ -22,6 +22,7 @@ export const teacherService = {
         username: teacherData.username,
         email: teacherData.email,
         password: teacherData.password,
+        subject: teacherData.subject,
         designation: teacherData.designation,
         madrasahid: teacherData.madrasahid
       };
@@ -53,6 +54,7 @@ export const teacherService = {
         username: teacherData.username,
         email: teacherData.email,
         password: teacherData.password,
+        subject: teacherData.subject,
         designation: teacherData.designation,
       };
 

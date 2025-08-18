@@ -67,7 +67,7 @@ export default function SubjectModal({
 
               {/* Grade */}
               <div className="mb-2">
-                <label htmlFor="grade" className="form-label">Grade</label>
+                <label htmlFor="grade" className="form-label">Band</label>
                 <select
                   className="form-select form-select-sm"
                   id="grade"
@@ -75,7 +75,7 @@ export default function SubjectModal({
                   onChange={onChange}
                   disabled={loading}
                 >
-                  <option value="">Select Grade</option>
+                  <option value="">Select Band</option>
                   {grades.map((g) => (
                     <option key={g.id} value={g.gradename}>{g.gradename}</option>
                   ))}

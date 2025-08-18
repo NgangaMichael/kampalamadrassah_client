@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { teacherService } from '../../services/api';
+import { teacherService, subjectService } from '../../services/api';
 import TeacherModal from './TeacherModal';
 import { useAuth } from '../../context/AuthContext';
 import { ToastContainer, toast } from 'react-toastify';
@@ -9,7 +9,8 @@ export default function Teachers() {
   const madrasahId = user?.madrasahId;
 
   const [teachers, setTeachers] = useState([]);
-  const [form, setForm] = useState({ username: '', email: '', password: '', designation: '', madrasahid: madrasahId });
+  const [subbject, setSubjects] = useState([]);
+  const [form, setForm] = useState({ username: '', subject: '', email: '', password: '', designation: '', madrasahid: madrasahId });
   const [loading, setLoading] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [search, setSearch] = useState('');
@@ -23,7 +24,10 @@ export default function Teachers() {
       setLoading(true);
       try {
         const data = await teacherService.getAllTeachers();
+        const subjectdata = await subjectService.getAllSubjects();
+        
         setTeachers(data);
+        setSubjects(subjectdata);
       } catch (err) {
         console.error(err);
       } finally {
@@ -44,6 +48,7 @@ export default function Teachers() {
       { key: 'username', label: 'Name' },
       { key: 'email', label: 'Email' },
       { key: 'password', label: 'Password' },
+      { key: 'subject', label: 'Subject' },
       { key: 'designation', label: 'Designation' },
     ];
 
@@ -68,7 +73,7 @@ export default function Teachers() {
         toast.success("Teacher Created Succesfully");
       }
 
-      setForm({ username: '', email: '', password: '', designation: '', madrasahid: madrasahId });
+      setForm({ username: '', email: '', subject: '', password: '', designation: '', madrasahid: madrasahId });
       setEditingId(null);
       document.getElementById('closeModalBtn')?.click();
     } catch (err) {
@@ -111,7 +116,7 @@ export default function Teachers() {
             data-bs-target="#exampleModal"
             disabled={loading}
             onClick={() => {
-              setForm({ username: '', email: '', password: '', designation: '', madrasahid: madrasahId });
+              setForm({ username: '', email: '', subject: '', password: '', designation: '', madrasahid: madrasahId });
               setEditingId(null);
             }}
           >
@@ -141,7 +146,7 @@ export default function Teachers() {
 
 
           <div className=''>
-            <p className="my-1">Total number of Bands: <span className="fw-bold">{totalTeachers}</span></p>
+            <p className="my-1">Total number of Teachers: <span className="fw-bold">{totalTeachers}</span></p>
           </div>
         </div>
       </div>
@@ -152,6 +157,7 @@ export default function Teachers() {
         onSubmit={handleSubmit}
         loading={loading}
         isEditing={!!editingId}
+        subbject={subbject}
       />
 
       {loading && <div className="text-center">Loading...</div>}
@@ -161,6 +167,7 @@ export default function Teachers() {
             <th>#</th>
             <th>Name</th>
             <th>Email</th>
+            <th>Subject</th>
             <th>Designation</th>
             <th>Actions</th>
           </tr>
@@ -172,6 +179,7 @@ export default function Teachers() {
               <td>{index + 1}</td>
               <td>{teacher.username}</td>
               <td>{teacher.email}</td>
+              <td>{teacher.subject}</td>
               <td>{teacher.designation}</td>
               <td>
                 <i className="fa-solid fa-eye" style={{ cursor: 'pointer' }}></i>
@@ -184,6 +192,7 @@ export default function Teachers() {
                     setForm({
                       username: teacher.username,
                       email: teacher.email,
+                      subject: teacher.subjectname,
                       password: '', // Keep empty for update
                       designation: teacher.designation
                     });

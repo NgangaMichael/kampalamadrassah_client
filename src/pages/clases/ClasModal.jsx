@@ -26,7 +26,7 @@ export default function ClasModal({ form, handleChange, handleSubmit, loading, e
 
               {/* Grade Dropdown */}
               <div className="mb-2">
-                <label htmlFor="grade" className="form-label">Grade</label>
+                <label htmlFor="grade" className="form-label">Band</label>
                 <select
                   id="grade"
                   className="form-select"
@@ -34,7 +34,7 @@ export default function ClasModal({ form, handleChange, handleSubmit, loading, e
                   onChange={handleChange}
                   disabled={loading}
                 >
-                  <option value="">Select Grade</option>
+                  <option value="">Select Band</option>
                   {grades.map((grade) => (
                     <option key={grade.id} value={grade.id}>
                       {grade.gradename}

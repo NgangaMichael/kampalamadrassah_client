@@ -1,5 +1,5 @@
 // src/pages/Teachers/TeacherModal.jsx
-export default function TeacherModal({ form, onChange, onSubmit, loading, isEditing }) {
+export default function TeacherModal({ form, onChange, onSubmit, loading, subbject, isEditing }) {
   return (
     <div className="modal fade" id="exampleModal" tabIndex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
       <div className="modal-dialog">
@@ -45,28 +45,50 @@ export default function TeacherModal({ form, onChange, onSubmit, loading, isEdit
                   />
                 </div>
               </div>
-              <div className="mb-2">
-                <label htmlFor="designation" className="form-label">Designation</label>
-                <select
-                    id="designation"
-                    className="form-select form-select-sm"
-                    value={form.designation}
-                    onChange={onChange}
-                    disabled={loading}
-                >
-                    <option value="">-- Select Role --</option>
-                    <option value="Head Teacher">Head Teacher</option>
-                    <option value="Deputy Head">Deputy Head</option>
-                    <option value="Class Teacher">Class Teacher</option>
-                    <option value="Subject Teacher">Subject Teacher</option>
-                    <option value="Discipline Master">Discipline Master</option>
-                    <option value="Academic Dean">Academic Dean</option>
-                    <option value="Games Master">Games Master</option>
-                    <option value="Counselor">Counselor</option>
-                    <option value="Finance">Finance</option>
-                </select>
+
+
+              <div className="mb-2 row">
+                <div className="col-md-6">
+                  <label htmlFor="designation" className="form-label">Designation</label>
+                  <select
+                      id="designation"
+                      className="form-select form-select-sm"
+                      value={form.designation}
+                      onChange={onChange}
+                      disabled={loading}
+                  >
+                      <option value="">-- Select Role --</option>
+                      <option value="Head Teacher">Head Teacher</option>
+                      <option value="Deputy Head">Deputy Head</option>
+                      <option value="Class Teacher">Class Teacher</option>
+                      <option value="Subject Teacher">Subject Teacher</option>
+                      <option value="Discipline Master">Discipline Master</option>
+                      <option value="Academic Dean">Academic Dean</option>
+                      <option value="Games Master">Games Master</option>
+                      <option value="Counselor">Counselor</option>
+                      <option value="Finance">Finance</option>
+                  </select>
                 </div>
 
+                <div className="col-md-6">
+                  <label htmlFor="subject" className="form-label">Subject</label>
+                  <select
+                    id="subject"
+                    className="form-select form-select-sm"
+                    value={form.subbject}
+                    onChange={onChange}
+                    disabled={loading}
+                    >
+                      <option value="">Select Subject</option>
+                      {subbject.map((subb) => (
+                        <option key={subb.id} value={subb.id}>
+                          {subb.subjectname}
+                        </option>
+                      ))}
+                  </select>
+                </div>
+
+                </div>
             </form>
           </div>
           <div className="modal-footer">
