@@ -49,3 +49,25 @@ i {
     width: 100vw;
   }
 }
+
+.notification-icon {
+  position: relative;
+  display: inline-block;
+  
+}
+
+.notification-icon .fa-bell {
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.notification-dot {
+  position: absolute;
+  top: -0.5rem;
+  right: -2px;
+  height: 8px;
+  width: 8px;
+  background-color: red;
+  border-radius: 50%;
+}
+

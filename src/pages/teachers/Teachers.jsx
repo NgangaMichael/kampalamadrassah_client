@@ -24,9 +24,11 @@ export default function Teachers() {
       setLoading(true);
       try {
         const data = await teacherService.getAllTeachers();
+        const teachersOnly = data.filter(user => user.designation !== "Parent");
+
         const subjectdata = await subjectService.getAllSubjects();
         
-        setTeachers(data);
+        setTeachers(teachersOnly);
         setSubjects(subjectdata);
       } catch (err) {
         console.error(err);

@@ -3,6 +3,7 @@ import { timetableService, subjectService, teacherService, clasService, gradeSer
 import TimetableModal from './TimetableModal';
 import { useAuth } from '../../context/AuthContext';
 import { ToastContainer, toast } from 'react-toastify';
+import { Link } from 'react-router-dom';
 
 export default function Timetables() {
   const { user } = useAuth();
@@ -39,7 +40,11 @@ export default function Timetables() {
         ]);
         setTimetables(tt);
         setSubjects(subs);
-        setTeachers(tchs);
+        // setTeachers(tchs);
+         // ✅ Filter out parents
+        const teachersOnly = tchs.filter(t => t.designation !== "Parent");
+        setTeachers(teachersOnly);
+
         setClasses(cls);
         setGrades(grd);
       } catch (err) {
@@ -114,7 +119,7 @@ export default function Timetables() {
   };
 
   const filtered = timetables.filter(tt =>
-    tt.subject.toLowerCase().includes(search.toLowerCase()) &&
+    // tt.subject.toLowerCase().includes(search.toLowerCase()) &&
     (filterClass ? tt.clas === filterClass : true) &&
     (filterGrade ? tt.grade === filterGrade : true) &&
     (filterTeacher ? tt.teacher === filterTeacher : true) &&
@@ -311,7 +316,9 @@ export default function Timetables() {
               <td>{tt.closetime}</td>
               <td>{tt.minutes}</td>
               <td>
-                <i className="fa-solid fa-eye" style={{cursor:'pointer'}}></i>
+                <Link to={`/subjectdetails/${tt.subject}`}>
+                  <i className="fa-solid fa-eye" style={{ cursor: 'pointer' }}></i>
+                </Link>
                 <i
                   className="fa-solid fa-pen-to-square mx-1"
                   style={{cursor:'pointer'}}

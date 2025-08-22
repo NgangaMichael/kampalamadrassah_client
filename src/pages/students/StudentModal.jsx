@@ -62,7 +62,7 @@ export default function StudentModal({ form, onChange, onSubmit, loading, grades
                     >
                       <option value="">Select Grade</option>
                       {grades.map(grade => (
-                        <option key={grade.id} value={grade.gradename}>
+                        <option key={grade.id} value={grade.id}>
                           {grade.gradename}
                         </option>
                       ))}
@@ -101,7 +101,7 @@ export default function StudentModal({ form, onChange, onSubmit, loading, grades
                     >
                       <option value="">Select Class</option>
                       {clases.map(clas => (
-                        <option key={clas.id} value={clas.clas}>
+                        <option key={clas.id} value={clas.id}>
                           {clas.clas}
                         </option>
                       ))}

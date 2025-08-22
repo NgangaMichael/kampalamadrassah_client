@@ -3,6 +3,7 @@ import { subjectService, teacherService, clasService, gradeService } from '../..
 import SubjectModal from './SubjectModal';
 import { useAuth } from '../../context/AuthContext';
 import { ToastContainer, toast } from 'react-toastify';
+import { Link } from 'react-router-dom';
 
 export default function Subjects() {
   const { user } = useAuth();
@@ -207,7 +208,9 @@ export default function Subjects() {
               <td>{subject.grade}</td>
               <td>{subject.createdAt?.substring(0, 10)}</td>
               <td>
-                <i className="fa-solid fa-eye" style={{ cursor: 'pointer' }}></i>
+                <Link to={`/subjectdetails/${subject.id}`}>
+                  <i className="fa-solid fa-eye" style={{ cursor: 'pointer' }}></i>
+                </Link>
                 <i
                   className="fa-solid fa-pen-to-square mx-1"
                   style={{ cursor: 'pointer' }}

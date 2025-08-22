@@ -3,6 +3,7 @@ import { gradeService } from "../../services/api";
 import GradeModal from "./GradeModal";
 import { useAuth } from '../../context/AuthContext';
 import { ToastContainer, toast } from 'react-toastify';
+import { Link } from 'react-router-dom';
 
 export default function Grade() {
   const { user } = useAuth();
@@ -146,7 +147,9 @@ export default function Grade() {
               <td>{grade.fees}</td>
               <td>{grade.createdAt?.substring(0, 10)}</td>
               <td>
-                <i className="fa-solid fa-eye" style={{cursor: 'pointer'}}></i>
+                <Link to={`/gradedetails/${grade.id}`}>
+                  <i className="fa-solid fa-eye" style={{ cursor: 'pointer' }}></i>
+                </Link>
                 <i
                   className="fa-solid fa-pen-to-square mx-1"
                   style={{ cursor: "pointer" }}

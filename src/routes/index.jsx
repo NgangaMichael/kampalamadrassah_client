@@ -19,6 +19,10 @@ import Archive from '../pages/archive/Archive';
 import Communication from '../pages/communication/Communication';
 import Attendance from '../pages/attenadance/Attendance';
 import Expenses from '../pages/schoolfees/Expenses';
+import AttendanceDetails from '../pages/attenadance/AttendanceDetails';
+import ClasDetails from '../pages/clases/ClasDetails';
+import GradeDetails from '../pages/grades/GradeDetails';
+import SubjectDetails from '../pages/subjects/SubjectDetails';
 
 const AppRoutes = () => {
   return (
@@ -42,6 +46,10 @@ const AppRoutes = () => {
         <Route path="communication" element={<Communication />} />
         <Route path="attendance" element={<Attendance />} />
         <Route path="expenses" element={<Expenses />} />
+        <Route path="attendancedetails/:id" element={<AttendanceDetails />} />
+        <Route path="clasdetails/:id" element={<ClasDetails />} />
+        <Route path="gradedetails/:id" element={<GradeDetails />} />
+        <Route path="subjectdetails/:id" element={<SubjectDetails />} />
       </Route>
 
       <Route path="*" element={<Notfound />} />

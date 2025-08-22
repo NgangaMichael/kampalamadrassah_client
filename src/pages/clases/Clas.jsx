@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { clasService, gradeService, teacherService } from "../../services/api";
 import ClasModal from "./ClasModal";
+import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { ToastContainer, toast } from 'react-toastify';
 
@@ -201,7 +202,7 @@ export default function Clas() {
             <th>Class</th>
             <th>Band</th>
             <th>Class Teacher</th>
-            <th>Total Students</th>
+            {/* <th>Total Students</th> */}
             <th>Actions</th>
           </tr>
         </thead>
@@ -213,9 +214,11 @@ export default function Clas() {
               <td>{c.clas}</td>
               <td>{c.grade}</td>
               <td>{c.classteacher}</td>
-              <td>{c.totalstudents}</td>
+              {/* <td>{c.totalstudents}</td> */}
               <td>
-                <i className="fa-solid fa-eye" style={{cursor: 'pointer'}}></i>
+                <Link to={`/clasdetails/${c.id}`}>
+                  <i className="fa-solid fa-eye" style={{ cursor: 'pointer' }}></i>
+                </Link>
                 <i
                   className="fa-solid fa-pen-to-square mx-1"
                   data-bs-toggle="modal"

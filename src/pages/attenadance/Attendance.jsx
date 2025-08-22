@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { studentService, attendanceService } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
+import { Link } from 'react-router-dom';
 import { ToastContainer, toast } from 'react-toastify';
 
 export default function Attendance() {
@@ -18,7 +19,7 @@ export default function Attendance() {
         const data = await studentService.getAllStudents();
         const attendances = await attendanceService.getAllAttendance()
         setStudents(data);
-        console.log(attendances)
+        console.log('atee......',attendances)
 
         // Set default status to "Present" for all
         const defaultStatus = {};
@@ -106,7 +107,9 @@ export default function Attendance() {
               <td>{student.grade}</td>
               <td>{student.clas}</td>
               <td>
-                <i className="fa-solid fa-eye" style={{ cursor: 'pointer' }}></i>
+                <Link to={`/attendancedetails/${student.id}`}>
+                  <i className="fa-solid fa-eye" style={{ cursor: 'pointer' }}></i>
+                </Link>
               </td>
               {["Present", "Absent", "Late", "Excused"].map((status) => (
                 <td key={status}>

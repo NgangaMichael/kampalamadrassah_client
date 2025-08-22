@@ -33,7 +33,7 @@ export default function TimetableModal({
                 >
                   <option value="">Select Subject</option>
                   {subjects.map((s) => (
-                    <option key={s.id} value={s.subjectname}>{s.subjectname}</option>
+                    <option key={s.id} value={s.id}>{s.subjectname}</option>
                   ))}
                 </select>
               </div>
@@ -50,7 +50,7 @@ export default function TimetableModal({
                 >
                   <option value="">Select Class</option>
                   {classes.map((c) => (
-                    <option key={c.id} value={c.clas}>{c.clas}</option>
+                    <option key={c.id} value={c.id}>{c.clas}</option>
                   ))}
                 </select>
               </div>
@@ -67,7 +67,7 @@ export default function TimetableModal({
                 >
                   <option value="">Select Grade</option>
                   {grades.map((g) => (
-                    <option key={g.id} value={g.gradename}>{g.gradename}</option>
+                    <option key={g.id} value={g.id}>{g.gradename}</option>
                   ))}
                 </select>
               </div>
