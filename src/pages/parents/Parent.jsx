@@ -3,7 +3,7 @@ import { parentService } from '../../services/api';
 import ParentModal from './ParentModal';
 import { useAuth } from '../../context/AuthContext';
 import { ToastContainer, toast } from 'react-toastify';
-
+import { Link } from 'react-router-dom';
 export default function Parents() {
   const { user } = useAuth();
   const madrasahId = user?.madrasahId;
@@ -202,8 +202,9 @@ export default function Parents() {
               <td>{parent.relationshiptostudent}</td>
               <td>{parent.createdAt?.substring(0, 10)}</td>
               <td>
-                <i className="fa-solid fa-eye" style={{cursor: 'pointer'}}></i>
-                {/* <i className="fa-solid fa-pen-to-square mx-1" style={{cursor: 'pointer'}}></i> */}
+                <Link to={`/parentdetails/${parent.id}`}>
+                  <i className="fa-solid fa-eye" style={{ cursor: 'pointer' }}></i>
+                </Link>
                 <i
                   className="fa-solid fa-pen-to-square mx-1"
                   style={{ cursor: 'pointer' }}

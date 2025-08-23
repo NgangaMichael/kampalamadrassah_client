@@ -43,7 +43,7 @@ export default function SubjectModal({
                 >
                   <option value="">Select Teacher</option>
                   {teachers.map((t) => (
-                    <option key={t.id} value={t.username}>{t.username}</option>
+                    <option key={t.id} value={t.id}>{t.username}</option>
                   ))}
                 </select>
               </div>
@@ -60,7 +60,7 @@ export default function SubjectModal({
                 >
                   <option value="">Select Class</option>
                   {classes.map((c) => (
-                    <option key={c.id} value={c.clas}>{c.clas}</option>
+                    <option key={c.id} value={c.id}>{c.clas}</option>
                   ))}
                 </select>
               </div>
@@ -77,7 +77,7 @@ export default function SubjectModal({
                 >
                   <option value="">Select Band</option>
                   {grades.map((g) => (
-                    <option key={g.id} value={g.gradename}>{g.gradename}</option>
+                    <option key={g.id} value={g.id}>{g.gradename}</option>
                   ))}
                 </select>
               </div>

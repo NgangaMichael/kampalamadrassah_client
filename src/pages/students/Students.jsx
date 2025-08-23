@@ -275,9 +275,9 @@ export default function Students() {
               <td>{student.name}</td>
               <td>{student.age}</td>
               <td>{student.gender}</td>
-              <td>{student.parent}</td>
-              <td>{student.grade}</td>
-              <td>{student.clas}</td>
+              <td>{student.parentData.username}</td>
+              <td>{student.gradeData.gradename}</td>
+              <td>{student.clasData.clas}</td>
               <td>{student.createdAt?.substring(0, 10)}</td>
               <td>
                 <i className="fa-solid fa-eye" style={{ cursor: 'pointer' }}></i>

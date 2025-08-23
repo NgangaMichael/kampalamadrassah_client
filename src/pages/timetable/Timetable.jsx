@@ -307,9 +307,9 @@ export default function Timetables() {
           filtered.map((tt, i) => (
             <tr key={tt.id || i}>
               <td>{i + 1}</td>
-              <td>{tt.subject}</td>
-              <td>{tt.clas}</td>
-              <td>{tt.grade}</td>
+              <td>{tt.subjectData.subjectname}</td>
+              <td>{tt.subjectData.clas}</td>
+              <td>{tt.subjectData.grade}</td>
               <td>{tt.teacher}</td>
               <td>{tt.day}</td>
               <td>{tt.starttime}</td>

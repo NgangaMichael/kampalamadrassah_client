@@ -203,9 +203,9 @@ export default function Subjects() {
             <tr key={subject.id || index}>
               <td>{index + 1}</td>
               <td>{subject.subjectname}</td>
-              <td>{subject.teacher}</td>
-              <td>{subject.clas}</td>
-              <td>{subject.grade}</td>
+              <td>{subject.teacherData.username}</td>
+              <td>{subject.clasData.clas}</td>
+              <td>{subject.gradeData.gradename}</td>
               <td>{subject.createdAt?.substring(0, 10)}</td>
               <td>
                 <Link to={`/subjectdetails/${subject.id}`}>

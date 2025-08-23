@@ -84,7 +84,7 @@ export default function StudentModal({ form, onChange, onSubmit, loading, grades
                     >
                       <option value="">Select Parent</option>
                       {parents.map(parent => (
-                        <option key={parent.id} value={parent.username}>
+                        <option key={parent.id} value={parent.id}>
                           {parent.username}
                         </option>
                       ))}
