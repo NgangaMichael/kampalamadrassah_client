@@ -23,7 +23,7 @@ export default function ScoreModal({ form, handleChange, handleSubmit, loading, 
                 >
                   <option value="">Select Student</option>
                   {students.map((student) => (
-                    <option key={student.id} value={student.name}>
+                    <option key={student.id} value={student.id}>
                       {student.name}
                     </option>
                   ))}
@@ -44,7 +44,7 @@ export default function ScoreModal({ form, handleChange, handleSubmit, loading, 
                       >
                         <option value="">Select Subject</option>
                         {subjects.map((subject) => (
-                          <option key={subject.id} value={subject.subjectname}>
+                          <option key={subject.id} value={subject.id}>
                             {subject.subjectname}
                           </option>
                         ))}
@@ -61,7 +61,7 @@ export default function ScoreModal({ form, handleChange, handleSubmit, loading, 
                       >
                         <option value="">Select Grade</option>
                         {grades.map((grade) => (
-                          <option key={grade.id} value={grade.gradename}>
+                          <option key={grade.id} value={grade.id}>
                             {grade.gradename}
                           </option>
                         ))}
@@ -84,7 +84,7 @@ export default function ScoreModal({ form, handleChange, handleSubmit, loading, 
                       >
                         <option value="">Select Class</option>
                         {classes.map((c) => (
-                          <option key={c.id} value={c.clas}>
+                          <option key={c.id} value={c.id}>
                             {c.clas}
                           </option>
                         ))}

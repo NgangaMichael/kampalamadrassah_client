@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useParams } from "react-router-dom";
 import { studentService } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
+import { Link } from 'react-router-dom';
 
 export default function ParentDetail() {
   const { user } = useAuth();
@@ -64,7 +65,9 @@ export default function ParentDetail() {
                 <td>{student.clasData.clas}</td>
                 <td>{student.createdAt?.substring(0, 10)}</td>
                 <td>
+                  <Link to={`/scoresdetails/${student.id}`}>
                     <i className="fa-solid fa-eye" style={{ cursor: 'pointer' }}></i>
+                  </Link>
                 </td>
             </tr>))
             ):(

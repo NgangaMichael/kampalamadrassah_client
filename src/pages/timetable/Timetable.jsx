@@ -308,8 +308,8 @@ export default function Timetables() {
             <tr key={tt.id || i}>
               <td>{i + 1}</td>
               <td>{tt.subjectData.subjectname}</td>
-              <td>{tt.subjectData.clas}</td>
-              <td>{tt.subjectData.grade}</td>
+              <td>{tt.subjectData.clasData.clas}</td>
+              <td>{tt.subjectData.gradeData.gradename}</td>
               <td>{tt.teacher}</td>
               <td>{tt.day}</td>
               <td>{tt.starttime}</td>

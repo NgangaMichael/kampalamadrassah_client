@@ -29,25 +29,32 @@ export default function Clas() {
 
   // Fetch classes
   useEffect(() => {
-    const fetchData = async () => {
-      setLoading(true);
-      try {
-        const [classData, gradeData, teacherData] = await Promise.all([
-          clasService.getAllClases(),
-          gradeService.getAllGrades(),
-          teacherService.getAllTeachers(),
-        ]);
-        setClases(classData);
-        setGrades(gradeData);
-        setTeachers(teacherData);
-      } catch (err) {
-        console.error(err);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchData();
-  }, []);
+  const fetchData = async () => {
+    setLoading(true);
+    try {
+      const [classData, gradeData, teacherData] = await Promise.all([
+        clasService.getAllClases(),
+        gradeService.getAllGrades(),
+        teacherService.getAllTeachers(),
+      ]);
+
+      // 🔑 Exclude teachers whose designation is "Parent"
+      const filteredTeachers = teacherData.filter(
+        (t) => t.designation?.toLowerCase() !== "parent"
+      );
+
+      setClases(classData);
+      setGrades(gradeData);
+      setTeachers(filteredTeachers);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+  fetchData();
+}, []);
+
 
   const handleChange = (e) => {
     const { id, value } = e.target;
@@ -75,7 +82,10 @@ export default function Clas() {
         toast.success('Clas Updated successfully!');
       } else {
         const newClas = await clasService.createClases(form);
-        setClases((prev) => [...prev, newClas]);
+        // re-fetch list so you always get gradeData hydrated
+        const updatedList = await clasService.getAllClases();
+        setClases(updatedList);
+        // setClases((prev) => [...prev, newClas]);
         toast.success('Clas added successfully!');
       }
       setForm({ clas: "", grade: "", classteacher: "", madrasahid: madrasahId });
@@ -212,7 +222,7 @@ export default function Clas() {
             <tr key={c.id}>
               <td>{i + 1}</td>
               <td>{c.clas}</td>
-              <td>{c.grade}</td>
+              <td>{c.gradeData.gradename}</td>
               <td>{c.classteacher}</td>
               {/* <td>{c.totalstudents}</td> */}
               <td>

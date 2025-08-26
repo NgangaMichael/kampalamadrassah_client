@@ -81,7 +81,9 @@ export default function Score() {
         toast.success('Scores Updated successfully!');
       } else {
         const newScore = await scoreService.createScores(form);
-        setScores((prev) => [...prev, newScore]);
+        const updatedScores = await scoreService.getAllScores();
+        setScores(updatedScores);
+        // setScores((prev) => [...prev, newScore]);
         toast.success('Scores Added successfully!');
       }
       setForm({ student: "", subject: "", grade: "", clas: "", marks: "", remarks: "", madrasahid: madrasahId });
@@ -112,7 +114,6 @@ export default function Score() {
   };
 
   const filteredScores = scores.filter((s) =>
-    s.student?.toLowerCase().includes(searchTerm.toLowerCase()) &&
     (filterSubject ? s.subject === filterSubject : true) &&
     (filterGrade ? s.grade === filterGrade : true) &&
     (filterClass ? s.clas === filterClass : true)
@@ -222,10 +223,10 @@ export default function Score() {
           filteredScores.map((s, i) => (
             <tr key={s.id}>
               <td>{i + 1}</td>
-              <td>{s.student}</td>
-              <td>{s.subject}</td>
-              <td>{s.grade}</td>
-              <td>{s.clas}</td>
+              <td>{s.scoreData.name}</td>
+              <td>{s.subjectData.subjectname}</td>
+              <td>{s.gradeData.gradename}</td>
+              <td>{s.clasData.clas}</td>
               <td>{s.marks}</td>
               <td>{s.remarks?.substring(0, 20)}{s.remarks?.length > 20 && '...'}</td>
               <td>{s.createdAt}</td>

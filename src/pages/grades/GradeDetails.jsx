@@ -88,7 +88,7 @@ export default function GradeDetails() {
               <tr key={index}>
                 <td>{index + 1}</td>
                 <td>{r.clas}</td>
-                <td>{r.grade}</td>
+                <td>{r.gradeData.gradename}</td>
                 <td>{r.classteacher}</td>
                 <td>{r.totalstudents}</td>
                 <td>{new Date(r.createdAt).toLocaleDateString()}</td>

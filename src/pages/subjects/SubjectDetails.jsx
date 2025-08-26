@@ -38,7 +38,7 @@ export default function SubjectDetails() {
   };
 
   const filteredScores = scores.filter((s) =>
-    s.student?.toLowerCase().includes(searchTerm.toLowerCase())
+    s.scoreData.name?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   const totalMarks = filteredScores.reduce((sum, s) => sum + Number(s.marks || 0), 0);
@@ -85,10 +85,10 @@ export default function SubjectDetails() {
           filteredScores.map((s, i) => (
             <tr key={s.id}>
               <td>{i + 1}</td>
-              <td>{s.student}</td>
-              <td>{s.subject}</td>
-              <td>{s.grade}</td>
-              <td>{s.clas}</td>
+              <td>{s.scoreData.name}</td>
+              <td>{s.subjectData.subjectname}</td>
+              <td>{s.gradeData.gradename}</td>
+              <td>{s.clasData.clas}</td>
               <td>{s.marks}</td>
               <td>{s.remarks?.substring(0, 20)}{s.remarks?.length > 20 && '...'}</td>
               <td>{s.createdAt}</td>
