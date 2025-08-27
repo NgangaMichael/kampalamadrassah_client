@@ -307,7 +307,9 @@ and make their best effort to pay the full amount to enable our Madrasah conduct
               </td>
               <td>{schoolfee.createdAt?.substring(0, 10)}</td>
               <td>
-                <i className="fa-solid fa-eye" style={{cursor: 'pointer'}}></i>
+                <Link to={`/schoolfeedetails/${schoolfee.studentId}`}>
+                  <i className="fa-solid fa-eye" style={{ cursor: 'pointer' }}></i>
+                </Link>
                 <i 
                   className="fa-solid fa-print mx-2" 
                   style={{cursor: 'pointer'}} 

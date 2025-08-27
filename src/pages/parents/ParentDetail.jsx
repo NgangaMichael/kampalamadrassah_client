@@ -65,7 +65,7 @@ export default function ParentDetail() {
                 <td>{student.clasData.clas}</td>
                 <td>{student.createdAt?.substring(0, 10)}</td>
                 <td>
-                  <Link to={`/scoresdetails/${student.id}`}>
+                  <Link to={`/studentdetails/${student.id}`}>
                     <i className="fa-solid fa-eye" style={{ cursor: 'pointer' }}></i>
                   </Link>
                 </td>

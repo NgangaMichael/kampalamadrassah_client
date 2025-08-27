@@ -3,6 +3,7 @@ import { teacherService, subjectService } from '../../services/api';
 import TeacherModal from './TeacherModal';
 import { useAuth } from '../../context/AuthContext';
 import { ToastContainer, toast } from 'react-toastify';
+import { Link } from 'react-router-dom';
 
 export default function Teachers() {
   const { user } = useAuth();
@@ -181,10 +182,12 @@ export default function Teachers() {
               <td>{index + 1}</td>
               <td>{teacher.username}</td>
               <td>{teacher.email}</td>
-              <td>{teacher.subject}</td>
+              <td>{teacher.subjectData?.subjectname || "No Subject"}</td>
               <td>{teacher.designation}</td>
               <td>
-                <i className="fa-solid fa-eye" style={{ cursor: 'pointer' }}></i>
+                <Link to={`/teacherdetails/${teacher.id}`}>
+                  <i className="fa-solid fa-eye" style={{ cursor: 'pointer' }}></i>
+                </Link>
                 <i
                   className="fa-solid fa-pen-to-square mx-1"
                   style={{ cursor: 'pointer' }}

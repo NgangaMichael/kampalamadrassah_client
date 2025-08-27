@@ -6,6 +6,7 @@ import { clasService } from '../../services/api';
 import StudentModal from './StudentModal';
 import { useAuth } from '../../context/AuthContext';
 import { ToastContainer, toast } from 'react-toastify';
+import { Link } from 'react-router-dom';
 
 export default function Students() {
   const { user } = useAuth();
@@ -280,7 +281,9 @@ export default function Students() {
               <td>{student.clasData.clas}</td>
               <td>{student.createdAt?.substring(0, 10)}</td>
               <td>
-                <i className="fa-solid fa-eye" style={{ cursor: 'pointer' }}></i>
+                <Link to={`/studentdetails/${student.id}`}>
+                  <i className="fa-solid fa-eye" style={{ cursor: 'pointer' }}></i>
+                </Link>
 
                 {designation !== "Parent" && (
                   <>

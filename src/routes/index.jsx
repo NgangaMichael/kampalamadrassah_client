@@ -25,6 +25,9 @@ import GradeDetails from '../pages/grades/GradeDetails';
 import SubjectDetails from '../pages/subjects/SubjectDetails';
 import ParentDetail from '../pages/parents/ParentDetail';
 import ScoreDetails from '../pages/scores/ScoreDetails';
+import TeacherDetails from '../pages/teachers/TeacherDetails';
+import StudentDetails from '../pages/students/StudentDetails';
+import SchoolfeeDetails from '../pages/schoolfees/SchoolfeeDetails';
 
 const AppRoutes = () => {
   return (
@@ -54,6 +57,9 @@ const AppRoutes = () => {
         <Route path="subjectdetails/:id" element={<SubjectDetails />} />
         <Route path="parentdetails/:id" element={<ParentDetail />} />
         <Route path="scoresdetails/:id" element={<ScoreDetails />} />
+        <Route path="teacherdetails/:id" element={<TeacherDetails />} />
+        <Route path="studentdetails/:id" element={<StudentDetails />} />
+        <Route path="schoolfeedetails/:id" element={<SchoolfeeDetails />} />
       </Route>
 
       <Route path="*" element={<Notfound />} />
