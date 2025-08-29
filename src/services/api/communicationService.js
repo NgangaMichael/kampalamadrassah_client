@@ -21,6 +21,7 @@ export const communicationService = {
       const payload = {
         title: commsData.title,
         content: commsData.content,
+        type: commsData.type,
         status: commsData.status,
         user: commsData.user,
         madrasahid: commsData.madrasahid,
@@ -53,6 +54,7 @@ export const communicationService = {
       const payload = {
         title: commsData.title,
         content: commsData.content,
+        type: commsData.type,
         status: commsData.status,
         user: commsData.user,
         madrasahid: commsData.madrasahid,

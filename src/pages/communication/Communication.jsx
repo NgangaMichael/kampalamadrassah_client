@@ -11,28 +11,54 @@ export default function Communication() {
   const [comms, setComms] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [editingId, setEditingId] = useState(null);
-  const [form, setForm] = useState({ title: "", content: "" });
+  const [form, setForm] = useState({ title: "", content: "", type: "" });
   const [loading, setLoading] = useState(false);
   const [expandedCards, setExpandedCards] = useState(new Set()); // Track expanded cards
 
   const totalComms = comms.length;
 
   // Fetch communications
+    // useEffect(() => {
+    //   const fetchCommunications = async () => {
+    //     setLoading(true);
+    //     try {
+    //       const data = await communicationService.getAllComms();
+    //       setComms(data);
+    //     } catch (err) {
+    //       toast.error("Failed to fetch communications, Try again");
+    //       console.error("Error fetching communications:", err);
+    //     } finally {
+    //       setLoading(false);
+    //     }
+    //   };
+    //   fetchCommunications();
+    // }, []);
+
     useEffect(() => {
-      const fetchCommunications = async () => {
-        setLoading(true);
-        try {
-          const data = await communicationService.getAllComms();
-          setComms(data);
-        } catch (err) {
-          toast.error("Failed to fetch communications, Try again");
-          console.error("Error fetching communications:", err);
-        } finally {
-          setLoading(false);
-        }
-      };
-      fetchCommunications();
-    }, []);
+  const fetchCommunications = async () => {
+    setLoading(true);
+    try {
+      let data = await communicationService.getAllComms();
+
+      // If user is a Parent, filter to only general type
+      if (user?.designation === "Parent") {
+        data = data.filter(comm => comm.type === "General");
+      }
+
+      setComms(data);
+    } catch (err) {
+      toast.error("Failed to fetch communications, Try again");
+      console.error("Error fetching communications:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (user) {
+    fetchCommunications();
+  }
+}, [user]);
+
 
   // Function to toggle card expansion
   const toggleCardExpansion = (commId, event) => {
@@ -94,7 +120,7 @@ export default function Communication() {
           setComms((prev) => [...prev, newComm]);
           toast.success("Communication Added Successfully");
         }
-        setForm({ title: "", content: "", madrasahid: madrasahId });
+        setForm({ title: "", content: "", type: "", madrasahid: madrasahId });
         setEditingId(null);
         document.getElementById("closeModalBtn")?.click();
       } catch (err) {
@@ -188,6 +214,7 @@ export default function Communication() {
               <div className="card shadow-sm">
                 <div className="card-body">
                   <h5 className="card-title">Title: {comm.title}</h5>
+                  <h6 className="text-muted">Type: {comm.type}</h6>
                   <p className="card-text">
                     {isExpanded ? comm.content : truncatedText}
                     {needsTruncation && (
@@ -216,7 +243,7 @@ export default function Communication() {
                     data-bs-toggle="modal"
                     data-bs-target="#commModel"
                     onClick={() => {
-                      setForm({ title: comm.title, content: comm.content });
+                      setForm({ title: comm.title, content: comm.content, type: comm.type });
                       setEditingId(comm.id);
                     }}
                   ></i>

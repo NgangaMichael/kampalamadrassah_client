@@ -3,6 +3,7 @@ import { scoreService, studentService, subjectService, gradeService, clasService
 import ScoreModal from "./ScoreModal";
 import { useAuth } from '../../context/AuthContext';
 import { ToastContainer, toast } from 'react-toastify';
+import { Link } from "react-router-dom";
 
 export default function Score() {
   const { user } = useAuth();
@@ -13,7 +14,7 @@ export default function Score() {
   const [subjects, setSubjects] = useState([]);
   const [grades, setGrades] = useState([]);
   const [classes, setClasses] = useState([]);
-  const [form, setForm] = useState({ student: "", subject: "", grade: "", clas: "", marks: "", remarks: "", madrasahid: madrasahId });
+  const [form, setForm] = useState({ student: "", subject: "", grade: "", clas: "", marks: "", term: "", remarks: "", madrasahid: madrasahId });
   const [loading, setLoading] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
@@ -50,6 +51,22 @@ export default function Score() {
     fetchData();
   }, []);
 
+  const getLatestScoresByStudent = (scores) => {
+    const latestMap = new Map();
+
+    scores.forEach((s) => {
+      const existing = latestMap.get(s.student);
+
+      // If not in map yet OR this one is newer, replace it
+      if (!existing || new Date(s.createdAt) > new Date(existing.createdAt)) {
+        latestMap.set(s.student, s);
+      }
+    });
+
+    return Array.from(latestMap.values());
+  };
+
+
   const handleChange = (e) => {
     const { id, value } = e.target;
     setForm((prev) => ({ ...prev, [id]: value }));
@@ -62,6 +79,7 @@ export default function Score() {
       { key: 'grade', label: 'Grade' },
       { key: 'clas', label: 'Class' },
       { key: 'marks', label: 'Marks' },
+      { key: 'term', label: 'Term' },
       { key: 'remarks', label: 'Remarks' }
     ];
 
@@ -86,7 +104,7 @@ export default function Score() {
         // setScores((prev) => [...prev, newScore]);
         toast.success('Scores Added successfully!');
       }
-      setForm({ student: "", subject: "", grade: "", clas: "", marks: "", remarks: "", madrasahid: madrasahId });
+      setForm({ student: "", subject: "", grade: "", clas: "", marks: "", term: "", remarks: "", madrasahid: madrasahId });
       setEditingId(null);
       document.getElementById("closeModalBtn")?.click();
     } catch (err) {
@@ -119,6 +137,10 @@ export default function Score() {
     (filterClass ? s.clas === filterClass : true)
   );
 
+  // keep only the latest per student
+  const uniqueLatestScores = getLatestScoresByStudent(filteredScores);
+
+
   const totalMarks = filteredScores.reduce((sum, s) => sum + Number(s.marks || 0), 0);
   const meanGrade = filteredScores.length ? (totalMarks / filteredScores.length).toFixed(2) : 0;
 
@@ -133,7 +155,7 @@ export default function Score() {
             data-bs-toggle="modal"
             data-bs-target="#scoreModal"
             onClick={() => {
-              setForm({ student: "", subject: "", grade: "", clas: "", marks: "", madrasahid: madrasahId });
+              setForm({ student: "", subject: "", grade: "", clas: "", marks: "", term: "", madrasahid: madrasahId });
               setEditingId(null);
             }}
           >
@@ -213,38 +235,48 @@ export default function Score() {
             <th>Grade</th>
             <th>Class</th>
             <th>Marks</th>
+            <th>Term</th>
             <th>Remarks</th>
-            <th>Actions</th>
             <th>Date</th>
+            <th>Actions</th>
           </tr>
         </thead>
         <tbody>
-          {filteredScores.length > 0 ? (
-          filteredScores.map((s, i) => (
-            <tr key={s.id}>
-              <td>{i + 1}</td>
-              <td>{s.scoreData.name}</td>
-              <td>{s.subjectData.subjectname}</td>
-              <td>{s.gradeData.gradename}</td>
-              <td>{s.clasData.clas}</td>
-              <td>{s.marks}</td>
-              <td>{s.remarks?.substring(0, 20)}{s.remarks?.length > 20 && '...'}</td>
-              <td>{s.createdAt}</td>
-              <td>
-                <i
-                  className="fa-solid fa-pen-to-square mx-1"
-                  data-bs-toggle="modal"
-                  data-bs-target="#scoreModal"
-                  style={{ cursor: "pointer" }}
-                  onClick={() => {
-                    setForm({ student: s.student, subject: s.subject, grade: s.grade, clas: s.clas, marks: s.marks });
-                    setEditingId(s.id);
-                  }}
-                ></i>
-                <i className="fa-solid fa-trash" style={{ cursor: "pointer" }} onClick={() => handleDelete(s.id)}></i>
-              </td>
-            </tr>
-          ))):(
+          {uniqueLatestScores.length > 0 ? (
+            uniqueLatestScores.map((s, i) => (
+              <tr key={s.id}>
+                <td>{i + 1}</td>
+                <td>{s.scoreData?.name}</td>
+                <td>{s.subjectData?.subjectname}</td>
+                <td>{s.gradeData?.gradename}</td>
+                <td>{s.clasData?.clas}</td>
+                <td>{s.marks}</td>
+                <td>{s.term}</td>
+                <td>{s.remarks?.substring(0, 20)}{s.remarks?.length > 20 && '...'}</td>
+                <td>{new Date(s.createdAt).toLocaleDateString()}</td>
+                <td>
+                  <Link to={`/scoredetails/${s.student}`}>
+                    <i className="fa-solid fa-eye" style={{ cursor: 'pointer' }}></i>
+                  </Link>
+                  <i
+                    className="fa-solid fa-pen-to-square mx-1"
+                    data-bs-toggle="modal"
+                    data-bs-target="#scoreModal"
+                    style={{ cursor: "pointer" }}
+                    onClick={() => {
+                      setForm({ student: s.student, subject: s.subject, grade: s.grade, clas: s.clas, marks: s.marks, term: s.term });
+                      setEditingId(s.id);
+                    }}
+                  ></i>
+                  <i
+                    className="fa-solid fa-trash"
+                    style={{ cursor: "pointer" }}
+                    onClick={() => handleDelete(s.id)}
+                  ></i>
+                </td>
+              </tr>
+            ))
+          ) : (
             <tr>
               <td colSpan="9" className="text-center">
                 No Results found.

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { timetableService, subjectService, teacherService, clasService, gradeService } from '../../services/api';
 import TimetableModal from './TimetableModal';
+import TimetableChart from '../../components/TimetableChart'; // Import the new component
 import { useAuth } from '../../context/AuthContext';
 import { ToastContainer, toast } from 'react-toastify';
 import { Link } from 'react-router-dom';
@@ -40,11 +41,9 @@ export default function Timetables() {
         ]);
         setTimetables(tt);
         setSubjects(subs);
-        // setTeachers(tchs);
-         // ✅ Filter out parents
+        // Filter out parents
         const teachersOnly = tchs.filter(t => t.designation !== "Parent");
         setTeachers(teachersOnly);
-
         setClasses(cls);
         setGrades(grd);
       } catch (err) {
@@ -111,7 +110,7 @@ export default function Timetables() {
       setTimetables(prev => prev.filter(tt => tt.id !== id));
       toast.success('Schedule Deleted successfully!');
     } catch (err) {
-      toast.success('Error Deleting Schedule');
+      toast.error('Error Deleting Schedule');
       console.error(err);
     } finally {
       setLoading(false);
@@ -119,56 +118,17 @@ export default function Timetables() {
   };
 
   const filtered = timetables.filter(tt =>
-    // tt.subject.toLowerCase().includes(search.toLowerCase()) &&
     (filterClass ? tt.clas === filterClass : true) &&
     (filterGrade ? tt.grade === filterGrade : true) &&
     (filterTeacher ? tt.teacher === filterTeacher : true) &&
     (filterDay ? tt.day === filterDay : true)
   );
 
-  const daysOfWeek = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
-
-  // Extract unique time slots from timetables
-  const timeSlots = Array.from(
-    new Set(
-      timetables.map(tt => `${tt.starttime} - ${tt.closetime}`)
-    )
-  ).sort(); // sort to ensure order
-
-  // Create a lookup: timeSlot -> day -> subject info
-  const timetableMap = {};
-    timeSlots.forEach(slot => {
-      timetableMap[slot] = {};
-      daysOfWeek.forEach(day => {
-        timetableMap[slot][day] = timetables.find(
-          t => `${t.starttime} - ${t.closetime}` === slot && t.day === day
-        ) || null;
-      });
-    });
-
-    // Predefined fixed colors per subject
-  const fixedSubjectColors = {
-    Math: "bg-primary text-white",
-    english: "bg-success text-white",
-    Science: "bg-warning text-dark",
-    history: "bg-danger text-white",
-    Geography: "bg-info text-dark",
-    Arabic: "bg-secondary text-white",
-    Quran: "bg-light text-dark",
-    // Add more subjects here as needed
-  };
-
-  function getSubjectColor(subject) {
-    // Default color if subject not in mapping
-    return fixedSubjectColors[subject] || "bg-light text-dark";
-  }
-
   return (
     <div>
-      
       <div className="card card1">
         <div className="card-body">
-          <h6 className="card-title cardt"> <span><i class="fa-solid fa-circle-dot"></i></span> Timetables List</h6>
+          <h6 className="card-title cardt"> <span><i className="fa-solid fa-circle-dot"></i></span> Timetables List</h6>
           <button
             className="btn btn-sm btn-light float-end"
             data-bs-toggle="modal"
@@ -256,42 +216,15 @@ export default function Timetables() {
 
       <hr />
       {loading && <div className="text-center">Loading...</div>}
-      <table className="table table-bordered text-center align-middle">
-        <thead className="table-primary">
-          <tr>
-            <th>Time</th>
-            {daysOfWeek.map(day => (
-              <th key={day}>{day}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {timeSlots.map(slot => (
-            <tr key={slot}>
-              <td className="fw-bold table-secondary">{slot}</td>
-              {daysOfWeek.map(day => {
-                const entry = timetableMap[slot][day];
-                return (
-                  <td 
-                    key={day} 
-                    className={entry ? getSubjectColor(entry.subject) : "bg-light"}
-                  >
-                    {entry ? (
-                      <>
-                        <div className="fw-bold">{entry.subject}</div>
-                        <div className="small">{entry.teacher}</div>
-                        <div className="small">{entry.clas}</div>
-                      </>
-                    ) : (
-                      <span className="text-muted">-</span>
-                    )}
-                  </td>
-                );
-              })}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      
+      {/* Use the new TimetableChart component */}
+      <TimetableChart 
+        timetables={timetables}
+        filterClass={filterClass}
+        filterGrade={filterGrade}
+        filterTeacher={filterTeacher}
+        filterDay={filterDay}
+      />
 
       <hr />
 

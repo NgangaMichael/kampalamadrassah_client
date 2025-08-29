@@ -89,11 +89,11 @@ export default function Attendance() {
             <th>Gender</th>
             <th>Grade</th>
             <th>Class</th>
-            <th>Actions</th>
+            <th>Excused</th>
             <th>Present</th>
             <th>Absent</th>
             <th>Late</th>
-            <th>Excused</th>
+            <th>Actions</th>
           </tr>
         </thead>
         <tbody>
@@ -104,13 +104,8 @@ export default function Attendance() {
               <td>{student.name}</td>
               <td>{student.age}</td>
               <td>{student.gender}</td>
-              <td>{student.grade}</td>
-              <td>{student.clas}</td>
-              <td>
-                <Link to={`/attendancedetails/${student.id}`}>
-                  <i className="fa-solid fa-eye" style={{ cursor: 'pointer' }}></i>
-                </Link>
-              </td>
+              <td>{student.gradeData.gradename}</td>
+              <td>{student.clasData.clas}</td>
               {["Present", "Absent", "Late", "Excused"].map((status) => (
                 <td key={status}>
                   <input
@@ -122,6 +117,11 @@ export default function Attendance() {
                   />
                 </td>
               ))}
+              <td>
+                <Link to={`/attendancedetails/${student.id}`}>
+                  <i className="fa-solid fa-eye" style={{ cursor: 'pointer' }}></i>
+                </Link>
+              </td>
             </tr>
           ))):(
             <tr>
@@ -130,6 +130,7 @@ export default function Attendance() {
               </td>
             </tr>
           )}
+          
         </tbody>
       </table>
 

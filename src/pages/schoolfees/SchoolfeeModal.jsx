@@ -52,20 +52,20 @@ export default function SchoolfeeModal({ form, handleChange, handleSubmit, loadi
                     />
                   </div>
                   <div className='col-md-6'>
-                <label htmlFor="term" className="form-label">Term</label>
-                <select
-                    id="term"
-                    className="form-select"
-                    value={form.term}
-                    onChange={handleChange}
-                    disabled={loading}
-                >
-                    <option value="">Select Term</option>
-                    <option value="Term 1">Term 1</option>
-                    <option value="Term 2">Term 2</option>
-                    <option value="Term 3">Term 3</option>
-                </select>
-                </div>
+                    <label htmlFor="term" className="form-label">Term</label>
+                    <select
+                        id="term"
+                        className="form-select"
+                        value={form.term}
+                        onChange={handleChange}
+                        disabled={loading}
+                    >
+                        <option value="">Select Term</option>
+                        <option value="Term 1">Term 1</option>
+                        <option value="Term 2">Term 2</option>
+                        <option value="Term 3">Term 3</option>
+                    </select>
+                  </div>
 
                 </div>
               </div>

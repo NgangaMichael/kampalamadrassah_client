@@ -24,6 +24,7 @@ export const scoreService = {
         grade: scoreData.grade,
         clas: scoreData.clas,
         marks: scoreData.marks,
+        term: scoreData.term,
         remarks: scoreData.remarks,
         madrasahid: scoreData.madrasahid
       };
@@ -57,6 +58,7 @@ export const scoreService = {
         grade: scoreData.grade,
         clas: scoreData.clas,
         marks: scoreData.marks,
+        term: scoreData.term,
         remarks: scoreData.remarks
       };
 

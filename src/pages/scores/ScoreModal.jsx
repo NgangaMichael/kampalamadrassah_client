@@ -104,6 +104,22 @@ export default function ScoreModal({ form, handleChange, handleSubmit, loading, 
                 </div>
               </div>
 
+              <div className='col-md-12'>
+                <label htmlFor="term" className="form-label">Term</label>
+                <select
+                    id="term"
+                    className="form-select"
+                    value={form.term}
+                    onChange={handleChange}
+                    disabled={loading}
+                >
+                    <option value="">Select Term</option>
+                    <option value="Term 1">Term 1</option>
+                    <option value="Term 2">Term 2</option>
+                    <option value="Term 3">Term 3</option>
+                </select>
+              </div>
+
               <div className="mb-2">
                 <label htmlFor="remarks" className="form-label">Remarks</label>
                 <textarea

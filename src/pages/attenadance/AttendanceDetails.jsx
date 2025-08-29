@@ -117,8 +117,8 @@ export default function AttendanceDetails() {
               <tr key={index}>
                 <td>{index + 1}</td>
                 <td>{r.attendanceData?.name}</td>
-                <td>{r.clas}</td>
-                <td>{r.grade}</td>
+                <td>{r.attendanceData.clasData.clas}</td>
+                <td>{r.attendanceData.gradeData.gradename}</td>
                 {/* <td>{r.attendance}</td> */}
                 <td
                   className={

@@ -7,6 +7,7 @@ import { ToastContainer, toast } from 'react-toastify';
 import { Link } from 'react-router-dom';
 import jsPDF from 'jspdf';
 import 'jspdf-autotable';
+import autoTable from "jspdf-autotable";
 
 export default function Schoolfees() {
   const { user } = useAuth();
@@ -143,51 +144,103 @@ export default function Schoolfees() {
 const generateFeeNote = (schoolfee) => {
   const doc = new jsPDF();
 
-  // Header - Logo & Title
+  // ===== HEADER =====
   doc.setFontSize(16);
-  doc.text('Haydari Madrasah Nairobi', 105, 20, { align: 'center' });
+  doc.setFont("helvetica", "bold");
+  doc.text("HAYDARI MADRASAH NAIROBI", 105, 15, { align: "center" });
+
   doc.setFontSize(10);
-  doc.text(`Date: ${new Date().toLocaleDateString()}`, 190, 10, { align: 'right' });
+  doc.setFont("helvetica", "normal");
+  doc.text("P.O Box 12345 - Nairobi, Kenya", 105, 22, { align: "center" });
+  doc.text("Tel: +254 700 000000 | Email: hmn@saaj.co.ke", 105, 28, { align: "center" });
 
-  // File details
-  doc.setFontSize(12);
-  doc.setTextColor(0, 0, 255);
-  doc.text(`FEE NOTE - 1444`, 105, 35, { align: 'center' });
+  // Horizontal line
+  doc.setLineWidth(0.5);
+  doc.line(20, 32, 190, 32);
 
+  // ===== TITLE =====
+  doc.setFontSize(14);
+  doc.setFont("helvetica", "bold");
+  doc.setTextColor(0, 0, 150);
+  doc.text("FEE NOTE", 105, 42, { align: "center" });
+
+  doc.setFontSize(10);
   doc.setTextColor(0, 0, 0);
-  doc.setFontSize(11);
-  doc.text(`File Number: ${schoolfee.fileNumber || 'N/A'}`, 20, 50);
-  doc.text(`Student Name: ${schoolfee.student}`, 20, 60);
-  doc.text(`Class: ${schoolfee.class || 'N/A'}`, 20, 70);
-  doc.text(`Fees: ${schoolfee.amount}/-`, 20, 80);
+  doc.text(`Date: ${new Date().toLocaleDateString()}`, 190, 42, { align: "right" });
 
-  // Main note text
+  // ===== STUDENT INFO TABLE =====
+  autoTable(doc, {
+    startY: 50,
+    theme: "grid",
+    styles: { fontSize: 10 },
+    headStyles: { fillColor: [0, 0, 150], textColor: 255, halign: "left" },
+    body: [
+      ["Student Name", schoolfee.studentData.name],
+      ["Class", schoolfee.studentData.clasData.clas],
+      ["Band", schoolfee.studentData.gradeData.gradename],
+      ["File Number", schoolfee.id],
+      ["Term", schoolfee.term],
+      ["Year", schoolfee.year],
+      ["Parent", schoolfee.studentData.parentData.username],
+    ],
+  });
+
+  // ===== FEES BREAKDOWN TABLE =====
+  autoTable(doc, {
+    startY: doc.lastAutoTable.finalY + 10,
+    theme: "grid",
+    styles: { fontSize: 10, halign: "center" },
+    head: [["Description", "Amount (Ksh)"]],
+    body: [
+      ["Fees Paid", schoolfee.amount],
+      ["Balance", schoolfee.balance > 0 ? schoolfee.balance : "0"],
+      ["Total", Number(schoolfee.amount) + Number(schoolfee.balance || 0)],
+    ],
+    headStyles: { fillColor: [0, 100, 0], textColor: 255 },
+  });
+
+  // ===== NOTE TEXT =====
   const noteText = `The Madrasah incurs a cost per child of Ksh. 20,000 per annum. 
 All Parents are requested to make a minimum payment of Ksh. 10,000 per child, 
-and make their best effort to pay the full amount to enable our Madrasah conduct classes smoothly.`;
+and make their best effort to pay the full amount to enable our Madrasah 
+conduct classes smoothly.`;
+
   doc.setFontSize(10);
-  doc.text(noteText, 20, 95, { maxWidth: 170 });
+  doc.setFont("helvetica", "normal");
+  doc.text(noteText, 20, doc.lastAutoTable.finalY + 15, { maxWidth: 170 });
 
-  // Conditional balance message
-  let balanceMsg = '';
+  // ===== BALANCE / CLEAR MESSAGE =====
+  doc.setFont("helvetica", "bold");
   if (Number(schoolfee.balance) > 0) {
-    balanceMsg = `Balance of Ksh. ${schoolfee.balance} should be cleared.`;
+    doc.setTextColor(200, 0, 0);
+    doc.text(
+      `Balance of Ksh. ${schoolfee.balance} should be cleared promptly.`,
+      20,
+      doc.lastAutoTable.finalY + 40
+    );
   } else {
-    balanceMsg = `Fee cleared. Thank you.`;
+    doc.setTextColor(0, 150, 0);
+    doc.text(
+      "All fees cleared. Thank you for your support.",
+      20,
+      doc.lastAutoTable.finalY + 40
+    );
   }
-  doc.setFontSize(11);
-  doc.setTextColor(0, 0, 255);
-  doc.text(balanceMsg, 20, 120);
 
-  // Footer
+  // ===== FOOTER =====
   doc.setFontSize(9);
+  doc.setFont("helvetica", "italic");
   doc.setTextColor(0, 0, 0);
-  doc.text(`If you have already cleared your dues, kindly get in touch with HMN Admin on hmn@saaj.co.ke to update our records.`, 20, 140, { maxWidth: 170 });
+  doc.text(
+    "If you have already cleared your dues, kindly get in touch with HMN Admin via email to update our records.",
+    105,
+    280,
+    { align: "center", maxWidth: 180 }
+  );
 
-  // Save or print
+  // ===== SAVE FILE =====
   doc.save(`Fee_Note_${schoolfee.student}.pdf`);
 };
-
 
   return (
     <div>
@@ -292,7 +345,7 @@ and make their best effort to pay the full amount to enable our Madrasah conduct
               <td>{schoolfee.amount}</td>
               <td>{schoolfee.term}</td>
               <td>{schoolfee.year}</td>
-              <td>{schoolfee.parent}</td>
+              <td>{schoolfee.studentData.parentData.username}</td>
               <td
                 style={{
                   color:

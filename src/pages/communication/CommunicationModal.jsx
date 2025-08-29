@@ -35,6 +35,20 @@ export default function CommunicationModal({ form, handleChange, handleSubmit, l
                     />
                 </div>
 
+                <div className="mb-2">
+                  <label htmlFor="type" className="form-label">Communication Type</label>
+                  <select
+                    id="type"
+                    className="form-select"
+                    value={form.type}
+                    onChange={handleChange}
+                    disabled={loading}
+                  >
+                    <option value="Internal">Internal</option>
+                    <option value="General">General</option>
+                  </select>
+                </div>
+
             </form>
           </div>
           <div className="modal-footer">

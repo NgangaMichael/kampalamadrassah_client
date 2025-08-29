@@ -1,8 +1,10 @@
 import { useParams } from "react-router-dom";
 import { useState, useEffect } from "react";
-import { scoreService } from "../../services/api";
+import { scoreService, timetableService } from "../../services/api";
 import { useAuth } from '../../context/AuthContext';
 import { ToastContainer, toast } from 'react-toastify';
+import { Link } from 'react-router-dom';
+import TimetableChart from '../../components/TimetableChart'; // Import the TimetableChart component
 
 export default function StudentDetails() {
   const { id } = useParams();
@@ -10,32 +12,34 @@ export default function StudentDetails() {
   const madrasahId = user?.madrasahId;
 
   const [scores, setScores] = useState([]);
+  const [timetables, setTimetables] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const totalBands = scores.length;
 
-  // Fetch data for dropdowns and scores
+  // Fetch data for scores and timetables
   useEffect(() => {
     const fetchData = async () => {
+      setLoading(true);
       try {
+        // Fetch scores
         let data = await scoreService.getAllScores();
         let scoreData = data.filter((rec) => String(rec.student) === String(id));
-        console.log('ya data',data);
-  
+        console.log('ya data', scoreData, id);
         setScores(scoreData);
+
+        // Fetch timetables
+        const timetableData = await timetableService.getAllTimetables();
+        setTimetables(timetableData);
       } catch (err) {
         console.error(err);
       } finally {
-        console.log('error');
+        setLoading(false);
       }
     };
     fetchData();
-  }, []);
-
-  const handleChange = (e) => {
-    const { id, value } = e.target;
-    setForm((prev) => ({ ...prev, [id]: value }));
-  };
+  }, [id]);
 
   const filteredScores = scores.filter((s) =>
     s.scoreData.name?.toLowerCase().includes(searchTerm.toLowerCase())
@@ -46,10 +50,17 @@ export default function StudentDetails() {
 
   return (
     <div>     
-
-        <div className="card card1">
+      <div className="card card1">
         <div className="card-body">
-          <h6 className="card-title cardt"> <span><i class="fa-solid fa-circle-dot"></i></span> Results List For Subject: </h6>
+          <h6 className="card-title cardt"> <span><i className="fa-solid fa-circle-dot"></i></span> Results For Student: </h6>
+
+          <Link to={`/schoolfeedetails/${id}`}>
+            <button className="btn btn-sm btn-light float-end mx-1">Fee statements</button>
+          </Link>
+
+          <Link to={`/attendancedetails/${id}`}>
+            <button className="btn btn-sm btn-light float-end mx-1">Student Attendance</button>
+          </Link>
 
           <input
             type="text"
@@ -59,12 +70,37 @@ export default function StudentDetails() {
             onChange={(e) => setSearchTerm(e.target.value)}
           />
 
-
           <div className=''>
-            <p className="my-1">Total number of Students: <span className="fw-bold">{totalBands}</span></p>
+            <p className="my-1">Total number of Subjects: <span className="fw-bold">{totalBands}</span></p>
             <p className="my-1">Mean Grade: <span className="fw-bold">{meanGrade}</span></p>
           </div>
         </div>
+      </div>
+
+      {/* Add Timetable Section */}
+      <div className="card card1 mt-3">
+        <div className="card-body">
+          <h6 className="card-title cardt"> <span><i className="fa-solid fa-calendar-days"></i></span> Student Timetable</h6>
+        </div>
+      </div>
+
+      {loading && <div className="text-center">Loading timetable...</div>}
+      
+      {/* Display the timetable chart */}
+      <TimetableChart 
+        timetables={timetables}
+        // You can add filters here if needed, for example:
+        // filterClass={studentClass}
+        // filterGrade={studentGrade}
+      />
+
+      <hr />
+
+      <div className="card card1">
+        <div className="card-body">
+          <h6 className="card-title cardt"> <span><i className="fa-solid fa-chart-line"></i></span> Academic Results</h6>
+        </div>
+        
       </div>
 
       <table className="table table-striped">
@@ -95,7 +131,7 @@ export default function StudentDetails() {
             </tr>
           ))):(
             <tr>
-              <td colSpan="9" className="text-center">
+              <td colSpan="8" className="text-center">
                 No Results found.
               </td>
             </tr>

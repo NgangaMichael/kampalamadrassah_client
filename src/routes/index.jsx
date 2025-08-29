@@ -56,7 +56,7 @@ const AppRoutes = () => {
         <Route path="gradedetails/:id" element={<GradeDetails />} />
         <Route path="subjectdetails/:id" element={<SubjectDetails />} />
         <Route path="parentdetails/:id" element={<ParentDetail />} />
-        <Route path="scoresdetails/:id" element={<ScoreDetails />} />
+        <Route path="scoredetails/:id" element={<ScoreDetails />} />
         <Route path="teacherdetails/:id" element={<TeacherDetails />} />
         <Route path="studentdetails/:id" element={<StudentDetails />} />
         <Route path="schoolfeedetails/:id" element={<SchoolfeeDetails />} />
