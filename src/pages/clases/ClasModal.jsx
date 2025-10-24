@@ -55,7 +55,7 @@ export default function ClasModal({ form, handleChange, handleSubmit, loading, e
                 >
                   <option value="">Select Teacher</option>
                   {teachers.map((teacher) => (
-                    <option key={teacher.id} value={teacher.username}>
+                    <option key={teacher.id} value={teacher.id}>
                       {teacher.username}
                     </option>
                   ))}

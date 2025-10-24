@@ -72,7 +72,13 @@ export default function Timetables() {
       { key: 'minutes', label: 'Minutes' },
     ];
 
-    const missingFields = requiredFields.filter(field => !form[field.key]?.trim());
+    const missingFields = requiredFields.filter(field => {
+      const value = form[field.key];
+      // handle numbers, strings, null safely
+      if (typeof value === "string") return !value.trim();
+      return value === "" || value === null || value === undefined;
+    });
+
 
     if (missingFields.length > 0) {
       const missingNames = missingFields.map(field => field.label).join(', ');
@@ -83,14 +89,18 @@ export default function Timetables() {
     setLoading(true);
     try {
       if (editingId) {
-        const updated = await timetableService.updateTimetable(editingId, form);
-        setTimetables(prev => prev.map(tt => tt.id === editingId ? updated : tt));
+        await timetableService.updateTimetable(editingId, form);
         toast.success('Schedule Updated successfully!');
       } else {
-        const created = await timetableService.createTimetable(form);
-        setTimetables(prev => [...prev, created]);
+        await timetableService.createTimetable(form);
         toast.success('Schedule Added successfully!');
       }
+
+      // ✅ Re-fetch from server for consistent data
+      const refreshed = await timetableService.getAllTimetables();
+      setTimetables(refreshed);
+
+
       setForm({ subject: '', clas: '', grade: '', starttime: '', closetime: '', teacher: '', day: '', minutes: '', madrasahid: madrasahId });
       setEditingId(null);
       document.getElementById('closeModalBtn')?.click();

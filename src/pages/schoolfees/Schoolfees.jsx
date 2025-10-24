@@ -100,17 +100,19 @@ export default function Schoolfees() {
   setLoading(true);
 
   try {
+
     if (editingId) {
-      const updated = await schoolfeeService.updateSchoolfee(editingId, form);
-        setSchoolfees((prev) =>
-          prev.map((fee) => (fee.id === editingId ? updated : fee))
-        );
-        toast.success('Fee Updated successfully!');
-      } else {
-        const newSchoolfee = await schoolfeeService.createSchoolfees(form);
-        setSchoolfees((prev) => [...prev, newSchoolfee]);
-        toast.success('Fee added successfully!');
-      }
+      await schoolfeeService.updateSchoolfee(editingId, form);
+      const updatedList = await schoolfeeService.getAllSchoolfees();
+      setSchoolfees(updatedList);
+      toast.success('Fee Updated successfully!');
+    } else {
+      await schoolfeeService.createSchoolfees(form);
+      const updatedList = await schoolfeeService.getAllSchoolfees();
+      setSchoolfees(updatedList);
+      toast.success('Fee added successfully!');
+    }
+
 
       // Reset form
       setForm({ student: '', amount: '', term: '', year: '', parent: '', studentId: '', madrasahid: madrasahId });

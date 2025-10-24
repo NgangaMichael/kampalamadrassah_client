@@ -198,7 +198,7 @@ export default function Expense() {
               <td>{expense.person}</td>
               <td>{expense.createdAt?.substring(0, 10)}</td>
               <td>
-                <i className="fa-solid fa-eye" style={{ cursor: 'pointer' }}></i>
+                {/* <i className="fa-solid fa-eye" style={{ cursor: 'pointer' }}></i> */}
                 <i
                   className="fa-solid fa-pen-to-square mx-1"
                   style={{ cursor: 'pointer' }}

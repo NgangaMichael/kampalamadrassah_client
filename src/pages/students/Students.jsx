@@ -95,10 +95,12 @@ export default function Students() {
     { key: 'year', label: 'Year' },
   ];
 
-  const missingFields = requiredFields.filter(field => !form[field.key]?.trim());
+  const missingFields = requiredFields.filter(
+    (field) => String(form[field.key] ?? '').trim() === ''
+  );
 
   if (missingFields.length > 0) {
-    const missingNames = missingFields.map(field => field.label).join(', ');
+    const missingNames = missingFields.map((field) => field.label).join(', ');
     toast.error(`Missing: ${missingNames}`);
     return;
   }
@@ -107,18 +109,17 @@ export default function Students() {
 
   try {
     if (editingStudentId) {
-      // UPDATE
-      const updatedStudent = await studentService.updateStudent(editingStudentId, form);
-      setStudents((prev) =>
-        prev.map((s) => (s.id === editingStudentId ? updatedStudent : s))
-      );
-      toast.success("Student Updated Succesfully");
+      await studentService.updateStudent(editingStudentId, form);
+      toast.success("Student Updated Successfully");
     } else {
-      // CREATE
-      const newStudent = await studentService.createStudent(form);
-      setStudents((prev) => [...prev, newStudent]);
-      toast.success("Student Created Succesfully");
+      await studentService.createStudent(form);
+      toast.success("Student Created Successfully");
     }
+
+    // Re-fetch full data (with parentData, gradeData, etc.)
+    const refreshed = await studentService.getAllStudents();
+    setStudents(refreshed);
+
 
     // Reset state
     setForm({ name: '', age: '', gender: '', grade: '', parent: '', clas: '', year: '', madrasahid: madrasahId });

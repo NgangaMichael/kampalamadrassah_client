@@ -79,16 +79,23 @@ export default function Communication() {
   };
 
   // Function to truncate text to specified word count
-  const truncateText = (text, wordLimit = 30) => {
-    const words = text.split(' ');
-    if (words.length <= wordLimit) {
-      return { text, needsTruncation: false };
-    }
-    return {
-      text: words.slice(0, wordLimit).join(' '),
-      needsTruncation: true
-    };
+  // Function to truncate text safely
+const truncateText = (text, wordLimit = 30) => {
+  if (typeof text !== 'string') {
+    // If it's null/undefined/object, safely stringify or fallback
+    text = text ? String(text) : "";
+  }
+
+  const words = text.split(' ');
+  if (words.length <= wordLimit) {
+    return { text, needsTruncation: false };
+  }
+  return {
+    text: words.slice(0, wordLimit).join(' '),
+    needsTruncation: true
   };
+};
+
 
   const handleChange = (e) => {
     const { id, value } = e.target;

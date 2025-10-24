@@ -62,42 +62,43 @@ export default function Clas() {
   };
 
   const handleSubmit = async () => {
-    if (!form.clas.trim()) {
-      toast.error("Class name is required");
-      return;
+  if (!form.clas.trim()) {
+    toast.error("Class name is required");
+    return;
+  }
+  if (!form.grade.trim()) {
+    toast.error("Grade is required");
+    return;
+  }
+  if (!form.classteacher.trim()) {
+    toast.error("Class teacher is required");
+    return;
+  }
+  setLoading(true);
+  try {
+    if (editingId) {
+      await clasService.updateClas(editingId, form);
+      // ✅ Re-fetch the entire list to get gradeData hydrated
+      const updatedList = await clasService.getAllClases();
+      setClases(updatedList);
+      toast.success('Clas Updated successfully!');
+    } else {
+      await clasService.createClases(form);
+      // re-fetch list so you always get gradeData hydrated
+      const updatedList = await clasService.getAllClases();
+      setClases(updatedList);
+      toast.success('Clas added successfully!');
     }
-    if (!form.grade.trim()) {
-      toast.error("Grade is required");
-      return;
-    }
-    if (!form.classteacher.trim()) {
-      toast.error("Class teacher is required");
-      return;
-    }
-    setLoading(true);
-    try {
-      if (editingId) {
-        const updatedClas = await clasService.updateClas(editingId, form);
-        setClases((prev) => prev.map((c) => (c.id === editingId ? updatedClas : c)));
-        toast.success('Clas Updated successfully!');
-      } else {
-        const newClas = await clasService.createClases(form);
-        // re-fetch list so you always get gradeData hydrated
-        const updatedList = await clasService.getAllClases();
-        setClases(updatedList);
-        // setClases((prev) => [...prev, newClas]);
-        toast.success('Clas added successfully!');
-      }
-      setForm({ clas: "", grade: "", classteacher: "", madrasahid: madrasahId });
-      setEditingId(null);
-      document.getElementById("closeModalBtn")?.click();
-    } catch (err) {
-      console.log(err);
-      toast.error('Error creating class');
-    } finally {
-      setLoading(false);
-    }
-  };
+    setForm({ clas: "", grade: "", classteacher: "", madrasahid: madrasahId });
+    setEditingId(null);
+    document.getElementById("closeModalBtn")?.click();
+  } catch (err) {
+    console.log(err);
+    toast.error('Error saving class');
+  } finally {
+    setLoading(false);
+  }
+};
 
   const handleDelete = async (id) => {
     if (window.confirm("Delete this class?")) {
@@ -234,10 +235,21 @@ export default function Clas() {
                   data-bs-toggle="modal"
                   data-bs-target="#clasModal"
                   style={{ cursor: "pointer" }}
+                  // onClick={() => {
+                  //   setForm({ clas: c.clas, grade: c.grade, classteacher: c.classteacher});
+                  //   setEditingId(c.id);
+                  // }}
                   onClick={() => {
-                    setForm({ clas: c.clas, grade: c.grade, classteacher: c.classteacher});
+                    const teacherObj = teachers.find(t => t.username === c.classteacher);
+                    setForm({
+                      clas: String(c.clas || ""),
+                      grade: String(c.grade || ""),  // This should already be the ID
+                      classteacher: String(teacherObj?.id || ""),  // ✅ Use teacher ID, not username
+                      madrasahid: madrasahId
+                    });
                     setEditingId(c.id);
                   }}
+
                 ></i>
                 <i className="fa-solid fa-trash" style={{ cursor: "pointer" }} onClick={() => handleDelete(c.id)}></i>
                 {/* <i className="fa-solid fa-trash" style={{ cursor: "pointer" }} onClick={() => handleSoftDelete(c.id)}></i> */}

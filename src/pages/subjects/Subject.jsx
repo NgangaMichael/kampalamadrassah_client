@@ -54,17 +54,20 @@ export default function Subjects() {
   };
 
   const handleSubmit = async () => {
-    const requiredFields = [
-      { key: 'subjectname', label: 'Subject Name' },
-      { key: 'teacher', label: 'Teacher' },
-      { key: 'clas', label: 'Class' },
-      { key: 'grade', label: 'Grade' },
-    ];
+  const requiredFields = [
+    { key: 'subjectname', label: 'Subject Name' },
+    { key: 'teacher', label: 'Teacher' },
+    { key: 'clas', label: 'Class' },
+    { key: 'grade', label: 'Grade' },
+  ];
 
-    const missingFields = requiredFields.filter(field => !form[field.key]?.trim());
+  const missingFields = requiredFields.filter((field) => {
+    const value = form[field.key];
+      return String(value ?? '').trim() === '';
+    });
 
     if (missingFields.length > 0) {
-      const missingNames = missingFields.map(field => field.label).join(', ');
+      const missingNames = missingFields.map((f) => f.label).join(', ');
       toast.error(`Missing: ${missingNames}`);
       return;
     }
@@ -72,25 +75,27 @@ export default function Subjects() {
     setLoading(true);
     try {
       if (editingId) {
-        const updated = await subjectService.updateSubject(editingId, form);
-        setSubjects((prev) => prev.map((s) => (s.id === editingId ? updated : s)));
-        toast.success("Subject Updated Succesfully");
+        await subjectService.updateSubject(editingId, form);
+        toast.success("Subject Updated Successfully");
       } else {
-        const created = await subjectService.createSubjects(form);
-        setSubjects((prev) => [...prev, created]);
-        toast.success("Subject Added Succesfully");
+        await subjectService.createSubjects(form);
+        toast.success("Subject Added Successfully");
       }
+
+      const refreshed = await subjectService.getAllSubjects();
+      setSubjects(refreshed);
 
       setForm({ subjectname: '', teacher: '', clas: '', grade: '', madrasahid: madrasahId });
       setEditingId(null);
       document.getElementById('closeModalBtn')?.click();
     } catch (err) {
-      toast.error("Error Creating/Updating subject")
       console.error(err);
+      toast.error("Error creating/updating subject");
     } finally {
       setLoading(false);
     }
   };
+
 
   const handleDelete = async (id) => {
     if (!window.confirm('Are you sure you want to delete this subject?')) return;
