@@ -19,6 +19,7 @@ import Archive from '../pages/archive/Archive';
 import Communication from '../pages/communication/Communication';
 import Attendance from '../pages/attenadance/Attendance';
 import Expenses from '../pages/schoolfees/Expenses';
+import Income from '../pages/schoolfees/Income';
 import AttendanceDetails from '../pages/attenadance/AttendanceDetails';
 import ClasDetails from '../pages/clases/ClasDetails';
 import GradeDetails from '../pages/grades/GradeDetails';
@@ -51,6 +52,7 @@ const AppRoutes = () => {
         <Route path="communication" element={<Communication />} />
         <Route path="attendance" element={<Attendance />} />
         <Route path="expenses" element={<Expenses />} />
+        <Route path="income" element={<Income />} />
         <Route path="attendancedetails/:id" element={<AttendanceDetails />} />
         <Route path="clasdetails/:id" element={<ClasDetails />} />
         <Route path="gradedetails/:id" element={<GradeDetails />} />

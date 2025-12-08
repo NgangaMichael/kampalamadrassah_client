@@ -88,6 +88,18 @@ export default function TeacherModal({ form, onChange, onSubmit, loading, subbje
                   </select>
                 </div>
 
+                <div className="col-md">
+                  <label htmlFor="phone" className="form-label">Phone</label>
+                  <input
+                    type="number"
+                    className="form-control form-control-sm"
+                    id="phone"
+                    value={form.phone}
+                    onChange={onChange}
+                    disabled={loading}
+                  />
+                </div>
+
                 </div>
             </form>
           </div>

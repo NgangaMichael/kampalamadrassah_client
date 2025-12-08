@@ -26,6 +26,7 @@ export const expenseService = {
         paidto: expenseData.paidto,
         status: expenseData.status,
         person: expenseData.person,
+        type: expenseData.type,
         madrasahid: expenseData.madrasahid
       };
 

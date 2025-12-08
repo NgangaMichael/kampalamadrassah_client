@@ -89,7 +89,7 @@ export default function SubjectDetails() {
               <td>{s.subjectData.subjectname}</td>
               <td>{s.gradeData.gradename}</td>
               <td>{s.clasData.clas}</td>
-              <td>{s.marks}</td>
+              <td>{s.marks}%</td>
               <td>{s.remarks?.substring(0, 20)}{s.remarks?.length > 20 && '...'}</td>
               <td>{s.createdAt}</td>
             </tr>

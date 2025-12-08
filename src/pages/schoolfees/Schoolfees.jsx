@@ -253,6 +253,9 @@ conduct classes smoothly.`;
           <Link to='/expenses'>
             <button className="btn btn-sm btn-light float-end mx-1">Expenses</button>
           </Link>
+          <Link to='/income'>
+            <button className="btn btn-sm btn-light float-end mx-1">Income</button>
+          </Link>
           <button
             className="btn btn-sm btn-light float-end"
             data-bs-toggle="modal"

@@ -60,7 +60,9 @@ export default function Parents() {
       { key: 'relationshiptostudent', label: 'Relationship to Student' }
     ];
 
-    const missingFields = requiredFields.filter(field => !form[field.key]?.trim());
+    const missingFields = requiredFields.filter(
+      field => !(form[field.key] && String(form[field.key]).trim().length)
+    );
 
     if (missingFields.length > 0) {
       const missingNames = missingFields.map(field => field.label).join(', ');
@@ -216,7 +218,9 @@ export default function Parents() {
                       email: parent.email,
                       phone: parent.phone,
                       address: parent.address,
+                      password: "",
                       relationshiptostudent: parent.relationshiptostudent,
+                      madrasahid: madrasahId,
                     });
                     setEditingParentId(parent.id);
                   }}

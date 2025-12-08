@@ -3,6 +3,7 @@ import { expenseService } from '../../services/api';
 import ExpenseModal from './ExpenseModal';
 import { useAuth } from '../../context/AuthContext';
 import { ToastContainer, toast } from 'react-toastify';
+import { exportToExcel } from "../../utils/exportToExcel";
 
 export default function Expense() {
   const { user } = useAuth();
@@ -17,6 +18,7 @@ export default function Expense() {
     paymentmethod: '',
     paidto: '',
     status: 0,
+    type: 'expense',
     person: personId,
     madrasahid: madrasahId
   });
@@ -28,19 +30,22 @@ export default function Expense() {
 
   // Fetch expenses
   useEffect(() => {
-    const fetchData = async () => {
-      setLoading(true);
-      try {
-        const expenseData = await expenseService.getAllExpenses();
-        setExpenses(expenseData);
-      } catch (err) {
-        console.error(err);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchData();
-  }, []);
+  const fetchData = async () => {
+    setLoading(true);
+    try {
+      const allExpenses = await expenseService.getAllExpenses();
+      const incomeOnly = allExpenses.filter(item => item.type === "expense");
+      setExpenses(incomeOnly);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  fetchData();
+}, []);
+
 
   const handleChange = (e) => {
     const { id, value } = e.target;
@@ -85,6 +90,7 @@ export default function Expense() {
         paymentmethod: '',
         paidto: '',
         status: 0,
+        type: 'expense',
         person: personId,
         madrasahid: madrasahId
       });
@@ -118,6 +124,25 @@ export default function Expense() {
     s.description?.toLowerCase().includes(search.toLowerCase())
   );
 
+  const handleExportReport = () => {
+  if (expenses.length === 0) {
+    toast.error("No expenses found to export");
+    return;
+  }
+
+  const reportData = expenses.map((item, index) => ({
+    "#": index + 1,
+    Category: item.category,
+    Description: item.description,
+    Amount: item.amount,
+    "Payment Method": item.paymentmethod,
+    "Paid To": item.paidto,
+    Date: item.createdAt?.substring(0, 10),
+  }));
+
+  exportToExcel(reportData, "Expense_Report");
+};
+
   return (
     <div>
       <div className="card card1">
@@ -137,6 +162,7 @@ export default function Expense() {
                 paymentmethod: '',
                 paidto: '',
                 status: '',
+                type: 'expense',
                 person: '',
                 madrasahid: madrasahId
               });
@@ -146,6 +172,14 @@ export default function Expense() {
           >
             Add Expense
           </button>
+
+          <button
+            className="btn btn-sm btn-success float-end mx-1"
+            onClick={handleExportReport}
+          >
+            Export Expense Report
+          </button>
+
           <input
             type="text"
             className="form-control form-control-sm w-25 float-end mx-1"
@@ -179,7 +213,7 @@ export default function Expense() {
             <th>Payment Method</th>
             <th>Paid to</th>
             {/* <th>Status</th> */}
-            <th>Person</th>
+            {/* <th>Person</th> */}
             <th>Date</th>
             <th>Actions</th>
           </tr>
@@ -195,7 +229,7 @@ export default function Expense() {
               <td>{expense.paymentmethod}</td>
               <td>{expense.paidto}</td>
               {/* <td>{expense.status}</td> */}
-              <td>{expense.person}</td>
+              {/* <td>{expense.person}</td> */}
               <td>{expense.createdAt?.substring(0, 10)}</td>
               <td>
                 {/* <i className="fa-solid fa-eye" style={{ cursor: 'pointer' }}></i> */}
@@ -212,6 +246,7 @@ export default function Expense() {
                       paymentmethod: expense.paymentmethod,
                       paidto: expense.paidto,
                       status: 0,
+                      type: 'expense',
                       person: personId,
                       madrasahid: madrasahId
                     });

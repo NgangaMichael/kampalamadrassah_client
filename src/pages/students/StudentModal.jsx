@@ -52,7 +52,7 @@ export default function StudentModal({ form, onChange, onSubmit, loading, grades
                     </select>
                   </div>
                   <div className='col-md-4'>
-                    <label htmlFor="grade" className="form-label">Grade</label>
+                    <label htmlFor="grade" className="form-label">Band</label>
                     <select
                       id="grade"
                       className="form-control"
@@ -60,7 +60,7 @@ export default function StudentModal({ form, onChange, onSubmit, loading, grades
                       onChange={onChange}
                       disabled={loading}
                     >
-                      <option value="">Select Grade</option>
+                      <option value="">Select Band</option>
                       {grades.map(grade => (
                         <option key={grade.id} value={grade.id}>
                           {grade.gradename}

@@ -11,7 +11,7 @@ export default function Teachers() {
 
   const [teachers, setTeachers] = useState([]);
   const [subbject, setSubjects] = useState([]);
-  const [form, setForm] = useState({ username: '', subject: '', email: '', password: '', designation: '', madrasahid: madrasahId });
+  const [form, setForm] = useState({ username: '', subject: '', phone: '', email: '', password: '', designation: '', madrasahid: madrasahId });
   const [loading, setLoading] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [search, setSearch] = useState('');
@@ -50,8 +50,9 @@ export default function Teachers() {
     const requiredFields = [
       { key: 'username', label: 'Name' },
       { key: 'email', label: 'Email' },
+      { key: 'phone', label: 'Phone' },
       { key: 'password', label: 'Password' },
-      { key: 'subject', label: 'Subject' },
+      // { key: 'subject', label: 'Subject' },
       { key: 'designation', label: 'Designation' },
     ];
 
@@ -76,7 +77,7 @@ export default function Teachers() {
         toast.success("Teacher Created Succesfully");
       }
 
-      setForm({ username: '', email: '', subject: '', password: '', designation: '', madrasahid: madrasahId });
+      setForm({ username: '', phone: '', email: '', subject: '', password: '', designation: '', madrasahid: madrasahId });
       setEditingId(null);
       document.getElementById('closeModalBtn')?.click();
     } catch (err) {
@@ -119,7 +120,7 @@ export default function Teachers() {
             data-bs-target="#exampleModal"
             disabled={loading}
             onClick={() => {
-              setForm({ username: '', email: '', subject: '', password: '', designation: '', madrasahid: madrasahId });
+              setForm({ username: '', phone: '', email: '', subject: '', password: '', designation: '', madrasahid: madrasahId });
               setEditingId(null);
             }}
           >
@@ -170,6 +171,7 @@ export default function Teachers() {
             <th>#</th>
             <th>Name</th>
             <th>Email</th>
+            <th>Phone</th>
             <th>Subject</th>
             <th>Designation</th>
             <th>Actions</th>
@@ -182,6 +184,7 @@ export default function Teachers() {
               <td>{index + 1}</td>
               <td>{teacher.username}</td>
               <td>{teacher.email}</td>
+              <td>{teacher.phone}</td>
               <td>{teacher.subjectData?.subjectname || "No Subject"}</td>
               <td>{teacher.designation}</td>
               <td>
@@ -197,6 +200,7 @@ export default function Teachers() {
                     setForm({
                       username: teacher.username,
                       email: teacher.email,
+                      phone: teacher.phone,
                       subject: teacher.subjectname,
                       password: '', // Keep empty for update
                       designation: teacher.designation

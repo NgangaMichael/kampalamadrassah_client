@@ -21,6 +21,7 @@ export const teacherService = {
       const payload = {
         username: teacherData.username,
         email: teacherData.email,
+        phone: teacherData.phone,
         password: teacherData.password,
         subject: teacherData.subject,
         designation: teacherData.designation,
@@ -53,6 +54,7 @@ export const teacherService = {
       const payload = {
         username: teacherData.username,
         email: teacherData.email,
+        phone: teacherData.phone,
         password: teacherData.password,
         subject: teacherData.subject,
         designation: teacherData.designation,
