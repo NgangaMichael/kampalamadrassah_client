@@ -57,7 +57,7 @@ export default function TimetableModal({
 
               {/* Grade dropdown */}
               <div className="mb-2">
-                <label htmlFor="grade" className="form-label">Grade</label>
+                <label htmlFor="grade" className="form-label">Band</label>
                 <select
                   id="grade"
                   className="form-select form-select-sm"
@@ -65,7 +65,7 @@ export default function TimetableModal({
                   onChange={onChange}
                   disabled={loading}
                 >
-                  <option value="">Select Grade</option>
+                  <option value="">Select Band</option>
                   {grades.map((g) => (
                     <option key={g.id} value={g.id}>{g.gradename}</option>
                   ))}
@@ -133,7 +133,7 @@ export default function TimetableModal({
               </div>
 
               {/* Minutes */}
-              <div className="mb-2">
+              {/* <div className="mb-2">
                 <label htmlFor="minutes" className="form-label">Minutes</label>
                 <input
                   type="number"
@@ -143,7 +143,7 @@ export default function TimetableModal({
                   onChange={onChange}
                   disabled={loading}
                 />
-              </div>
+              </div> */}
             </form>
           </div>
 

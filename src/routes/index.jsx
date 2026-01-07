@@ -29,6 +29,10 @@ import ScoreDetails from '../pages/scores/ScoreDetails';
 import TeacherDetails from '../pages/teachers/TeacherDetails';
 import StudentDetails from '../pages/students/StudentDetails';
 import SchoolfeeDetails from '../pages/schoolfees/SchoolfeeDetails';
+import Settings from '../pages/settings/Settings';
+import Report from '../pages/reports/Report';
+import Incomereport from '../pages/reports/Incomereport';
+import Expensereport from '../pages/reports/Expensereport';
 
 const AppRoutes = () => {
   return (
@@ -52,6 +56,10 @@ const AppRoutes = () => {
         <Route path="communication" element={<Communication />} />
         <Route path="attendance" element={<Attendance />} />
         <Route path="expenses" element={<Expenses />} />
+        <Route path="settings" element={<Settings />} />
+        <Route path="reports" element={<Report />} />
+        <Route path="incomereport" element={<Incomereport />} />
+        <Route path="expensereport" element={<Expensereport />} />
         <Route path="income" element={<Income />} />
         <Route path="attendancedetails/:id" element={<AttendanceDetails />} />
         <Route path="clasdetails/:id" element={<ClasDetails />} />

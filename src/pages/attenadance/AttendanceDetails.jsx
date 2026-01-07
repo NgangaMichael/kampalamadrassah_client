@@ -25,7 +25,9 @@ export default function AttendanceDetails() {
         }
 
         if (statusFilter) {
-          filtered = filtered.filter((r) => r.attendance === statusFilter);
+          filtered = filtered.filter((r) =>
+            r.attendance?.toLowerCase().includes(statusFilter.toLowerCase())
+          );
         }
 
         if (teacherFilter) {
@@ -82,6 +84,7 @@ export default function AttendanceDetails() {
                 <option value="Present">Present</option>
                 <option value="Absent">Absent</option>
                 <option value="Late">Late</option>
+                <option value="Excused">Excused</option>
               </select>
             </div>
             <div className="mx-2">
@@ -107,6 +110,7 @@ export default function AttendanceDetails() {
             <th>Class</th>
             <th>Grade</th>
             <th>Status</th>
+            <th>Remarks</th>
             <th>Marked By</th>
             <th>Date</th>
           </tr>
@@ -133,6 +137,7 @@ export default function AttendanceDetails() {
                 >
                   {r.attendance}
                 </td>
+                <td>{r.remarks}</td>
                 <td>{r.teacherData?.username}</td>
                 <td>{r.day}</td>
               </tr>

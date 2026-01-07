@@ -1,8 +1,15 @@
-// src/components/scores/ReportCard.js
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 
-export default function generateReportCard(student, scores, term, clas) {
+/**
+ * Generate a PDF report card with scores and attendance
+ * @param {Object} student - The student object (with scoreData, clasData, etc.)
+ * @param {Array} scores - Array of score objects for the term/class
+ * @param {String} term - Term name
+ * @param {String} clas - Class name
+ * @param {Array} attendanceRecords - Array of attendance records for the student in the term
+ */
+export default function generateReportCard(student, scores, term, clas, attendanceRecords = []) {
   const doc = new jsPDF();
 
   // ===== HEADER =====
@@ -43,24 +50,49 @@ export default function generateReportCard(student, scores, term, clas) {
     ],
   });
 
+  // ===== CALCULATE ATTENDANCE SCORE =====
+  let attendanceScore = 100; // default full marks
+
+  if (attendanceRecords.length > 0) {
+    const totalDays = attendanceRecords.length;
+    const presentDays = attendanceRecords.filter(
+      (a) => a.attendance?.toLowerCase().includes("present")
+    ).length;
+
+    // Each day counts proportionally
+    attendanceScore = Math.round((presentDays / totalDays) * 100);
+  }
+
+  // Convert attendance score to grade
+  let attendanceGrade = "";
+  if (attendanceScore >= 80) attendanceGrade = "A";
+  else if (attendanceScore >= 60) attendanceGrade = "B";
+  else if (attendanceScore >= 40) attendanceGrade = "C";
+  else attendanceGrade = "D";
+
   // ===== SCORES TABLE =====
   autoTable(doc, {
     startY: doc.lastAutoTable.finalY + 10,
     theme: "grid",
     styles: { fontSize: 10, halign: "center" },
     head: [["Subject", "Marks", "Grade", "Remarks"]],
-    body: scores.map((s) => [
-      s.subjectData?.subjectname || s.subject,
-      s.marks,
-      s.gradeData?.gradename || s.grade,
-      s.remarks || "",
-    ]),
+    body: [
+      ...scores.map((s) => [
+        s.subjectData?.subjectname || s.subject,
+        s.marks,
+        s.gradeData?.gradename || s.grade,
+        s.remarks || "",
+      ]),
+      // ["Attendance", attendanceScore, attendanceGrade, ""],
+      ["Attendance", attendanceScore, student.gradeData?.gradename || "", ""]
+    ],
     headStyles: { fillColor: [0, 100, 0], textColor: 255 },
   });
 
   // ===== CALCULATIONS =====
-  const totalMarks = scores.reduce((sum, s) => sum + Number(s.marks || 0), 0);
-  const meanMarks = scores.length ? (totalMarks / scores.length).toFixed(2) : 0;
+  const totalMarks = scores.reduce((sum, s) => sum + Number(s.marks || 0), 0) + attendanceScore;
+  const totalSubjects = scores.length + 1; // include attendance
+  const meanMarks = totalSubjects ? (totalMarks / totalSubjects).toFixed(2) : 0;
 
   autoTable(doc, {
     startY: doc.lastAutoTable.finalY + 10,
@@ -69,7 +101,7 @@ export default function generateReportCard(student, scores, term, clas) {
     body: [
       ["Total Marks", totalMarks],
       ["Mean Marks", meanMarks],
-      ["Subjects Taken", scores.length],
+      ["Subjects Taken", totalSubjects],
     ],
   });
 

@@ -10,21 +10,30 @@ export default function Attendance() {
   const userid = user?.id;
 
   const [students, setStudents] = useState([]);
+  const [filteredStudents, setFilteredStudents] = useState([]);
   const [attendance, setAttendance] = useState({});
+  const [remarks, setRemarks] = useState({});
   const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
+  const [selectedClass, setSelectedClass] = useState('all');
+  const [classes, setClasses] = useState([]);
 
   useEffect(() => {
     const fetchStudents = async () => {
       try {
         const data = await studentService.getAllStudents();
-        const attendances = await attendanceService.getAllAttendance()
+        const attendances = await attendanceService.getAllAttendance();
         setStudents(data);
-        console.log('atee......',attendances)
+        setFilteredStudents(data);
+        console.log('atee......', attendances);
+
+        // Extract unique classes
+        const uniqueClasses = [...new Set(data.map(s => s.clasData.clas))].sort();
+        setClasses(uniqueClasses);
 
         // Set default status to "Present" for all
         const defaultStatus = {};
         data.forEach((s) => {
-          defaultStatus[s.id] = "Present";
+          defaultStatus[s.id] = ["Present"];
         });
         setAttendance(defaultStatus);
       } catch (err) {
@@ -34,19 +43,56 @@ export default function Attendance() {
     fetchStudents();
   }, []);
 
-  // Change attendance for a specific student
-  const handleStatusChange = (studentId, value) => {
-    setAttendance((prev) => ({
+  // Filter students when class selection changes
+  useEffect(() => {
+    if (selectedClass === 'all') {
+      setFilteredStudents(students);
+    } else {
+      setFilteredStudents(students.filter(s => s.clasData.clas === selectedClass));
+    }
+  }, [selectedClass, students]);
+
+  // Handle class filter change
+  const handleClassFilter = (e) => {
+    setSelectedClass(e.target.value);
+  };
+
+  // Handle remarks change
+  const handleRemarksChange = (studentId, value) => {
+    setRemarks((prev) => ({
       ...prev,
       [studentId]: value
     }));
+  };
+
+  // Change attendance for a specific student (allows multiple selections)
+  const handleStatusChange = (studentId, status) => {
+    setAttendance((prev) => {
+      const currentStatuses = prev[studentId] || [];
+      
+      // Toggle the status
+      if (currentStatuses.includes(status)) {
+        // Remove if already selected
+        const updated = currentStatuses.filter(s => s !== status);
+        return {
+          ...prev,
+          [studentId]: updated.length > 0 ? updated : ["Present"] // Default back to Present if nothing selected
+        };
+      } else {
+        // Add the new status
+        return {
+          ...prev,
+          [studentId]: [...currentStatuses, status]
+        };
+      }
+    });
   };
 
   // Submit all attendance in one go
   const handleSubmit = async () => {
     const confirmed = window.confirm("Are you sure you want to submit today's attendance?");
     if (!confirmed) {
-      return; // Stop if user cancels
+      return;
     }
 
     try {
@@ -56,11 +102,12 @@ export default function Attendance() {
         clas: s.clas,
         grade: s.grade,
         teacher: userid,
-        attendance: attendance[s.id] || "Present",
+        attendance: (attendance[s.id] || ["Present"]).join(", "), // Join multiple statuses
+        remarks: remarks[s.id] || "", // Include remarks
         madrasahid: madrasahId
       }));
 
-      console.log(attendanceData)
+      console.log(attendanceData);
 
       await attendanceService.createAttendance(attendanceData);
       toast.success('Attendance submitted successfully!');
@@ -76,7 +123,24 @@ export default function Attendance() {
           <h6 className="card-title cardt">
             <span><i className="fa-solid fa-circle-dot"></i></span> Attendance List
           </h6>
-          <p className="my-1">Total Students: <span className="fw-bold">{students.length}</span></p>
+          <p className="my-1">Total Students: <span className="fw-bold">{filteredStudents.length}</span></p>
+          
+          {/* Class Filter Dropdown */}
+          <div className="mb-3">
+            <label htmlFor="classFilter" className="form-label">Filter by Class:</label>
+            <select 
+              id="classFilter"
+              className="form-select form-select-sm" 
+              style={{ maxWidth: '200px' }}
+              value={selectedClass}
+              onChange={handleClassFilter}
+            >
+              <option value="all">All Classes</option>
+              {classes.map((cls) => (
+                <option key={cls} value={cls}>{cls}</option>
+              ))}
+            </select>
+          </div>
         </div>
       </div>
 
@@ -89,48 +153,59 @@ export default function Attendance() {
             <th>Gender</th>
             <th>Grade</th>
             <th>Class</th>
-            <th>Excused</th>
             <th>Present</th>
             <th>Absent</th>
             <th>Late</th>
+            <th>Excused</th>
+            <th>Remarks</th>
             <th>Actions</th>
           </tr>
         </thead>
         <tbody>
-          {students.length > 0 ? (
-          students.map((student, index) => (
-            <tr key={student.id}>
-              <td>{index + 1}</td>
-              <td>{student.name}</td>
-              <td>{student.age}</td>
-              <td>{student.gender}</td>
-              <td>{student.gradeData.gradename}</td>
-              <td>{student.clasData.clas}</td>
-              {["Present", "Absent", "Late", "Excused"].map((status) => (
-                <td key={status}>
+          {filteredStudents.length > 0 ? (
+            filteredStudents.map((student, index) => (
+              <tr key={student.id}>
+                <td>{index + 1}</td>
+                <td>{student.name}</td>
+                <td>{student.age}</td>
+                <td>{student.gender}</td>
+                <td>{student.gradeData.gradename}</td>
+                <td>{student.clasData.clas}</td>
+                {["Present", "Absent", "Late", "Excused"].map((status) => (
+                  <td key={status}>
+                    <input
+                      type="checkbox"
+                      name={`attendance-${student.id}-${status}`}
+                      value={status}
+                      checked={(attendance[student.id] || []).includes(status)}
+                      onChange={() => handleStatusChange(student.id, status)}
+                    />
+                  </td>
+                ))}
+                <td>
                   <input
-                    type="checkbox"
-                    name={`attendance-${student.id}`}
-                    value={status}
-                    checked={attendance[student.id] === status}
-                    onChange={() => handleStatusChange(student.id, status, student.grade, student.clas)}
+                    type="text"
+                    className="form-control form-control-sm"
+                    placeholder="Add remarks..."
+                    value={remarks[student.id] || ""}
+                    onChange={(e) => handleRemarksChange(student.id, e.target.value)}
+                    style={{ minWidth: '150px' }}
                   />
                 </td>
-              ))}
-              <td>
-                <Link to={`/attendancedetails/${student.id}`}>
-                  <i className="fa-solid fa-eye" style={{ cursor: 'pointer' }}></i>
-                </Link>
-              </td>
-            </tr>
-          ))):(
+                <td>
+                  <Link to={`/attendancedetails/${student.id}`}>
+                    <i className="fa-solid fa-eye" style={{ cursor: 'pointer' }}></i>
+                  </Link>
+                </td>
+              </tr>
+            ))
+          ) : (
             <tr>
-              <td colSpan="11" className="text-center">
-                No Attendance found.
+              <td colSpan="12" className="text-center">
+                No students found.
               </td>
             </tr>
           )}
-          
         </tbody>
       </table>
 

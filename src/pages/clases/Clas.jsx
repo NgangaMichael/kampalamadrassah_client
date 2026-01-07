@@ -224,7 +224,7 @@ export default function Clas() {
               <td>{i + 1}</td>
               <td>{c.clas}</td>
               <td>{c.gradeData.gradename}</td>
-              <td>{c.classteacher}</td>
+              <td>{c.teacherData.username}</td>
               {/* <td>{c.totalstudents}</td> */}
               <td>
                 <Link to={`/clasdetails/${c.id}`}>

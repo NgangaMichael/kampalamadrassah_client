@@ -15,5 +15,6 @@ export const menuItems = [
   { id: 'communication', label: 'Communication', icon: 'fa-solid fa-walkie-talkie', roles: ['Head Teacher','Deputy Head', 'Class Teacher', 'Subject Teacher', 'Academic Dean', 'Discipline Master', 'Parent'] },
   { id: 'archive', label: 'Archive', icon: 'fa-solid fa-box-archive', roles: ['Head Teacher','Deputy Head'] },
   { id: 'madrasah', label: 'Madrasahs', icon: 'fa-solid fa-mosque', roles: ['Super Admin'] },
-  { id: 'setting', label: 'Setting', icon: 'fa-solid fa-gear', roles: ['Head Teacher','Deputy Head'] },
+  { id: 'settings', label: 'Settings', icon: 'fa-solid fa-gear', roles: ['Head Teacher','Deputy Head'] },
+  { id: 'reports', label: 'Reports', icon: 'fa-solid fa-chart-area', roles: ['Head Teacher','Deputy Head'] },
 ];

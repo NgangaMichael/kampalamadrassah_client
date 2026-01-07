@@ -69,7 +69,7 @@ export default function Timetables() {
       { key: 'closetime', label: 'Close Time' },
       { key: 'teacher', label: 'Teacher' },
       { key: 'day', label: 'Day' },
-      { key: 'minutes', label: 'Minutes' },
+      // { key: 'minutes', label: 'Minutes' },
     ];
 
     const missingFields = requiredFields.filter(field => {
@@ -88,13 +88,20 @@ export default function Timetables() {
 
     setLoading(true);
     try {
-      if (editingId) {
-        await timetableService.updateTimetable(editingId, form);
-        toast.success('Schedule Updated successfully!');
-      } else {
-        await timetableService.createTimetable(form);
-        toast.success('Schedule Added successfully!');
-      }
+      // Auto calculate minutes before saving
+const minutes = calculateMinutes(form.starttime, form.closetime);
+
+const payload = { 
+  ...form,
+  minutes,
+};
+
+if (editingId) {
+  await timetableService.updateTimetable(editingId, payload);
+} else {
+  await timetableService.createTimetable(payload);
+}
+
 
       // ✅ Re-fetch from server for consistent data
       const refreshed = await timetableService.getAllTimetables();
@@ -111,6 +118,24 @@ export default function Timetables() {
       setLoading(false);
     }
   };
+
+  const calculateMinutes = (start, end) => {
+  if (!start || !end) return 0;
+
+  const [sh, sm] = start.split(":").map(Number);
+  const [eh, em] = end.split(":").map(Number);
+
+  const startDate = new Date(0, 0, 0, sh, sm);
+  const endDate = new Date(0, 0, 0, eh, em);
+
+  // Handle crossing midnight (optional but safer)
+  if (endDate < startDate) {
+    endDate.setDate(endDate.getDate() + 1);
+  }
+
+  return Math.floor((endDate - startDate) / 60000);
+};
+
 
   const handleDelete = async (id) => {
     if (!window.confirm('Delete this timetable entry?')) return;
@@ -257,7 +282,7 @@ export default function Timetables() {
               <td>{tt.day}</td>
               <td>{tt.starttime}</td>
               <td>{tt.closetime}</td>
-              <td>{tt.minutes}</td>
+              <td>{tt.minutes || calculateMinutes(tt.starttime, tt.closetime)}</td>
               <td>
                 <Link to={`/subjectdetails/${tt.subject}`}>
                   <i className="fa-solid fa-eye" style={{ cursor: 'pointer' }}></i>

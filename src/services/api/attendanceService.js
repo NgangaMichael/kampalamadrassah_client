@@ -45,6 +45,7 @@ export const attendanceService = {
         day: attendanceData.day,
         student: attendanceData.student,
         clas: attendanceData.clas,
+        remarks: attendanceData.remarks,
         grade: attendanceData.grade,
         teacher: attendanceData.teacher,
         attendance: attendanceData.attendance,

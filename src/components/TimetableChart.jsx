@@ -73,15 +73,15 @@ export default function TimetableChart({ timetables, filterClass = '', filterGra
               {daysOfWeek.map(day => {
                 const entry = timetableMap[slot][day];
                 return (
-                  <td 
-                    key={day} 
-                    className={entry ? getSubjectColor(entry.subject) : "bg-light"}
+                  <td
+                    key={day}
+                    className={entry ? getSubjectColor(entry.subjectData?.subjectname) : "bg-light"}
                   >
                     {entry ? (
                       <>
-                        <div className="fw-bold">{entry.subject}</div>
+                        <div className="fw-bold">{entry.subjectData?.subjectname}</div>
                         <div className="small">{entry.teacher}</div>
-                        <div className="small">{entry.clas}</div>
+                        <div className="small">{entry.subjectData?.clasData?.clas}</div>
                       </>
                     ) : (
                       <span className="text-muted">-</span>

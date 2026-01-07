@@ -20,7 +20,7 @@ function MainLayout() {
         { withCredentials: true }
       );
       localStorage.removeItem('auth');
-      localStorage.clear();
+      // localStorage.clear();
       window.location.href = '/';
     } catch (err) {
       console.error('Logout error:', err.response?.data || err.message);
@@ -58,13 +58,13 @@ function MainLayout() {
             ></i>
 
             {/* 🔔 Bell with red dot if unread */}
-            <div className="notification-icon float-end">
+            {/* <div className="notification-icon float-end">
               <i className="fa-solid fa-bell"></i>
               {hasUnread && <span className="notification-dot"></span>}
-            </div>
+            </div> */}
 
-            <i className="fa-solid fa-circle-user float-end mx-3"></i>
-            <i className="fa-solid fa-house-user float-end"></i>
+            {/* <i className="fa-solid fa-circle-user float-end mx-3"></i>
+            <i className="fa-solid fa-house-user float-end"></i> */}
             <h5 className='usernametop'>{username}</h5>
           </div>
         </div>

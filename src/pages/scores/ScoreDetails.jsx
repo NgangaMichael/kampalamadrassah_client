@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
-import { scoreService, studentService, subjectService, gradeService, clasService } from "../../services/api";
+import { attendanceService, scoreService, studentService, subjectService, gradeService, clasService } from "../../services/api";
 import ScoreModal from "./ScoreModal";
 import generateReportCard from "../../components/ReportCard";
 import { useAuth } from '../../context/AuthContext';
@@ -231,17 +231,34 @@ export default function ScoreDetails() {
               <td>{s.remarks?.substring(0, 20)}{s.remarks?.length > 20 && '...'}</td>
               <td>{s.createdAt}</td>
               <td>
-                <i 
-                  className="fa-solid fa-print mx-2" 
-                  style={{cursor: 'pointer'}} 
-                  onClick={() => {
-                    // filter subjects for the same class & term
-                    const reportScores = scores.filter(
-                      (sc) => sc.term === s.term && sc.clas === s.clas && sc.student === s.student
-                    );
-                    generateReportCard(s, reportScores, s.term, s.clas);
-                  }}
-                ></i>
+                <i
+  className="fa-solid fa-print mx-2"
+  style={{ cursor: "pointer" }}
+  onClick={async () => {
+    try {
+      // Filter subject scores for this student, class, and term
+      const reportScores = scores.filter(
+        (sc) => sc.term === s.term && sc.clas === s.clas && sc.student === s.student
+      );
+
+      // Fetch all attendance records
+      const allAttendance = await attendanceService.getAllAttendance();
+
+      // Filter attendance for this student, class, and term
+      const studentAttendance = allAttendance.filter(
+        (a) =>
+          String(a.student) === String(s.student) &&
+          a.clas === s.clas &&
+          a.term === s.term
+      );
+
+      // Generate report card with attendance
+      generateReportCard(s, reportScores, s.term, s.clas, studentAttendance);
+    } catch (err) {
+      console.error("Error generating report card:", err);
+    }
+  }}
+></i>
                 <i
                   className="fa-solid fa-pen-to-square mx-1"
                   data-bs-toggle="modal"

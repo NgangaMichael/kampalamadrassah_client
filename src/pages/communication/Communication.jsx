@@ -17,6 +17,14 @@ export default function Communication() {
 
   const totalComms = comms.length;
 
+  useEffect(() => {
+  if (!user) return;
+
+  const key = `comm_opened_user_${user.id}`;
+  localStorage.setItem(key, "true");
+}, [user]);
+
+
   // Fetch communications
     // useEffect(() => {
     //   const fetchCommunications = async () => {
@@ -95,7 +103,6 @@ const truncateText = (text, wordLimit = 30) => {
     needsTruncation: true
   };
 };
-
 
   const handleChange = (e) => {
     const { id, value } = e.target;
@@ -187,7 +194,7 @@ const truncateText = (text, wordLimit = 30) => {
             data-bs-toggle="modal"
             data-bs-target="#commModel"
             onClick={() => {
-              setForm({ gradename: "", fees: "", madrasahid: madrasahId, user: user, deletestatus: 0, status: 0 });
+              setForm({ gradename: "", fees: "", type: "Internal", madrasahid: madrasahId, user: user, deletestatus: 0, status: 0 });
               setEditingId(null);
             }}
             disabled={loading}
