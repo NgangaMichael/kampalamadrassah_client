@@ -107,20 +107,38 @@ export default function StudentModal({ form, onChange, onSubmit, loading, grades
                       ))}
                     </select>
                   </div>
+
+                  <div className="col-md-6">
+                    <label htmlFor="term" className="form-label">Term</label>
+                    <select
+                      className="form-control"
+                      id="term"
+                      value={form.term}
+                      onChange={onChange}
+                      disabled={loading}
+                    >
+                      <option value="">Select Term</option>
+                      <option value="term 1">Term 1</option>
+                      <option value="term 2">Term 2</option>
+                      <option value="term 3">Term 3</option>
+                    </select>
+                  </div>
+
+                  <div className="col-md-6">
+                    <label htmlFor="year" className="form-label">Year</label>
+                    <input 
+                      type="date" 
+                      className="form-control" 
+                      id="year" 
+                      value={form.year} 
+                      onChange={onChange} 
+                      disabled={loading}
+                    />
+                  </div>
                 </div>
               </div>
 
-              <div className="mb-2">
-                <label htmlFor="year" className="form-label">Year</label>
-                <input 
-                  type="date" 
-                  className="form-control" 
-                  id="year" 
-                  value={form.year} 
-                  onChange={onChange} 
-                  disabled={loading}
-                />
-              </div>
+              
             </form>
           </div>
           <div className="modal-footer">

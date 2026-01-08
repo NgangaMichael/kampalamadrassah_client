@@ -27,6 +27,7 @@ export default function Students() {
     parent: '',
     clas: '',
     year: '',
+    term: '',
     madrasahid: madrasahId
   });
   const [loading, setLoading] = useState(false);
@@ -93,6 +94,7 @@ export default function Students() {
     { key: 'parent', label: 'Parent' },
     { key: 'clas', label: 'Class' },
     { key: 'year', label: 'Year' },
+    { key: 'term', label: 'Term' },
   ];
 
   const missingFields = requiredFields.filter(
@@ -120,9 +122,8 @@ export default function Students() {
     const refreshed = await studentService.getAllStudents();
     setStudents(refreshed);
 
-
     // Reset state
-    setForm({ name: '', age: '', gender: '', grade: '', parent: '', clas: '', year: '', madrasahid: madrasahId });
+    setForm({ name: '', age: '', gender: '', grade: '', parent: '', clas: '', year: '', term: '', madrasahid: madrasahId });
     setEditingStudentId(null);
     document.getElementById('closeModalBtn')?.click();
   } catch (err) {
@@ -184,7 +185,7 @@ export default function Students() {
             data-bs-target="#exampleModal"
             disabled={loading}
             onClick={() => {
-              setForm({ name: '', age: '', gender: '', grade: '', parent: '', clas: '', year: '', madrasahid: madrasahId });
+              setForm({ name: '', age: '', gender: '', grade: '', parent: '', clas: '', year: '', term: '', madrasahid: madrasahId });
               setEditingStudentId(null);
             }}
           >
@@ -301,6 +302,7 @@ export default function Students() {
                           grade: student.grade,
                           parent: student.parent,
                           clas: student.clas,
+                          term: student.term,
                           year: student.createdAt?.substring(0, 10),
                         });
                         setEditingStudentId(student.id);

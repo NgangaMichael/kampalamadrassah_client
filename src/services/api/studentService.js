@@ -26,6 +26,7 @@ export const studentService = {
         parent: studentData.parent,
         clas: studentData.clas,
         year: studentData.year,
+        term: studentData.term,
         madrasahid: studentData.madrasahid
       };
 
@@ -59,7 +60,8 @@ export const studentService = {
         grade: studentData.grade,
         parent: studentData.parent,
         clas: studentData.clas,
-        year: studentData.year
+        year: studentData.year,
+        term: studentData.term
       };
 
       console.log('Updating student:', payload);
@@ -81,5 +83,29 @@ export const studentService = {
       console.error('Error deleting student:', error);
       throw error;
     }
+  },
+
+  // End term for all students
+async endTermForAllStudents() {
+  try {
+    const res = await apiClient.put(STUDENT_ENDPOINTS.END_TERM);
+    return res;
+  } catch (error) {
+    console.error("Error ending term:", error);
+    throw error;
   }
+},
+
+// End year for all students
+async endYearForAllStudents() {
+  console.log("Calling endYearForAllStudents");
+  try {
+    const res = await apiClient.put(STUDENT_ENDPOINTS.END_YEAR);
+    return res;
+  } catch (error) {
+    console.error("Error ending year:", error);
+    throw error;
+  }
+},
+
 };
