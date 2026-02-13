@@ -132,17 +132,28 @@ export default function Score() {
   };
 
   const filteredScores = scores.filter((s) =>
-    (filterSubject ? s.subject === filterSubject : true) &&
-    (filterGrade ? s.grade === filterGrade : true) &&
-    (filterClass ? s.clas === filterClass : true)
-  );
+  (filterSubject ? s.subjectData?.subjectname === filterSubject : true) &&
+  (filterGrade ? s.gradeData?.gradename === filterGrade : true) &&
+  (filterClass ? s.clasData?.clas === filterClass : true) &&
+  (searchTerm
+    ? s.scoreData?.name?.toLowerCase().includes(searchTerm.toLowerCase())
+    : true)
+);
+
 
   // keep only the latest per student
   const uniqueLatestScores = getLatestScoresByStudent(filteredScores);
 
+  const totalMarks = uniqueLatestScores.reduce(
+    (sum, s) => sum + Number(s.marks || 0),
+    0
+  );
 
-  const totalMarks = filteredScores.reduce((sum, s) => sum + Number(s.marks || 0), 0);
-  const meanGrade = filteredScores.length ? (totalMarks / filteredScores.length).toFixed(2) : 0;
+  const meanGrade = uniqueLatestScores.length
+    ? (totalMarks / uniqueLatestScores.length).toFixed(2)
+    : 0;
+
+    const totalStudents = uniqueLatestScores.length;
 
   return (
     <div>     
@@ -187,7 +198,7 @@ export default function Score() {
               value={filterGrade}
               onChange={(e) => setFilterGrade(e.target.value)}
             >
-              <option value="">All Grades</option>
+              <option value="">All Bands</option>
               {grades.map((g) => (
                 <option key={g.id} value={g.gradename}>{g.gradename}</option>
               ))}
@@ -207,7 +218,10 @@ export default function Score() {
 
 
           <div className=''>
-            <p className="my-1">Total number of Students: <span className="fw-bold">{totalBands}</span></p>
+            {/* <p className="my-1">Total number of Students: <span className="fw-bold">{totalBands}</span></p> */}
+            <p className="my-1">
+              Total number of Students: <span className="fw-bold">{totalStudents}</span>
+            </p>
             <p className="my-1">Mean Grade: <span className="fw-bold">{meanGrade}</span></p>
           </div>
         </div>
@@ -232,7 +246,7 @@ export default function Score() {
             <th>#</th>
             <th>Student</th>
             <th>Subject</th>
-            <th>Grade</th>
+            <th>Band</th>
             <th>Class</th>
             <th>Marks</th>
             <th>Term</th>
@@ -250,7 +264,7 @@ export default function Score() {
                 <td>{s.subjectData?.subjectname}</td>
                 <td>{s.gradeData?.gradename}</td>
                 <td>{s.clasData?.clas}</td>
-                <td>{s.marks}</td>
+                <td>%{s.marks}</td>
                 <td>{s.term}</td>
                 <td>{s.remarks?.substring(0, 20)}{s.remarks?.length > 20 && '...'}</td>
                 <td>{new Date(s.createdAt).toLocaleDateString()}</td>

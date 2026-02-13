@@ -4,10 +4,13 @@ export default function SubjectModal({
   onSubmit,
   loading,
   isEditing,
-  teachers,
+  teachers, // This contains all users initially
   classes,
   grades
 }) {
+  // Filter out anyone whose designation is 'Parent'
+  const filteredTeachers = teachers.filter(t => t.designation !== 'Parent');
+
   return (
     <div className="modal fade" id="exampleModal" tabIndex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
       <div className="modal-dialog">
@@ -31,7 +34,7 @@ export default function SubjectModal({
                 />
               </div>
 
-              {/* Teacher */}
+              {/* Teacher Dropdown */}
               <div className="mb-2">
                 <label htmlFor="teacher" className="form-label">Teacher</label>
                 <select
@@ -42,7 +45,8 @@ export default function SubjectModal({
                   disabled={loading}
                 >
                   <option value="">Select Teacher</option>
-                  {teachers.map((t) => (
+                  {/* Use filteredTeachers here instead of teachers */}
+                  {filteredTeachers.map((t) => (
                     <option key={t.id} value={t.id}>{t.username}</option>
                   ))}
                 </select>

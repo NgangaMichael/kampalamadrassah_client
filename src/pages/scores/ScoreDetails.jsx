@@ -24,26 +24,42 @@ export default function ScoreDetails() {
   const [filterSubject, setFilterSubject] = useState('');
   const [filterGrade, setFilterGrade] = useState('');
   const [filterClass, setFilterClass] = useState('');
+  const [fromDate, setFromDate] = useState("");
+  const [toDate, setToDate] = useState("");
 
   const totalBands = grades.length;
+
+  const ATTENDANCE_WEIGHTS = {
+    'present': 1.0,
+    'excused': 1.0,
+    'late, present': 0.9, 
+    'present, late': 0.9, 
+    'late': 0.7,          
+    'absent': 0.0
+  };
+
+  const TOTAL_SESSIONS_PER_TERM = 24; // 8 days * 3 months
 
   // Fetch data for dropdowns and scores
   useEffect(() => {
   const fetchData = async () => {
     setLoading(true);
     try {
-      const [scoreData, studentData, subjectData, gradeData, classData] = await Promise.all([
-        scoreService.getAllScores(),
-        studentService.getAllStudents(),
-        subjectService.getAllSubjects(),
-        gradeService.getAllGrades(),
-        clasService.getAllClases(),
-      ]);
+      const [scoreData, studentData, subjectData, gradeData, classData] =
+        await Promise.all([
+          scoreService.getAllScores(),
+          studentService.getAllStudents(),
+          subjectService.getAllSubjects(),
+          gradeService.getAllGrades(),
+          clasService.getAllClases(),
+        ]);
 
-      // ✅ filter scores for the current student id from params
-      const filteredScores = scoreData.filter(score => String(score.student) === String(id));
+      // ✅ ONLY filter by student from URL here
+      const studentScores = scoreData.filter(
+        (s) => String(s.student) === String(id)
+      );
 
-      setScores(filteredScores);
+      setScores(studentScores);
       setStudents(studentData);
       setSubjects(subjectData);
       setGrades(gradeData);
@@ -55,6 +71,7 @@ export default function ScoreDetails() {
       setLoading(false);
     }
   };
+
   fetchData();
 }, [id]);
 
@@ -84,26 +101,36 @@ export default function ScoreDetails() {
 
     setLoading(true);
     try {
-      if (editingId) {
-        const updatedScore = await scoreService.updateScore(editingId, form);
-        setScores((prev) => prev.map((s) => (s.id === editingId ? updatedScore : s)));
-        toast.success('Scores Updated successfully!');
-      } else {
-        const newScore = await scoreService.createScores(form);
-        const updatedScores = await scoreService.getAllScores();
-        setScores(updatedScores);
-        // setScores((prev) => [...prev, newScore]);
-        toast.success('Scores Added successfully!');
-      }
-      setForm({ student: "", subject: "", grade: "", clas: "", marks: "", remarks: "", madrasahid: madrasahId });
-      setEditingId(null);
-      document.getElementById("closeModalBtn")?.click();
-    } catch (err) {
-      toast.error('Error Updating/Adding Scores');
-      console.error(err);
-    } finally {
-      setLoading(false);
+    if (editingId) {
+      await scoreService.updateScore(editingId, form);
+      // ✅ RE-FETCH EVERYTHING to get populated data (names, class names, etc.)
+      const allScores = await scoreService.getAllScores();
+      const studentScores = allScores.filter(
+        (s) => String(s.student) === String(id)
+      );
+      setScores(studentScores);
+      
+      toast.success('Scores Updated successfully!');
+    } else {
+      await scoreService.createScores(form);
+      const allScores = await scoreService.getAllScores();
+      const studentScores = allScores.filter(
+        (s) => String(s.student) === String(id)
+      );
+      setScores(studentScores);
+      toast.success('Scores Added successfully!');
     }
+    
+    // Reset form and close modal
+    setForm({ student: "", subject: "", grade: "", clas: "", marks: "", remarks: "", madrasahid: madrasahId });
+    setEditingId(null);
+    document.getElementById("closeModalBtn")?.click();
+  } catch (err) {
+    toast.error('Error Updating/Adding Scores');
+    console.error(err);
+  } finally {
+    setLoading(false);
+  }
   };
 
   const handleDelete = async (id) => {
@@ -122,14 +149,75 @@ export default function ScoreDetails() {
     }
   };
 
-  const filteredScores = scores.filter((s) =>
-    (filterSubject ? s.subject === filterSubject : true) &&
-    (filterGrade ? s.grade === filterGrade : true) &&
-    (filterClass ? s.clas === filterClass : true)
+  const filteredScores = scores.filter((s) => {
+  const subjectMatch = filterSubject
+    ? s.subjectData?.subjectname === filterSubject
+    : true;
+
+  const gradeMatch = filterGrade
+    ? s.gradeData?.gradename === filterGrade
+    : true;
+
+  const classMatch = filterClass
+    ? s.clasData?.clas === filterClass
+    : true;
+
+  const scoreDate = new Date(s.createdAt);
+
+  const fromMatch = fromDate
+    ? scoreDate >= new Date(fromDate)
+    : true;
+
+  const toMatch = toDate
+    ? scoreDate <= new Date(toDate + "T23:59:59")
+    : true;
+
+  return subjectMatch && gradeMatch && classMatch && fromMatch && toMatch;
+});
+
+
+  const totalMarks = filteredScores.reduce(
+    (sum, s) => sum + Number(s.marks || 0),
+    0
   );
 
-  const totalMarks = filteredScores.reduce((sum, s) => sum + Number(s.marks || 0), 0);
-  const meanGrade = filteredScores.length ? (totalMarks / filteredScores.length).toFixed(2) : 0;
+  const meanGrade = filteredScores.length
+    ? (totalMarks / filteredScores.length).toFixed(2)
+    : 0;
+
+    const calculateAttendancePercentage = (attendanceArray, targetTerm, targetClas, targetDate) => {
+  if (!attendanceArray || attendanceArray.length === 0) return 0;
+
+  const targetYear = new Date(targetDate).getFullYear();
+
+  // Filter records to match the specific Term, Class, and Year
+  const filtered = attendanceArray.filter(a => {
+    const rYear = new Date(a.createdAt).getFullYear();
+    return a.term === targetTerm && 
+           String(a.clas) === String(targetClas) && 
+           rYear === targetYear;
+  });
+
+  if (filtered.length === 0) return 0;
+
+  const earnedPoints = filtered.reduce((sum, rec) => {
+    const status = rec.attendance?.toLowerCase().trim();
+    
+    // Check if the specific status string exists in our weights
+    if (ATTENDANCE_WEIGHTS[status] !== undefined) {
+      return sum + ATTENDANCE_WEIGHTS[status];
+    }
+    
+    // Fallback logic for variations
+    if (status.includes('present') || status.includes('excused')) return sum + 1.0;
+    if (status.includes('late')) return sum + 0.7;
+    
+    return sum;
+  }, 0);
+
+  const rawPercentage = (earnedPoints / TOTAL_SESSIONS_PER_TERM) * 100;
+  return Math.min(Math.round(rawPercentage), 100); 
+};
 
   return (
     <div>     
@@ -138,13 +226,13 @@ export default function ScoreDetails() {
         <div className="card-body">
           <h6 className="card-title cardt"> <span><i class="fa-solid fa-circle-dot"></i></span> Results List</h6>
           
-          <input
+          {/* <input
             type="text"
             className="form-control form-control-sm w-25 float-end mx-1"
             placeholder="Search by student..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-          />
+          /> */}
 
           <div className="d-flex gap-2 float-end">
             <select
@@ -163,7 +251,7 @@ export default function ScoreDetails() {
               value={filterGrade}
               onChange={(e) => setFilterGrade(e.target.value)}
             >
-              <option value="">All Grades</option>
+              <option value="">All Bands</option>
               {grades.map((g) => (
                 <option key={g.id} value={g.gradename}>{g.gradename}</option>
               ))}
@@ -179,11 +267,24 @@ export default function ScoreDetails() {
                 <option key={c.id} value={c.clas}>{c.clas}</option>
               ))}
             </select>
+
+            <input
+              type="date"
+              className="form-control form-control-sm w-auto"
+              value={fromDate}
+              onChange={(e) => setFromDate(e.target.value)}
+            />
+
+            <input
+              type="date"
+              className="form-control form-control-sm w-auto"
+              value={toDate}
+              onChange={(e) => setToDate(e.target.value)}
+            />
+
           </div>
-
-
           <div className=''>
-            <p className="my-1">Total number of Students: <span className="fw-bold">{totalBands}</span></p>
+            {/* <p className="my-1">Total number of Students: <span className="fw-bold">{totalBands}</span></p> */}
             <p className="my-1">Mean Grade: <span className="fw-bold">{meanGrade}</span></p>
           </div>
         </div>
@@ -208,9 +309,10 @@ export default function ScoreDetails() {
             <th>#</th>
             <th>Student</th>
             <th>Subject</th>
-            <th>Grade</th>
+            <th>Band</th>
             <th>Class</th>
             <th>Marks</th>
+            <th>Attendance</th>
             <th>Term</th>
             <th>Remarks</th>
             <th>Date</th>
@@ -226,46 +328,67 @@ export default function ScoreDetails() {
               <td>{s.subjectData.subjectname}</td>
               <td>{s.gradeData.gradename}</td>
               <td>{s.clasData.clas}</td>
-              <td>{s.marks}</td>
+              <td>%{s.marks}</td>
+              <td className="fw-bold">
+                {calculateAttendancePercentage(
+                  s.scoreData?.atendance, 
+                  s.term, 
+                  s.clas, 
+                  s.createdAt
+                )}%
+              </td>
               <td>{s.term}</td>
               <td>{s.remarks?.substring(0, 20)}{s.remarks?.length > 20 && '...'}</td>
               <td>{s.createdAt}</td>
               <td>
                 <i
-  className="fa-solid fa-print mx-2"
-  style={{ cursor: "pointer" }}
-  onClick={async () => {
-    try {
-      // Filter subject scores for this student, class, and term
-      const reportScores = scores.filter(
-        (sc) => sc.term === s.term && sc.clas === s.clas && sc.student === s.student
-      );
+                  className="fa-solid fa-print mx-2"
+                  style={{ cursor: "pointer" }}
+                  onClick={async () => {
+  try {
+    const targetTerm = s.term;
+    const targetClas = s.clas;
+    const targetYear = new Date(s.createdAt).getFullYear();
 
-      // Fetch all attendance records
-      const allAttendance = await attendanceService.getAllAttendance();
+    // 1. Filter the ACTUAL attendance records for this student/term/year
+    const studentAttendanceRecords = s.scoreData?.atendance?.filter(a => {
+      const aYear = new Date(a.createdAt).getFullYear();
+      return a.term === targetTerm && 
+             String(a.clas) === String(targetClas) && 
+             aYear === targetYear;
+    }) || [];
 
-      // Filter attendance for this student, class, and term
-      const studentAttendance = allAttendance.filter(
-        (a) =>
-          String(a.student) === String(s.student) &&
-          a.clas === s.clas &&
-          a.term === s.term
-      );
+    // 2. Filter scores for the report card
+    const reportScores = scores.filter(score => {
+      const sYear = new Date(score.createdAt).getFullYear();
+      return score.term === targetTerm && 
+             score.clas === targetClas && 
+             sYear === targetYear;
+    });
 
-      // Generate report card with attendance
-      generateReportCard(s, reportScores, s.term, s.clas, studentAttendance);
-    } catch (err) {
-      console.error("Error generating report card:", err);
-    }
-  }}
-></i>
+    // 3. PASS THE ARRAY (studentAttendanceRecords) instead of the percentage number
+    generateReportCard(s, reportScores, targetTerm, s.clasData?.clas, studentAttendanceRecords, targetYear);
+
+  } catch (err) {
+    console.error("Error generating report card:", err);
+  }
+}}
+                ></i>
                 <i
                   className="fa-solid fa-pen-to-square mx-1"
                   data-bs-toggle="modal"
                   data-bs-target="#scoreModal"
                   style={{ cursor: "pointer" }}
                   onClick={() => {
-                    setForm({ student: s.student, subject: s.subject, grade: s.grade, clas: s.clas, marks: s.marks });
+                    setForm({ 
+                      student: s.student, 
+                      subject: s.subject, 
+                      grade: s.grade, 
+                      clas: s.clas,
+                      marks: s.marks,
+                      remarks: s.remarks || "",
+                      term: s.term || ""
+                    });
                     setEditingId(s.id);
                   }}
                 ></i>

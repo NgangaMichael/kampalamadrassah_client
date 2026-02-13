@@ -101,6 +101,7 @@ export default function Attendance() {
         student: s.id,
         clas: s.clas,
         grade: s.grade,
+        term: s.term,
         teacher: userid,
         attendance: (attendance[s.id] || ["Present"]).join(", "), // Join multiple statuses
         remarks: remarks[s.id] || "", // Include remarks

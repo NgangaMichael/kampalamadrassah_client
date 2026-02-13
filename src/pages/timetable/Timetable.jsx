@@ -5,10 +5,12 @@ import TimetableChart from '../../components/TimetableChart'; // Import the new 
 import { useAuth } from '../../context/AuthContext';
 import { ToastContainer, toast } from 'react-toastify';
 import { Link } from 'react-router-dom';
+import { usePermissions } from '../../hooks/usePermissions';
 
 export default function Timetables() {
   const { user } = useAuth();
   const madrasahId = user?.madrasahId;
+  const { isAdmin } = usePermissions();
 
   const [timetables, setTimetables] = useState([]);
   const [subjects, setSubjects] = useState([]);
@@ -287,7 +289,13 @@ if (editingId) {
                 <Link to={`/subjectdetails/${tt.subject}`}>
                   <i className="fa-solid fa-eye" style={{ cursor: 'pointer' }}></i>
                 </Link>
-                <i
+                {isAdmin && (
+                  <>
+                    <i className="fa-solid fa-pen-to-square mx-1"></i>
+                    <i className="fa-solid fa-trash"></i>
+                  </>
+                )}
+                {/* <i
                   className="fa-solid fa-pen-to-square mx-1"
                   style={{cursor:'pointer'}}
                   data-bs-toggle="modal"
@@ -301,7 +309,7 @@ if (editingId) {
                   className="fa-solid fa-trash"
                   style={{cursor:'pointer'}}
                   onClick={() => handleDelete(tt.id)}
-                ></i>
+                ></i> */}
               </td>
             </tr>
           ))):(

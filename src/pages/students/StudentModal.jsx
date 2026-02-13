@@ -90,6 +90,25 @@ export default function StudentModal({ form, onChange, onSubmit, loading, grades
                       ))}
                     </select>
                   </div>
+                  {/* ✅ Added Parent 2 Dropdown */}
+    <div className='col-md-6'>
+      <label htmlFor="parent2" className="form-label">Secondary Parent (Optional)</label>
+      <select
+        id="parent2"
+        className="form-control"
+        value={form.parent2}
+        onChange={onChange}
+        disabled={loading}
+      >
+        <option value="">None</option>
+        {parents.map(parent => (
+          // Optional: Filter out the first parent to avoid selecting the same person twice
+          parent.id !== parseInt(form.parent) && (
+            <option key={parent.id} value={parent.id}>{parent.username}</option>
+          )
+        ))}
+      </select>
+    </div>
                   <div className='col-md-6'>
                     <label htmlFor="clas" className="form-label">Class</label>
                     <select

@@ -25,6 +25,7 @@ function Login() {
         // Fetch user data
         const me = await axios.get(`${import.meta.env.VITE_APP_SERVER_API}/auth/me`, { withCredentials: true });
         localStorage.setItem('auth', 'true');
+        localStorage.setItem('designation', me.data.user.designation);
         const role = me.data.user.designation;
 
         // Redirect based on role

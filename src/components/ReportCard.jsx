@@ -9,7 +9,7 @@ import autoTable from "jspdf-autotable";
  * @param {String} clas - Class name
  * @param {Array} attendanceRecords - Array of attendance records for the student in the term
  */
-export default function generateReportCard(student, scores, term, clas, attendanceRecords = []) {
+export default function generateReportCard(student, scores, term, clas, attendanceRecords = [], year) {
   const doc = new jsPDF();
 
   // ===== HEADER =====
@@ -46,61 +46,80 @@ export default function generateReportCard(student, scores, term, clas, attendan
       ["Class", student.clasData?.clas || clas],
       ["Band", student.gradeData?.gradename || ""],
       ["Term", term],
-      ["Year", new Date().getFullYear()],
+      ["Year", year],
     ],
   });
 
   // ===== CALCULATE ATTENDANCE SCORE =====
-  let attendanceScore = 100; // default full marks
+  const ATTENDANCE_WEIGHTS = {
+    'present': 1.0,
+    'excused': 1.0,
+    'late, present': 0.9, 
+    'present, late': 0.9, 
+    'late': 0.7,          
+    'absent': 0.0
+  };
 
-  if (attendanceRecords.length > 0) {
-    const totalDays = attendanceRecords.length;
-    const presentDays = attendanceRecords.filter(
-      (a) => a.attendance?.toLowerCase().includes("present")
-    ).length;
+  const TOTAL_SESSIONS_PER_TERM = 24; // 8 days * 3 months
 
-    // Each day counts proportionally
-    attendanceScore = Math.round((presentDays / totalDays) * 100);
+  let attendanceScore = 0;
+
+  if (attendanceRecords && attendanceRecords.length > 0) {
+    const earnedPoints = attendanceRecords.reduce((sum, rec) => {
+      const status = rec.attendance?.toLowerCase().trim();
+      
+      // Check for exact match in weights
+      if (ATTENDANCE_WEIGHTS[status] !== undefined) {
+        return sum + ATTENDANCE_WEIGHTS[status];
+      }
+      
+      // Fallback variations
+      if (status.includes('present') || status.includes('excused')) return sum + 1.0;
+      if (status.includes('late')) return sum + 0.7;
+      
+      return sum;
+    }, 0);
+
+    // Calculate percentage out of 24 sessions
+    const percentage = (earnedPoints / TOTAL_SESSIONS_PER_TERM) * 100;
+    attendanceScore = Math.min(Math.round(percentage), 100); 
   }
-
-  // Convert attendance score to grade
-  let attendanceGrade = "";
-  if (attendanceScore >= 80) attendanceGrade = "A";
-  else if (attendanceScore >= 60) attendanceGrade = "B";
-  else if (attendanceScore >= 40) attendanceGrade = "C";
-  else attendanceGrade = "D";
-
   // ===== SCORES TABLE =====
   autoTable(doc, {
     startY: doc.lastAutoTable.finalY + 10,
     theme: "grid",
     styles: { fontSize: 10, halign: "center" },
-    head: [["Subject", "Marks", "Grade", "Remarks"]],
+    head: [["Subject", "Marks", "Band", "Remarks"]],
     body: [
       ...scores.map((s) => [
         s.subjectData?.subjectname || s.subject,
-        s.marks,
+        `${s.marks}%`, // Added % sign for consistency
         s.gradeData?.gradename || s.grade,
         s.remarks || "",
       ]),
-      // ["Attendance", attendanceScore, attendanceGrade, ""],
-      ["Attendance", attendanceScore, student.gradeData?.gradename || "", ""]
+      // Updated Attendance Row
+      [
+        "Attendance Score", 
+        `${attendanceScore}%`, 
+        attendanceScore >= 80 ? "Excellent" : "Regular", 
+        "Based on 24 sessions/term"
+      ]
     ],
     headStyles: { fillColor: [0, 100, 0], textColor: 255 },
   });
 
   // ===== CALCULATIONS =====
   const totalMarks = scores.reduce((sum, s) => sum + Number(s.marks || 0), 0) + attendanceScore;
-  const totalSubjects = scores.length + 1; // include attendance
+  const totalSubjects = scores.length + 1; 
   const meanMarks = totalSubjects ? (totalMarks / totalSubjects).toFixed(2) : 0;
 
   autoTable(doc, {
     startY: doc.lastAutoTable.finalY + 10,
     theme: "plain",
-    styles: { fontSize: 11, halign: "left" },
+    styles: { fontSize: 11, halign: "left", fontStyle: "bold" },
     body: [
       ["Total Marks", totalMarks],
-      ["Mean Marks", meanMarks],
+      ["Mean Marks", `${meanMarks}%`], // Added % sign
       ["Subjects Taken", totalSubjects],
     ],
   });

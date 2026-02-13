@@ -51,7 +51,7 @@ export default function ScoreModal({ form, handleChange, handleSubmit, loading, 
                       </select>
                   </div>
                   <div className="col-md-6">
-                    <label htmlFor="grade" className="form-label">Grade</label>
+                    <label htmlFor="grade" className="form-label">Band</label>
                       <select
                         id="grade"
                         className="form-select"
@@ -59,7 +59,7 @@ export default function ScoreModal({ form, handleChange, handleSubmit, loading, 
                         onChange={handleChange}
                         disabled={loading}
                       >
-                        <option value="">Select Grade</option>
+                        <option value="">Select Band</option>
                         {grades.map((grade) => (
                           <option key={grade.id} value={grade.id}>
                             {grade.gradename}

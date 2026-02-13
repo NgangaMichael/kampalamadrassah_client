@@ -4,10 +4,12 @@ import SubjectModal from './SubjectModal';
 import { useAuth } from '../../context/AuthContext';
 import { ToastContainer, toast } from 'react-toastify';
 import { Link } from 'react-router-dom';
+import { usePermissions } from '../../hooks/usePermissions';
 
 export default function Subjects() {
   const { user } = useAuth();
   const madrasahId = user?.madrasahId;
+  const { isAdmin } = usePermissions();
 
   const [subjects, setSubjects] = useState([]);
   const [teachers, setTeachers] = useState([]);
@@ -216,7 +218,14 @@ export default function Subjects() {
                 <Link to={`/subjectdetails/${subject.id}`}>
                   <i className="fa-solid fa-eye" style={{ cursor: 'pointer' }}></i>
                 </Link>
-                <i
+                {/* Use the same isAdmin check for Edit and Delete */}
+                {isAdmin && (
+                  <>
+                    <i className="fa-solid fa-pen-to-square mx-1"></i>
+                    <i className="fa-solid fa-trash"></i>
+                  </>
+                )}
+                {/* <i
                   className="fa-solid fa-pen-to-square mx-1"
                   style={{ cursor: 'pointer' }}
                   data-bs-toggle="modal"
@@ -235,7 +244,7 @@ export default function Subjects() {
                   className="fa-solid fa-trash"
                   style={{ cursor: 'pointer' }}
                   onClick={() => handleDelete(subject.id)}
-                ></i>
+                ></i> */}
               </td>
             </tr>
           ))): (

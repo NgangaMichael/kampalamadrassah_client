@@ -3,10 +3,12 @@ import { communicationService} from "../../services/api";
 import CommunicationModal from "./CommunicationModal";
 import { useAuth } from '../../context/AuthContext';
 import { ToastContainer, toast } from 'react-toastify';
+import { usePermissions } from '../../hooks/usePermissions';
 
 export default function Communication() {
   const { user } = useAuth();
   const madrasahId = user?.madrasahId;
+  const { isAdmin } = usePermissions();
 
   const [comms, setComms] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
@@ -250,8 +252,14 @@ const truncateText = (text, wordLimit = 30) => {
                 <div className="card-footer bg-transparent border-0">  
                   <small className="text-muted">
                     Posted on: {new Date(comm.createdAt).toLocaleDateString()} at {new Date(comm.createdAt).toLocaleTimeString()}
-                  </small>             
-                  <i
+                  </small>  
+                  {isAdmin && (
+                  <>
+                    <i className="fa-solid fa-pen-to-square mx-1"></i>
+                    <i className="fa-solid fa-trash"></i>
+                  </>
+                )}           
+                  {/* <i
                     className="fa-solid fa-pen-to-square mx-1 float-end"
                     style={{ cursor: "pointer" }}
                     data-bs-toggle="modal"
@@ -265,7 +273,7 @@ const truncateText = (text, wordLimit = 30) => {
                     className="fa-solid fa-trash ms-2 float-end"
                     style={{ cursor: "pointer" }}
                     onClick={() => handleDelete(comm.id)}
-                  ></i>
+                  ></i> */}
                 </div>
               </div>
             </div>

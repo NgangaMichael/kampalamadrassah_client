@@ -4,11 +4,13 @@ import ClasModal from "./ClasModal";
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { ToastContainer, toast } from 'react-toastify';
+import { usePermissions } from '../../hooks/usePermissions';
 
 export default function Clas() {
   const { user } = useAuth();
   const madrasahId = user?.madrasahId;
   const userid = user?.id;
+  const { isAdmin } = usePermissions();
 
   const [clases, setClases] = useState([]);
   const [grades, setGrades] = useState([]);
@@ -230,28 +232,47 @@ export default function Clas() {
                 <Link to={`/clasdetails/${c.id}`}>
                   <i className="fa-solid fa-eye" style={{ cursor: 'pointer' }}></i>
                 </Link>
-                <i
+                {/* <i
                   className="fa-solid fa-pen-to-square mx-1"
                   data-bs-toggle="modal"
                   data-bs-target="#clasModal"
                   style={{ cursor: "pointer" }}
-                  // onClick={() => {
-                  //   setForm({ clas: c.clas, grade: c.grade, classteacher: c.classteacher});
-                  //   setEditingId(c.id);
-                  // }}
                   onClick={() => {
-                    const teacherObj = teachers.find(t => t.username === c.classteacher);
+                    // 1. We look through your teachers list to find the one that matches 
+                    // the name or ID currently saved in the class (c.classteacher)
+                    const teacherObj = teachers.find(t => 
+                      t.username === c.classteacher || t.id === c.classteacher
+                    );
+
                     setForm({
-                      clas: String(c.clas || ""),
-                      grade: String(c.grade || ""),  // This should already be the ID
-                      classteacher: String(teacherObj?.id || ""),  // ✅ Use teacher ID, not username
+                      clas: c.clas,
+                      grade: c.grade, // Make sure this is also the ID
+                      // 2. IMPORTANT: Set the form to use the ID, not the name
+                      classteacher: teacherObj ? String(teacherObj.id) : "", 
                       madrasahid: madrasahId
                     });
                     setEditingId(c.id);
                   }}
+                  // onClick={() => {
+                  //   const teacherObj = teachers.find(t => t.username === c.classteacher);
+                  //   setForm({
+                  //     clas: String(c.clas || ""),
+                  //     grade: String(c.grade || ""),  // This should already be the ID
+                  //     classteacher: String(teacherObj?.id || ""),  // ✅ Use teacher ID, not username
+                  //     madrasahid: madrasahId
+                  //   });
+                  //   setEditingId(c.id);
+                  // }}
 
-                ></i>
-                <i className="fa-solid fa-trash" style={{ cursor: "pointer" }} onClick={() => handleDelete(c.id)}></i>
+                ></i> */}
+                
+                {/* <i className="fa-solid fa-trash" style={{ cursor: "pointer" }} onClick={() => handleDelete(c.id)}></i> */}
+                {isAdmin && (
+                  <>
+                    <i className="fa-solid fa-pen-to-square mx-1"></i>
+                    <i className="fa-solid fa-trash"></i>
+                  </>
+                )}
                 {/* <i className="fa-solid fa-trash" style={{ cursor: "pointer" }} onClick={() => handleSoftDelete(c.id)}></i> */}
               </td>
             </tr>

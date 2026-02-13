@@ -25,6 +25,7 @@ export default function Students() {
     gender: '',
     grade: '',
     parent: '',
+    parent2: '',
     clas: '',
     year: '',
     term: '',
@@ -264,8 +265,10 @@ export default function Students() {
             <th>Age</th>
             <th>Gender</th>
             <th>Parent</th>
+            <th>Parent 2</th>
             <th>Grade</th>
             <th>Class</th>
+            <th>Term</th>
             <th>Date</th>
             <th>Actions</th>
           </tr>
@@ -279,8 +282,10 @@ export default function Students() {
               <td>{student.age}</td>
               <td>{student.gender}</td>
               <td>{student.parentData.username}</td>
+              <td>{student.parent2Data?.username ? ` ${student.parent2Data.username}` : ''}</td>
               <td>{student.gradeData.gradename}</td>
               <td>{student.clasData.clas}</td>
+              <td>{student.term}</td>
               <td>{student.createdAt?.substring(0, 10)}</td>
               <td>
                 <Link to={`/studentdetails/${student.id}`}>
@@ -301,6 +306,7 @@ export default function Students() {
                           gender: student.gender,
                           grade: student.grade,
                           parent: student.parent,
+                          parent2: student.parent2 || '',
                           clas: student.clas,
                           term: student.term,
                           year: student.createdAt?.substring(0, 10),
