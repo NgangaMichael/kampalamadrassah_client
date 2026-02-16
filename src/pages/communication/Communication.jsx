@@ -127,15 +127,24 @@ const truncateText = (text, wordLimit = 30) => {
 
       setLoading(true);
       try {
+        const payload = {
+          ...form,
+          status: 1, // Or whatever default your DB expects (e.g., 0 for inactive, 1 for active)
+          user: user?.id || user?.name, // Use the unique identifier for the user
+          deletestatus: 0,
+          madrasahid: madrasahId
+        };
+
         if (editingId) {
-          const updatedComm = await communicationService.updateComm(editingId, form);
+          const updatedComm = await communicationService.updateComm(editingId, payload);
           setComms((prev) => prev.map((g) => (g.id === editingId ? updatedComm : g)));
           toast.success("Communication Updated Successfully");
         } else {
-          const newComm = await communicationService.createComms(form);
+          const newComm = await communicationService.createComms(payload);
           setComms((prev) => [...prev, newComm]);
           toast.success("Communication Added Successfully");
         }
+
         setForm({ title: "", content: "", type: "", madrasahid: madrasahId });
         setEditingId(null);
         document.getElementById("closeModalBtn")?.click();
@@ -191,7 +200,7 @@ const truncateText = (text, wordLimit = 30) => {
       <div className="card card1">
         <div className="card-body">
           <h6 className="card-title cardt"> <span><i className="fa-solid fa-circle-dot"></i></span> Communications</h6>
-          <button
+          {/* <button
             className="btn btn-sm btn-light float-end"
             data-bs-toggle="modal"
             data-bs-target="#commModel"
@@ -202,7 +211,20 @@ const truncateText = (text, wordLimit = 30) => {
             disabled={loading}
           >
             Communicate
-          </button>
+          </button> */}
+          {isAdmin && (
+            <button
+              className="btn btn-sm btn-light float-end"
+              data-bs-toggle="modal"
+              data-bs-target="#commModel"
+              onClick={() => {
+                setForm({ title: "", content: "", type: "Internal", madrasahid: madrasahId });
+                setEditingId(null);
+              }}
+            >
+              Communicate
+            </button>
+          )}
 
           <input
             type="text"
@@ -253,13 +275,8 @@ const truncateText = (text, wordLimit = 30) => {
                   <small className="text-muted">
                     Posted on: {new Date(comm.createdAt).toLocaleDateString()} at {new Date(comm.createdAt).toLocaleTimeString()}
                   </small>  
-                  {isAdmin && (
-                  <>
-                    <i className="fa-solid fa-pen-to-square mx-1"></i>
-                    <i className="fa-solid fa-trash"></i>
-                  </>
-                )}           
-                  {/* <i
+                      
+                  <i
                     className="fa-solid fa-pen-to-square mx-1 float-end"
                     style={{ cursor: "pointer" }}
                     data-bs-toggle="modal"
@@ -273,7 +290,7 @@ const truncateText = (text, wordLimit = 30) => {
                     className="fa-solid fa-trash ms-2 float-end"
                     style={{ cursor: "pointer" }}
                     onClick={() => handleDelete(comm.id)}
-                  ></i> */}
+                  ></i>
                 </div>
               </div>
             </div>

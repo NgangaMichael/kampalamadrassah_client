@@ -64,18 +64,34 @@ export default function Clas() {
   };
 
   const handleSubmit = async () => {
-  if (!form.clas.trim()) {
+    if (!String(form.clas || "").trim()) {
     toast.error("Class name is required");
     return;
   }
-  if (!form.grade.trim()) {
+
+  // For IDs (Grade and Teacher), just check if they are present. 
+  // IDs don't need trimming.
+  if (!form.grade) {
     toast.error("Grade is required");
     return;
   }
-  if (!form.classteacher.trim()) {
+
+  if (!form.classteacher) {
     toast.error("Class teacher is required");
     return;
   }
+  // if (!form.clas.trim()) {
+  //   toast.error("Class name is required");
+  //   return;
+  // }
+  // if (!form.grade.trim()) {
+  //   toast.error("Grade is required");
+  //   return;
+  // }
+  // if (!form.classteacher.trim()) {
+  //   toast.error("Class teacher is required");
+  //   return;
+  // }
   setLoading(true);
   try {
     if (editingId) {
@@ -232,7 +248,7 @@ export default function Clas() {
                 <Link to={`/clasdetails/${c.id}`}>
                   <i className="fa-solid fa-eye" style={{ cursor: 'pointer' }}></i>
                 </Link>
-                {/* <i
+                <i
                   className="fa-solid fa-pen-to-square mx-1"
                   data-bs-toggle="modal"
                   data-bs-target="#clasModal"
@@ -264,15 +280,10 @@ export default function Clas() {
                   //   setEditingId(c.id);
                   // }}
 
-                ></i> */}
+                ></i>
                 
-                {/* <i className="fa-solid fa-trash" style={{ cursor: "pointer" }} onClick={() => handleDelete(c.id)}></i> */}
-                {isAdmin && (
-                  <>
-                    <i className="fa-solid fa-pen-to-square mx-1"></i>
-                    <i className="fa-solid fa-trash"></i>
-                  </>
-                )}
+                <i className="fa-solid fa-trash" style={{ cursor: "pointer" }} onClick={() => handleDelete(c.id)}></i>
+                
                 {/* <i className="fa-solid fa-trash" style={{ cursor: "pointer" }} onClick={() => handleSoftDelete(c.id)}></i> */}
               </td>
             </tr>

@@ -72,30 +72,37 @@ export default function Parents() {
 
     setLoading(true);
     try {
-      if (editingParentId) {
-        // ✅ UPDATE
-        const updatedParent = await parentService.updateParent(editingParentId, form);
-        setParents((prev) =>
-          prev.map((p) => (p.id === editingParentId ? updatedParent : p))
-        );
-        toast.success("Parent Updated Succesfully");
-      } else {
-        // ✅ CREATE
-        const newParent = await parentService.createParents(form);
-        setParents((prev) => [...prev, newParent]);
-        toast.success("Parent Created Succesfully");
-      }
+  if (editingParentId) {
+    const updatedParent = await parentService.updateParent(editingParentId, form);
+    setParents((prev) =>
+      prev.map((p) => (p.id === editingParentId ? updatedParent : p))
+    );
+    toast.success("Parent Updated Successfully");
+  } else {
+    const newParent = await parentService.createParents(form);
+    setParents((prev) => [...prev, newParent]);
+    toast.success("Parent Created Successfully");
+  }
 
-      // ✅ Reset form and editing mode
-      setForm({ username: '', email: '', phone: '', password: '', address: '', relationshiptostudent: '', madrasahid: madrasahId });
-      setEditingParentId(null);
-      document.getElementById('closeModalBtn')?.click();
-    } catch (err) {
-      console.error('Error in parent submit:', err);
-      toast.error("Error creating Parent");
-    } finally {
-      setLoading(false);
-    }
+  setForm({ username: '', email: '', phone: '', password: '', address: '', relationshiptostudent: '', madrasahid: madrasahId });
+  setEditingParentId(null);
+  document.getElementById('closeModalBtn')?.click();
+} catch (err) {
+  console.error('Error in parent submit:', err);
+
+  // 1. Try to get the specific message from backend (err.response.data.error)
+  // 2. Fallback to err.message
+  // 3. Final fallback to a generic string
+  const errorMessage = 
+    err.response?.data?.error || 
+    err.response?.data?.message || 
+    err.message || 
+    "An unexpected error occurred. Please try again.";
+
+  toast.error(errorMessage);
+} finally {
+  setLoading(false);
+}
   };
 
 

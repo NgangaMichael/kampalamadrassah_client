@@ -5,7 +5,7 @@ import './Login.css';
 
 function Login() {
   const navigate = useNavigate();
-  const [username, setUsername] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
 
@@ -14,7 +14,7 @@ function Login() {
 
     try {
       const response = await axios.post(`${import.meta.env.VITE_APP_SERVER_API}/auth/login`,
-        { username, password },
+        { email, password },
         { withCredentials: true } // allow cookies to be sent/stored
       );
 
@@ -62,14 +62,14 @@ function Login() {
           {error && <div className="alert alert-danger">{error}</div>}
           <form onSubmit={handleLogin}>
             <div className="mb-3">
-              <label htmlFor="username" className="form-label">Username</label>
+              <label htmlFor="email" className="form-label">Email Address</label>
               <input
-                type="text"
+                type="email" // 3. Use type="email" for better browser validation
                 className="form-control"
-                id="username"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                placeholder="Enter your username"
+                id="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Enter your email"
                 required
               />
             </div>

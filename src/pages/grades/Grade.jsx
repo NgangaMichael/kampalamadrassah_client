@@ -152,13 +152,8 @@ export default function Grade() {
                 <Link to={`/gradedetails/${grade.id}`}>
                   <i className="fa-solid fa-eye" style={{ cursor: 'pointer' }}></i>
                 </Link>
-                {isAdmin && (
-                  <>
-                    <i className="fa-solid fa-pen-to-square mx-1"></i>
-                    <i className="fa-solid fa-trash"></i>
-                  </>
-                )}
-                {/* <i
+                
+                <i
                   className="fa-solid fa-pen-to-square mx-1"
                   style={{ cursor: "pointer" }}
                   data-bs-toggle="modal"
@@ -172,7 +167,7 @@ export default function Grade() {
                   className="fa-solid fa-trash ms-2"
                   style={{ cursor: "pointer" }}
                   onClick={() => handleDelete(grade.id)}
-                ></i> */}
+                ></i>
               </td>
             </tr>
           ))):(

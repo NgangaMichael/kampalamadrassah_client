@@ -218,14 +218,8 @@ export default function Subjects() {
                 <Link to={`/subjectdetails/${subject.id}`}>
                   <i className="fa-solid fa-eye" style={{ cursor: 'pointer' }}></i>
                 </Link>
-                {/* Use the same isAdmin check for Edit and Delete */}
-                {isAdmin && (
-                  <>
-                    <i className="fa-solid fa-pen-to-square mx-1"></i>
-                    <i className="fa-solid fa-trash"></i>
-                  </>
-                )}
-                {/* <i
+               
+                <i
                   className="fa-solid fa-pen-to-square mx-1"
                   style={{ cursor: 'pointer' }}
                   data-bs-toggle="modal"
@@ -244,7 +238,7 @@ export default function Subjects() {
                   className="fa-solid fa-trash"
                   style={{ cursor: 'pointer' }}
                   onClick={() => handleDelete(subject.id)}
-                ></i> */}
+                ></i>
               </td>
             </tr>
           ))): (

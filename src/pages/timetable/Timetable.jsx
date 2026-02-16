@@ -289,13 +289,8 @@ if (editingId) {
                 <Link to={`/subjectdetails/${tt.subject}`}>
                   <i className="fa-solid fa-eye" style={{ cursor: 'pointer' }}></i>
                 </Link>
-                {isAdmin && (
-                  <>
-                    <i className="fa-solid fa-pen-to-square mx-1"></i>
-                    <i className="fa-solid fa-trash"></i>
-                  </>
-                )}
-                {/* <i
+                
+                <i
                   className="fa-solid fa-pen-to-square mx-1"
                   style={{cursor:'pointer'}}
                   data-bs-toggle="modal"
@@ -309,7 +304,7 @@ if (editingId) {
                   className="fa-solid fa-trash"
                   style={{cursor:'pointer'}}
                   onClick={() => handleDelete(tt.id)}
-                ></i> */}
+                ></i>
               </td>
             </tr>
           ))):(
