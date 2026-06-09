@@ -23,7 +23,7 @@ export const teacherService = {
         email: teacherData.email,
         phone: teacherData.phone,
         password: teacherData.password,
-        subject: teacherData.subject,
+        subject: teacherData.subject || 0,
         designation: teacherData.designation,
         madrasahid: teacherData.madrasahid
       };

@@ -52,22 +52,73 @@ export default function Grade() {
       if (editingId) {
         const updatedGrade = await gradeService.updateGrade(editingId, form);
         setGrades((prev) => prev.map((g) => (g.id === editingId ? updatedGrade : g)));
-        toast.success("Band Updated Succesfully");
+        toast.success("Band Updated Successfully");
       } else {
         const newGrade = await gradeService.createGrades(form);
         setGrades((prev) => [...prev, newGrade]);
-        toast.success("Band Added Succesfully");
+        toast.success("Band Added Successfully");
       }
       setForm({ gradename: "", fees: "", madrasahid: madrasahId });
       setEditingId(null);
       document.getElementById("closeModalBtn")?.click();
     } catch (err) {
-      toast.error("Failed to add Band");
-      console.log(err);
+      console.log('ndio hii status:', err.message);
+      
+      // 1. Check if the error has the backend response body hidden inside it (common in modern fetch wrappers)
+      if (err.response) {
+        try {
+          const serverError = await err.response.json();
+          toast.error(serverError.error || "An error occurred");
+          return;
+        } catch (jsonParseErr) {
+          // If response body is not JSON, fall through
+        }
+      }
+
+      // 2. Fallback: If your error utility attached a data object directly
+      if (err.data && err.data.error) {
+        toast.error(err.data.error);
+        return;
+      }
+
+      // 3. Last resort fallback to avoid displaying raw generic HTTP codes
+      if (err.message && err.message.includes("400")) {
+        toast.error("Grade name already exists for this Madrasah.");
+      } else {
+        toast.error(err.message || "An unexpected error occurred");
+      }
+      
     } finally {
       setLoading(false);
     }
   };
+
+  // const handleSubmit = async () => {
+  //   if (!form.gradename.trim() || !form.fees.trim()) {
+  //     toast.error("Fill in all required fields");
+  //     return;
+  //   }
+  //   setLoading(true);
+  //   try {
+  //     if (editingId) {
+  //       const updatedGrade = await gradeService.updateGrade(editingId, form);
+  //       setGrades((prev) => prev.map((g) => (g.id === editingId ? updatedGrade : g)));
+  //       toast.success("Band Updated Succesfully");
+  //     } else {
+  //       const newGrade = await gradeService.createGrades(form);
+  //       setGrades((prev) => [...prev, newGrade]);
+  //       toast.success("Band Added Succesfully");
+  //     }
+  //     setForm({ gradename: "", fees: "", madrasahid: madrasahId });
+  //     setEditingId(null);
+  //     document.getElementById("closeModalBtn")?.click();
+  //   } catch (err) {
+  //     toast.error(err);
+  //     console.log('ndio hii', err.message);
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
 
   const handleDelete = async (gradeId) => {
     if (window.confirm("Are you sure you want to delete this grade?")) {

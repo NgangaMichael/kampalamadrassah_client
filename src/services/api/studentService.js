@@ -1,4 +1,5 @@
 // services/api/studentService.js
+import axios from 'axios'; // 👈 1. Add this raw axios import at the very top of your file
 import apiClient from './clients/apiClient.js';
 import { STUDENT_ENDPOINTS } from './endpoints/studentEndpoints.js';
 
@@ -22,10 +23,10 @@ export const studentService = {
         name: studentData.name,
         age: studentData.age,
         gender: studentData.gender,
-        grade: studentData.grade,
-        parent: studentData.parent,
+        grade: studentData.grade || null,
+        parent: studentData.parent || null,
         parent2: studentData.parent2 || null,
-        clas: studentData.clas,
+        clas: studentData.clas || null,
         year: studentData.year,
         term: studentData.term,
         madrasahid: studentData.madrasahid
@@ -109,5 +110,33 @@ async endYearForAllStudents() {
     throw error;
   }
 },
+
+async uploadStudents(formData) {
+    try {
+      console.log('=== FRONTEND PAYLOAD INSPECTION ===');
+      for (let [key, value] of formData.entries()) {
+        if (value instanceof File) {
+          console.log(`Key: "${key}" -> File Name: "${value.name}", Size: ${value.size} bytes, Type: "${value.type}"`);
+        } else {
+          console.log(`Key: "${key}" -> Value: "${value}"`);
+        }
+      }
+      console.log('====================================');
+
+      // 👈 2. Directly call axios to prevent apiClient interceptors from clearing binary boundaries
+      // Replace 'http://localhost:8080' with your actual backend URL path if it differs
+      const response = await axios.post('http://localhost:8080/api/students/import', formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      });
+      
+      console.log('Direct Upload Server Response:', response.data);
+      return response.data;
+    } catch (error) {
+      console.error('Error uploading bulk students via direct channel:', error);
+      throw error;
+    }
+  },
 
 };

@@ -170,8 +170,9 @@ export default function Attendance() {
                 <td>{student.name}</td>
                 <td>{student.age}</td>
                 <td>{student.gender}</td>
-                <td>{student.gradeData.gradename}</td>
-                <td>{student.clasData.clas}</td>
+                {/* <td>{student.gradeData.gradename}</td> */}
+                <td>{student.gradeData?.gradename || 'N/A'}</td>
+                <td>{student.clasData?.clas || 'N/A'}</td>
                 {["Present", "Absent", "Late", "Excused"].map((status) => (
                   <td key={status}>
                     <input

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { studentService } from '../../services/api';
 import { parentService } from '../../services/api';
 import { gradeService } from '../../services/api';
@@ -14,7 +14,10 @@ export default function Students() {
   const designation = user?.designation;
   const parentname = user?.username;
 
-  console.log(user)
+  console.log(user);
+
+  const fileInputRef = useRef(null); // Ref to manage the hidden file upload element
+  const [uploading, setUploading] = useState(false);
 
   const [searchTerm, setSearchTerm] = useState('');
   const [editingStudentId, setEditingStudentId] = useState(null);
@@ -43,7 +46,6 @@ export default function Students() {
   const [filterGrade, setFilterGrade] = useState('');
   const [filterClas, setFilterClas] = useState('');
   const [filterGender, setFilterGender] = useState('');
-
 
   useEffect(() => {
     const fetchDropdownData = async () => {
@@ -86,54 +88,83 @@ export default function Students() {
     setForm((prev) => ({ ...prev, [id]: value }));
   };
 
-  const handleSubmit = async () => {
-  const requiredFields = [
-    { key: 'name', label: 'Name' },
-    { key: 'age', label: 'Age' },
-    { key: 'gender', label: 'Gender' },
-    { key: 'grade', label: 'Grade' },
-    { key: 'parent', label: 'Parent' },
-    { key: 'clas', label: 'Class' },
-    { key: 'year', label: 'Year' },
-    { key: 'term', label: 'Term' },
-  ];
+  const handleCsvUpload = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
 
-  const missingFields = requiredFields.filter(
-    (field) => String(form[field.key] ?? '').trim() === ''
-  );
-
-  if (missingFields.length > 0) {
-    const missingNames = missingFields.map((field) => field.label).join(', ');
-    toast.error(`Missing: ${missingNames}`);
-    return;
-  }
-
-  setLoading(true);
-
-  try {
-    if (editingStudentId) {
-      await studentService.updateStudent(editingStudentId, form);
-      toast.success("Student Updated Successfully");
-    } else {
-      await studentService.createStudent(form);
-      toast.success("Student Created Successfully");
+    // Check file extension
+    if (!file.name.endsWith('.csv')) {
+      toast.error('Please upload a valid CSV file.');
+      return;
     }
 
-    // Re-fetch full data (with parentData, gradeData, etc.)
-    const refreshed = await studentService.getAllStudents();
-    setStudents(refreshed);
+    const formData = new FormData();
+    formData.append('file', file);
+    if (madrasahId) {
+      formData.append('madrasahid', madrasahId);
+    }
 
-    // Reset state
-    setForm({ name: '', age: '', gender: '', grade: '', parent: '', clas: '', year: '', term: '', madrasahid: madrasahId });
-    setEditingStudentId(null);
-    document.getElementById('closeModalBtn')?.click();
-  } catch (err) {
-    toast.error("Error Creating Student");
-    console.error('Error submitting student form:', err);
-  } finally {
-    setLoading(false);
-  }
-};
+    setUploading(true);
+    try {
+      await studentService.uploadStudents(formData);
+      toast.success('Bulk Students Uploaded Successfully');
+      
+      // Refresh list
+      const refreshed = await studentService.getAllStudents();
+      setStudents(refreshed);
+    } catch (err) {
+      const errorMsg = err.response?.data?.message || 'Error uploading CSV file';
+      toast.error(errorMsg);
+      console.error('Error uploading CSV:', err);
+    } finally {
+      setUploading(false);
+      if (fileInputRef.current) fileInputRef.current.value = ''; // Reset input selection
+    }
+  };
+
+  const handleSubmit = async () => {
+    const requiredFields = [
+      { key: 'name', label: 'Name' },
+      { key: 'age', label: 'Age' },
+      { key: 'gender', label: 'Gender' },
+    ];
+
+    // Rest of relational fields validation left out intentionally 
+    // to allow empty state for bulk records or incomplete modal submissions
+    const missingFields = requiredFields.filter(
+      (field) => String(form[field.key] ?? '').trim() === ''
+    );
+
+    if (missingFields.length > 0) {
+      const missingNames = missingFields.map((field) => field.label).join(', ');
+      toast.error(`Missing: ${missingNames}`);
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      if (editingStudentId) {
+        await studentService.updateStudent(editingStudentId, form);
+        toast.success("Student Updated Successfully");
+      } else {
+        await studentService.createStudent(form);
+        toast.success("Student Created Successfully");
+      }
+
+      const refreshed = await studentService.getAllStudents();
+      setStudents(refreshed);
+
+      setForm({ name: '', age: '', gender: '', grade: '', parent: '', parent2: '', clas: '', year: '', term: '', madrasahid: madrasahId });
+      setEditingStudentId(null);
+      document.getElementById('closeModalBtn')?.click();
+    } catch (err) {
+      toast.error("Error Saving Student");
+      console.error('Error submitting student form:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleDelete = async (studentId) => {
     if (window.confirm('Are you sure you want to delete this student?')) {
@@ -141,7 +172,7 @@ export default function Students() {
       try {
         await studentService.deleteStudent(studentId);
         setStudents((prev) => prev.filter(student => student.id !== studentId));
-        toast.success("Student Deleted Succesfully");
+        toast.success("Student Deleted Successfully");
       } catch (err) {
         toast.error("Error Deleting");
         console.error('Error deleting student:', err);
@@ -151,47 +182,54 @@ export default function Students() {
     }
   };
 
-  // const filteredStudents = students.filter((student) => {
-  //   const matchName = student.name.toLowerCase().includes(searchTerm.toLowerCase());
-  //   const matchGrade = filterGrade ? student.grade === filterGrade : true;
-  //   const matchClas = filterClas ? student.clas === filterClas : true;
-  //   const matchGender = filterGender ? student.gender === filterGender : true;
-
-  //   return matchName && matchGrade && matchClas && matchGender;
-  // });
-
   const filteredStudents = students.filter((student) => {
-    const matchName = student.name.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchName = student.name?.toLowerCase().includes(searchTerm.toLowerCase());
     const matchGrade = filterGrade ? student.grade === filterGrade : true;
     const matchClas = filterClas ? student.clas === filterClas : true;
     const matchGender = filterGender ? student.gender === filterGender : true;
     
-    // If user is a parent, only show their own students
-    const matchParent =
-      designation === "Parent" ? student.parent === parentname : true;
+    const matchParent = designation === "Parent" ? student.parent === parentname : true;
 
     return matchName && matchGrade && matchClas && matchGender && matchParent;
   });
-
 
   return (
     <div>
       {designation === 'Parent' ? " " : <div className="card card1">
         <div className="card-body">
-          <h6 className="card-title cardt"> <span><i class="fa-solid fa-circle-dot"></i></span> Student List</h6>
+          <h6 className="card-title cardt"> <span><i className="fa-solid fa-circle-dot"></i></span> Student List</h6>
+          
           <button
             type="button"
-            className="btn btn-light btn-sm float-end"
+            className="btn btn-light btn-sm float-end ms-1"
             data-bs-toggle="modal"
             data-bs-target="#exampleModal"
-            disabled={loading}
+            disabled={loading || uploading}
             onClick={() => {
-              setForm({ name: '', age: '', gender: '', grade: '', parent: '', clas: '', year: '', term: '', madrasahid: madrasahId });
+              setForm({ name: '', age: '', gender: '', grade: '', parent: '', parent2: '', clas: '', year: '', term: '', madrasahid: madrasahId });
               setEditingStudentId(null);
             }}
           >
             Add Student
           </button>
+
+          {/* CSV File Import Button Trigger */}
+          <input 
+            type="file"
+            ref={fileInputRef}
+            onChange={handleCsvUpload}
+            accept=".csv"
+            style={{ display: 'none' }}
+          />
+          <button
+            type="button"
+            className="btn btn-dark btn-sm float-end ms-1"
+            disabled={loading || uploading}
+            onClick={() => fileInputRef.current?.click()}
+          >
+            {uploading ? 'Importing...' : '📥 Import CSV'}
+          </button>
+
           <input
             type="text"
             className="form-control float-end w-25 mx-1 form-control-sm"
@@ -208,7 +246,7 @@ export default function Students() {
             >
               <option value="">All Grades</option>
               {grades.map((grade) => (
-                <option key={grade.id} value={grade.name}>
+                <option key={grade.id} value={grade.id}>
                   {grade.gradename}
                 </option>
               ))}
@@ -221,7 +259,7 @@ export default function Students() {
             >
               <option value="">All Classes</option>
               {clases.map((clas) => (
-                <option key={clas.id} value={clas.name}>
+                <option key={clas.id} value={clas.id}>
                   {clas.clas}
                 </option>
               ))}
@@ -238,7 +276,7 @@ export default function Students() {
             </select>
           </div>
 
-          <div className=''>
+          <div>
             <p className="my-1">Total Students: <span className="fw-bold">{totalStudents}</span></p>
             <p className="my-1">Total Grades: <span className="fw-bold">{totalGrades}</span></p>
             <p className="my-1">Total Classes: <span className="fw-bold">{totalClasses}</span></p>
@@ -250,7 +288,7 @@ export default function Students() {
         form={form} 
         onChange={handleChange} 
         onSubmit={handleSubmit} 
-        loading={loading} 
+        loading={loading || uploading} 
         grades={grades}
         parents={parents}
         clases={clases}
@@ -281,11 +319,14 @@ export default function Students() {
               <td>{student.name}</td>
               <td>{student.age}</td>
               <td>{student.gender}</td>
-              <td>{student.parentData.username}</td>
-              <td>{student.parent2Data?.username ? ` ${student.parent2Data.username}` : ''}</td>
-              <td>{student.gradeData.gradename}</td>
-              <td>{student.clasData.clas}</td>
-              <td>{student.term}</td>
+              
+              {/* Optional Chaining & Fallbacks 🛡️ */}
+              <td>{student.parentData?.username || <span className="text-muted">Unassigned</span>}</td>
+              <td>{student.parent2Data?.username || <span className="text-muted">-</span>}</td>
+              <td>{student.gradeData?.gradename || <span className="badge bg-warning text-dark">Pending</span>}</td>
+              <td>{student.clasData?.clas || <span className="badge bg-warning text-dark">Pending</span>}</td>
+              
+              <td>{student.term || <span className="text-muted">-</span>}</td>
               <td>{student.createdAt?.substring(0, 10)}</td>
               <td>
                 <Link to={`/studentdetails/${student.id}`}>
@@ -304,12 +345,12 @@ export default function Students() {
                           name: student.name,
                           age: student.age,
                           gender: student.gender,
-                          grade: student.grade,
-                          parent: student.parent,
+                          grade: student.grade || '',
+                          parent: student.parent || '',
                           parent2: student.parent2 || '',
-                          clas: student.clas,
-                          term: student.term,
-                          year: student.createdAt?.substring(0, 10),
+                          clas: student.clas || '',
+                          term: student.term || '',
+                          year: student.createdAt?.substring(0, 10) || '',
                         });
                         setEditingStudentId(student.id);
                       }}
@@ -326,7 +367,7 @@ export default function Students() {
             </tr>))
           ):(
           <tr>
-            <td colSpan="9" className="text-center">
+            <td colSpan="11" className="text-center">
               No students found.
             </td>
           </tr>

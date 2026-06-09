@@ -5,7 +5,7 @@ import Notfound from '../pages/Notfoundpage';
 import MainLayout from '../components/layout/MainLayout';
 
 import Dashboard from '../pages/dashboard/Dashboard';
-import Students from '../pages/Students/Students';
+import Students from '../pages/students/Students';
 import Parents from '../pages/parents/Parent';
 import Teachers from '../pages/teachers/Teachers';
 import Subjects from '../pages/subjects/Subject';

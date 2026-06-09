@@ -6,7 +6,8 @@ export const STUDENT_ENDPOINTS = {
   UPDATE: (id) => `/students/${id}`,
   DELETE: (id) => `/students/${id}`,
 
-   // ✅ BULK ACTIONS
+  // ✅ BULK ACTIONS
   END_TERM: '/students/end-term',
   END_YEAR: '/students/end-year',
+  BULK_UPLOAD: '/students/import', // 👈 Added this endpoint
 };
