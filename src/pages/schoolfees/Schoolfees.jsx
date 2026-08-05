@@ -350,7 +350,8 @@ conduct classes smoothly.`;
               <td>{schoolfee.amount}</td>
               <td>{schoolfee.term}</td>
               <td>{schoolfee.year}</td>
-              <td>{schoolfee.studentData.parentData.username}</td>
+              {/* <td>{schoolfee.studentData.parentData.username}</td> */}
+              <td>{schoolfee.studentData?.parentData?.username || schoolfee.parent || 'N/A'}</td>
               <td
                 style={{
                   color:

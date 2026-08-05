@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { subjectService, teacherService, clasService, gradeService } from '../../services/api';
+import { subjectService, clasService, gradeService } from '../../services/api';
 import SubjectModal from './SubjectModal';
 import { useAuth } from '../../context/AuthContext';
 import { ToastContainer, toast } from 'react-toastify';
@@ -12,15 +12,13 @@ export default function Subjects() {
   const { isAdmin } = usePermissions();
 
   const [subjects, setSubjects] = useState([]);
-  const [teachers, setTeachers] = useState([]);
   const [classes, setClasses] = useState([]);
   const [grades, setGrades] = useState([]);
-  const [form, setForm] = useState({ subjectname: '', teacher: '', clas: '', grade: '', madrasahid: madrasahId });
+  const [form, setForm] = useState({ subjectname: '', clas: '', grade: '', madrasahid: madrasahId });
   const [editingId, setEditingId] = useState(null);
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const [filterTeacher, setFilterTeacher] = useState('');
   const [filterClas, setFilterClas] = useState('');
   const [filterGrade, setFilterGrade] = useState('');
 
@@ -31,14 +29,12 @@ export default function Subjects() {
     const fetchData = async () => {
       setLoading(true);
       try {
-        const [subjectData, teacherData, classData, gradeData] = await Promise.all([
+        const [subjectData, classData, gradeData] = await Promise.all([
           subjectService.getAllSubjects(),
-          teacherService.getAllTeachers(),
           clasService.getAllClases(),
           gradeService.getAllGrades()
         ]);
         setSubjects(subjectData);
-        setTeachers(teacherData);
         setClasses(classData);
         setGrades(gradeData);
       } catch (err) {
@@ -58,7 +54,6 @@ export default function Subjects() {
   const handleSubmit = async () => {
   const requiredFields = [
     { key: 'subjectname', label: 'Subject Name' },
-    { key: 'teacher', label: 'Teacher' },
     { key: 'clas', label: 'Class' },
     { key: 'grade', label: 'Grade' },
   ];
@@ -87,7 +82,7 @@ export default function Subjects() {
       const refreshed = await subjectService.getAllSubjects();
       setSubjects(refreshed);
 
-      setForm({ subjectname: '', teacher: '', clas: '', grade: '', madrasahid: madrasahId });
+      setForm({ subjectname: '', clas: '', grade: '', madrasahid: madrasahId });
       setEditingId(null);
       document.getElementById('closeModalBtn')?.click();
     } catch (err) {
@@ -116,11 +111,10 @@ export default function Subjects() {
 
   const filteredSubjects = subjects.filter((s) => {
     const matchSearch = s.subjectname?.toLowerCase().includes(search.toLowerCase());
-    const matchTeacher = filterTeacher ? s.teacher === filterTeacher : true;
     const matchClas = filterClas ? s.clas === filterClas : true;
     const matchGrade = filterGrade ? s.grade === filterGrade : true;
 
-    return matchSearch && matchTeacher && matchClas && matchGrade;
+    return matchSearch && matchClas && matchGrade;
   });
 
 
@@ -134,7 +128,7 @@ export default function Subjects() {
             data-bs-toggle="modal"
             data-bs-target="#exampleModal"
             onClick={() => {
-              setForm({ subjectname: '', teacher: '', clas: '', grade: '', madrasahid: madrasahId });
+              setForm({ subjectname: '', clas: '', grade: '', madrasahid: madrasahId });
               setEditingId(null);
             }}
             disabled={loading}
@@ -150,12 +144,6 @@ export default function Subjects() {
           />
 
           <div className="d-flex gap-2 float-end">
-            <select className="form-select form-select-sm" value={filterTeacher} onChange={(e) => setFilterTeacher(e.target.value)}>
-              <option value="">All Teachers</option>
-              {teachers.map((t) => (
-                <option key={t.id} value={t.username}>{t.username}</option>
-              ))}
-            </select>
 
             <select className="form-select form-select-sm" value={filterClas} onChange={(e) => setFilterClas(e.target.value)}>
               <option value="">All Classes</option>
@@ -185,7 +173,6 @@ export default function Subjects() {
         onSubmit={handleSubmit}
         loading={loading}
         isEditing={!!editingId}
-        teachers={teachers}
         classes={classes}
         grades={grades}
       />
@@ -197,7 +184,6 @@ export default function Subjects() {
           <tr>
             <th>#</th>
             <th>Subject</th>
-            <th>Teacher</th>
             <th>Class</th>
             <th>Grade</th>
             <th>Date</th>
@@ -210,7 +196,6 @@ export default function Subjects() {
             <tr key={subject.id || index}>
               <td>{index + 1}</td>
               <td>{subject.subjectname}</td>
-              <td>{subject.teacherData.username}</td>
               <td>{subject.clasData.clas}</td>
               <td>{subject.gradeData.gradename}</td>
               <td>{subject.createdAt?.substring(0, 10)}</td>
@@ -227,7 +212,6 @@ export default function Subjects() {
                   onClick={() => {
                     setForm({
                       subjectname: subject.subjectname,
-                      teacher: subject.teacher,
                       clas: subject.clas,
                       grade: subject.grade
                     });

@@ -25,14 +25,16 @@ export default function Teachers() {
       setLoading(true);
       try {
         const data = await teacherService.getAllTeachers();
+        console.log(data)
         const teachersOnly = data.filter(user => user.designation !== "Parent");
 
         const subjectdata = await subjectService.getAllSubjects();
         
         setTeachers(teachersOnly);
         setSubjects(subjectdata);
+
       } catch (err) {
-        console.error(err);
+        console.error('this is the error here',err);
       } finally {
         setLoading(false);
       }
@@ -46,47 +48,51 @@ export default function Teachers() {
     setForm((prev) => ({ ...prev, [id]: value }));
   };
 
-  const handleSubmit = async () => {
-    const requiredFields = [
-      { key: 'username', label: 'Name' },
-      { key: 'email', label: 'Email' },
-      { key: 'phone', label: 'Phone' },
-      { key: 'password', label: 'Password' },
-      // { key: 'subject', label: 'Subject' },
-      { key: 'designation', label: 'Designation' },
-    ];
+  // src/pages/Teachers/Teachers.jsx
 
-    const missingFields = requiredFields.filter(field => !form[field.key]?.trim());
+const handleSubmit = async () => {
+  const requiredFields = [
+    { key: 'username', label: 'Name' },
+    { key: 'email', label: 'Email' },
+    { key: 'phone', label: 'Phone' },
+    { key: 'designation', label: 'Designation' },
+  ];
 
-    if (missingFields.length > 0) {
-      const missingNames = missingFields.map(field => field.label).join(', ');
-      toast.error(`Missing: ${missingNames}`);
-      return;
+  const missingFields = requiredFields.filter(field => !form[field.key]?.trim());
+
+  if (missingFields.length > 0) {
+    const missingNames = missingFields.map(field => field.label).join(', ');
+    toast.error(`Missing: ${missingNames}`);
+    return;
+  }
+
+  setLoading(true);
+
+  try {
+    if (editingId) {
+      await teacherService.updateTeacher(editingId, form);
+      toast.success("Teacher Updated Successfully");
+    } else {
+      await teacherService.createTeachers(form);
+      toast.success("Teacher Created Successfully");
     }
 
-    setLoading(true);
+    setForm({ username: '', phone: '', email: '', subject: '', password: '', designation: '', madrasahid: madrasahId });
+    setEditingId(null);
+    document.getElementById('closeModalBtn')?.click();
 
-    try {
-      if (editingId) {
-        const updated = await teacherService.updateTeacher(editingId, form);
-        setTeachers((prev) => prev.map((t) => (t.id === editingId ? updated : t)));
-        toast.success("Teacher Updated Succesfully");
-      } else {
-        const created = await teacherService.createTeachers(form);
-        setTeachers((prev) => [...prev, created]);
-        toast.success("Teacher Created Succesfully");
-      }
+    // Reload the page after a brief delay so the user sees the toast
+    setTimeout(() => {
+      window.location.reload();
+    }, 500);
 
-      setForm({ username: '', phone: '', email: '', subject: '', password: '', designation: '', madrasahid: madrasahId });
-      setEditingId(null);
-      document.getElementById('closeModalBtn')?.click();
-    } catch (err) {
-      toast.error("Error creating teacher");
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
-  };
+  } catch (err) {
+    toast.error("Error saving teacher");
+    console.error(err);
+  } finally {
+    setLoading(false);
+  }
+};
 
   const handleDelete = async (id) => {
     if (!window.confirm('Are you sure you want to delete this teacher?')) return;

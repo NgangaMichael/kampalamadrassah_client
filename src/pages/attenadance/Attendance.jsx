@@ -18,30 +18,43 @@ export default function Attendance() {
   const [classes, setClasses] = useState([]);
 
   useEffect(() => {
-    const fetchStudents = async () => {
-      try {
-        const data = await studentService.getAllStudents();
-        const attendances = await attendanceService.getAllAttendance();
-        setStudents(data);
-        setFilteredStudents(data);
-        console.log('atee......', attendances);
+  const fetchStudents = async () => {
+    try {
+      // 1. Fetch Students
+      const data = await studentService.getAllStudents();
+      setStudents(data);
+      setFilteredStudents(data);
 
-        // Extract unique classes
-        const uniqueClasses = [...new Set(data.map(s => s.clasData.clas))].sort();
-        setClasses(uniqueClasses);
+      // Extract unique classes safely using optional chaining
+      const uniqueClasses = [
+        ...new Set(data.map((s) => s.clasData?.clas).filter(Boolean))
+      ].sort();
+      setClasses(uniqueClasses);
 
-        // Set default status to "Present" for all
-        const defaultStatus = {};
-        data.forEach((s) => {
-          defaultStatus[s.id] = ["Present"];
-        });
-        setAttendance(defaultStatus);
-      } catch (err) {
-        toast.error('Failed to load students');
-      }
-    };
-    fetchStudents();
-  }, []);
+      // Set default status to "Present" for all
+      const defaultStatus = {};
+      data.forEach((s) => {
+        defaultStatus[s.id] = ["Present"];
+      });
+      setAttendance(defaultStatus);
+    } catch (err) {
+      console.error('Error loading students:', err);
+      toast.error('Failed to load students');
+      return; // Stop execution if students fail to load
+    }
+
+    // 2. Fetch Attendance independently (won't trigger "Failed to load students" if it fails)
+    try {
+      const attendances = await attendanceService.getAllAttendance();
+      console.log('attendances......', attendances);
+    } catch (err) {
+      console.error('Error loading existing attendance logs:', err);
+      // Optional: separate subtle toast or silent error
+    }
+  };
+
+  fetchStudents();
+}, []);
 
   // Filter students when class selection changes
   useEffect(() => {

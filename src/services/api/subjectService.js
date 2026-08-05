@@ -20,7 +20,6 @@ export const subjectService = {
     try {
       const payload = {
         subjectname: subjectData.subjectname,
-        teacher: subjectData.teacher,
         clas: subjectData.clas,
         grade: subjectData.grade,
         madrasahid: subjectData.madrasahid
@@ -51,7 +50,6 @@ export const subjectService = {
     try {
       const payload = {
         subjectname: subjectData.subjectname,
-        teacher: subjectData.teacher,
         clas: subjectData.clas,
         grade: subjectData.grade
       };

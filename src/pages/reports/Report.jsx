@@ -458,7 +458,7 @@ const handleExportReport = () => {
             onClick={() => generateFeeNote(schoolfee)}
           ></i>
 
-          <i
+          {/* <i
             className="fa-solid fa-pen-to-square mx-1"
             style={{ cursor: "pointer" }}
             data-bs-toggle="modal"
@@ -480,7 +480,7 @@ const handleExportReport = () => {
             className="fa-solid fa-trash"
             style={{ cursor: "pointer" }}
             onClick={() => handleDelete(schoolfee.id)}
-          ></i>
+          ></i> */}
         </td>
       </tr>
     ))
