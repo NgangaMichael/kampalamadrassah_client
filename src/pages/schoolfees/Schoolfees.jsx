@@ -52,7 +52,7 @@ export default function Schoolfees() {
     fetchSchoolfees();
   }, []);
 
-    useEffect(() => {
+  useEffect(() => {
     const fetchDropdownData = async () => {
       try {
         const [studentData, parentData] = await Promise.all([
@@ -69,7 +69,6 @@ export default function Schoolfees() {
 
     fetchDropdownData();
   }, []);
-
 
   const handleChange = (e) => {
     const { id, value } = e.target;
@@ -97,22 +96,20 @@ export default function Schoolfees() {
       return;
     }
 
-  setLoading(true);
+    setLoading(true);
 
-  try {
-
-    if (editingId) {
-      await schoolfeeService.updateSchoolfee(editingId, form);
-      const updatedList = await schoolfeeService.getAllSchoolfees();
-      setSchoolfees(updatedList);
-      toast.success('Fee Updated successfully!');
-    } else {
-      await schoolfeeService.createSchoolfees(form);
-      const updatedList = await schoolfeeService.getAllSchoolfees();
-      setSchoolfees(updatedList);
-      toast.success('Fee added successfully!');
-    }
-
+    try {
+      if (editingId) {
+        await schoolfeeService.updateSchoolfee(editingId, form);
+        const updatedList = await schoolfeeService.getAllSchoolfees();
+        setSchoolfees(updatedList);
+        toast.success('Fee Updated successfully!');
+      } else {
+        await schoolfeeService.createSchoolfees(form);
+        const updatedList = await schoolfeeService.getAllSchoolfees();
+        setSchoolfees(updatedList);
+        toast.success('Fee added successfully!');
+      }
 
       // Reset form
       setForm({ student: '', amount: '', term: '', year: '', parent: '', studentId: '', madrasahid: madrasahId });
@@ -126,7 +123,6 @@ export default function Schoolfees() {
     }
   };
 
-
   const handleDelete = async (schoolfeeId) => {
     if (window.confirm('Are you sure you want to delete this schoolfee?')) {
       setLoading(true);
@@ -135,7 +131,7 @@ export default function Schoolfees() {
         setSchoolfees((prev) => prev.filter(schoolfee => schoolfee.id !== schoolfeeId));
         toast.success('Fee Deleted successfully!');
       } catch (err) {
-        toast.success('Error Deleting Fee');
+        toast.error('Error Deleting Fee');
         console.error('Error deleting schoolfee:', err);
       } finally {
         setLoading(false);
@@ -143,113 +139,112 @@ export default function Schoolfees() {
     }
   };
 
-const generateFeeNote = (schoolfee) => {
-  const doc = new jsPDF();
+  const generateFeeNote = (schoolfee) => {
+    const doc = new jsPDF();
 
-  // ===== HEADER =====
-  doc.setFontSize(16);
-  doc.setFont("helvetica", "bold");
-  doc.text("HAYDARI MADRASAH NAIROBI", 105, 15, { align: "center" });
+    // ===== HEADER =====
+    doc.setFontSize(16);
+    doc.setFont("helvetica", "bold");
+    doc.text("HAYDARI MADRASAH NAIROBI", 105, 15, { align: "center" });
 
-  doc.setFontSize(10);
-  doc.setFont("helvetica", "normal");
-  doc.text("P.O Box 12345 - Nairobi, Kenya", 105, 22, { align: "center" });
-  doc.text("Tel: +254 700 000000 | Email: hmn@saaj.co.ke", 105, 28, { align: "center" });
+    doc.setFontSize(10);
+    doc.setFont("helvetica", "normal");
+    doc.text("P.O Box 12345 - Nairobi, Kenya", 105, 22, { align: "center" });
+    doc.text("Tel: +254 700 000000 | Email: hmn@saaj.co.ke", 105, 28, { align: "center" });
 
-  // Horizontal line
-  doc.setLineWidth(0.5);
-  doc.line(20, 32, 190, 32);
+    // Horizontal line
+    doc.setLineWidth(0.5);
+    doc.line(20, 32, 190, 32);
 
-  // ===== TITLE =====
-  doc.setFontSize(14);
-  doc.setFont("helvetica", "bold");
-  doc.setTextColor(0, 0, 150);
-  doc.text("FEE NOTE", 105, 42, { align: "center" });
+    // ===== TITLE =====
+    doc.setFontSize(14);
+    doc.setFont("helvetica", "bold");
+    doc.setTextColor(0, 0, 150);
+    doc.text("FEE NOTE", 105, 42, { align: "center" });
 
-  doc.setFontSize(10);
-  doc.setTextColor(0, 0, 0);
-  doc.text(`Date: ${new Date().toLocaleDateString()}`, 190, 42, { align: "right" });
+    doc.setFontSize(10);
+    doc.setTextColor(0, 0, 0);
+    doc.text(`Date: ${new Date().toLocaleDateString()}`, 190, 42, { align: "right" });
 
-  // ===== STUDENT INFO TABLE =====
-  autoTable(doc, {
-    startY: 50,
-    theme: "grid",
-    styles: { fontSize: 10 },
-    headStyles: { fillColor: [0, 0, 150], textColor: 255, halign: "left" },
-    body: [
-      ["Student Name", schoolfee.studentData.name],
-      ["Class", schoolfee.studentData.clasData.clas],
-      ["Band", schoolfee.studentData.gradeData.gradename],
-      ["File Number", schoolfee.id],
-      ["Term", schoolfee.term],
-      ["Year", schoolfee.year],
-      ["Parent", schoolfee.studentData.parentData.username],
-    ],
-  });
+    // ===== STUDENT INFO TABLE =====
+    autoTable(doc, {
+      startY: 50,
+      theme: "grid",
+      styles: { fontSize: 10 },
+      headStyles: { fillColor: [0, 0, 150], textColor: 255, halign: "left" },
+      body: [
+        ["Student Name", schoolfee.studentData?.name || schoolfee.student],
+        ["Class", schoolfee.studentData?.clasData?.clas || "N/A"],
+        ["Band", schoolfee.studentData?.gradeData?.gradename || "N/A"],
+        ["File Number", schoolfee.id],
+        ["Term", schoolfee.term],
+        ["Year", schoolfee.year],
+        ["Parent", schoolfee.studentData?.parentData?.username || schoolfee.parent || "N/A"],
+      ],
+    });
 
-  // ===== FEES BREAKDOWN TABLE =====
-  autoTable(doc, {
-    startY: doc.lastAutoTable.finalY + 10,
-    theme: "grid",
-    styles: { fontSize: 10, halign: "center" },
-    head: [["Description", "Amount (Ksh)"]],
-    body: [
-      ["Fees Paid", schoolfee.amount],
-      ["Balance", schoolfee.balance > 0 ? schoolfee.balance : "0"],
-      ["Total", Number(schoolfee.amount) + Number(schoolfee.balance || 0)],
-    ],
-    headStyles: { fillColor: [0, 100, 0], textColor: 255 },
-  });
+    // ===== FEES BREAKDOWN TABLE =====
+    autoTable(doc, {
+      startY: doc.lastAutoTable.finalY + 10,
+      theme: "grid",
+      styles: { fontSize: 10, halign: "center" },
+      head: [["Description", "Amount (Ksh)"]],
+      body: [
+        ["Fees Paid", schoolfee.amount],
+        ["Balance", schoolfee.balance > 0 ? schoolfee.balance : "0"],
+        ["Total", Number(schoolfee.amount) + Number(schoolfee.balance || 0)],
+      ],
+      headStyles: { fillColor: [0, 100, 0], textColor: 255 },
+    });
 
-  // ===== NOTE TEXT =====
-  const noteText = `The Madrasah incurs a cost per child of Ksh. 20,000 per annum. 
+    // ===== NOTE TEXT =====
+    const noteText = `The Madrasah incurs a cost per child of Ksh. 20,000 per annum. 
 All Parents are requested to make a minimum payment of Ksh. 10,000 per child, 
 and make their best effort to pay the full amount to enable our Madrasah 
 conduct classes smoothly.`;
 
-  doc.setFontSize(10);
-  doc.setFont("helvetica", "normal");
-  doc.text(noteText, 20, doc.lastAutoTable.finalY + 15, { maxWidth: 170 });
+    doc.setFontSize(10);
+    doc.setFont("helvetica", "normal");
+    doc.text(noteText, 20, doc.lastAutoTable.finalY + 15, { maxWidth: 170 });
 
-  // ===== BALANCE / CLEAR MESSAGE =====
-  doc.setFont("helvetica", "bold");
-  if (Number(schoolfee.balance) > 0) {
-    doc.setTextColor(200, 0, 0);
+    // ===== BALANCE / CLEAR MESSAGE =====
+    doc.setFont("helvetica", "bold");
+    if (Number(schoolfee.balance) > 0) {
+      doc.setTextColor(200, 0, 0);
+      doc.text(
+        `Balance of Ksh. ${schoolfee.balance} should be cleared promptly.`,
+        20,
+        doc.lastAutoTable.finalY + 40
+      );
+    } else {
+      doc.setTextColor(0, 150, 0);
+      doc.text(
+        "All fees cleared. Thank you for your support.",
+        20,
+        doc.lastAutoTable.finalY + 40
+      );
+    }
+
+    // ===== FOOTER =====
+    doc.setFontSize(9);
+    doc.setFont("helvetica", "italic");
+    doc.setTextColor(0, 0, 0);
     doc.text(
-      `Balance of Ksh. ${schoolfee.balance} should be cleared promptly.`,
-      20,
-      doc.lastAutoTable.finalY + 40
+      "If you have already cleared your dues, kindly get in touch with HMN Admin via email to update our records.",
+      105,
+      280,
+      { align: "center", maxWidth: 180 }
     );
-  } else {
-    doc.setTextColor(0, 150, 0);
-    doc.text(
-      "All fees cleared. Thank you for your support.",
-      20,
-      doc.lastAutoTable.finalY + 40
-    );
-  }
 
-  // ===== FOOTER =====
-  doc.setFontSize(9);
-  doc.setFont("helvetica", "italic");
-  doc.setTextColor(0, 0, 0);
-  doc.text(
-    "If you have already cleared your dues, kindly get in touch with HMN Admin via email to update our records.",
-    105,
-    280,
-    { align: "center", maxWidth: 180 }
-  );
-
-  // ===== SAVE FILE =====
-  doc.save(`Fee_Note_${schoolfee.student}.pdf`);
-};
+    // ===== SAVE FILE =====
+    doc.save(`Fee_Note_${schoolfee.student}.pdf`);
+  };
 
   return (
     <div>
-
       <div className="card card1">
         <div className="card-body">
-          <h6 className="card-title cardt"> <span><i class="fa-solid fa-circle-dot"></i></span> Fees List</h6>
+          <h6 className="card-title cardt"> <span><i className="fa-solid fa-circle-dot"></i></span> Fees List</h6>
           <Link to='/expenses'>
             <button className="btn btn-sm btn-light float-end mx-1">Expenses</button>
           </Link>
@@ -303,7 +298,7 @@ conduct classes smoothly.`;
             </select>
           </div>
 
-          <div className=''>
+          <div>
             <p className="my-1">Total number of Students: <span className="fw-bold">{totalStudents}</span></p>
             <p className="my-1">Cumulative Paid Fees: <span className="fw-bold">{paidFee}</span></p>
             <p className="my-1">Cumulative Fees Balance: <span className="fw-bold">{balanceFee}</span></p>
@@ -321,97 +316,97 @@ conduct classes smoothly.`;
       />
 
       {loading && <div className="text-center">Loading...</div>}
-      <table className="table table-striped">
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>Student</th>
-            <th>Amount</th>
-            <th>Term</th>
-            <th>Year</th>
-            <th>Parent</th>
-            <th>Balance</th>
-            <th>Created At</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {schoolfees.length > 0 ? (
-          schoolfees
-            .filter((fee) => 
-              fee.student?.toLowerCase().includes(searchTerm.toLowerCase()) &&
-              (filterTerm ? fee.term === filterTerm : true) &&
-              (filterParent ? fee.parent === filterParent : true)
-            )
-            .map((schoolfee, index) => (
-            <tr key={schoolfee.id || index}>
-              <td>{index + 1}</td>
-              <td>{schoolfee.student}</td>
-              <td>{schoolfee.amount}</td>
-              <td>{schoolfee.term}</td>
-              <td>{schoolfee.year}</td>
-              {/* <td>{schoolfee.studentData.parentData.username}</td> */}
-              <td>{schoolfee.studentData?.parentData?.username || schoolfee.parent || 'N/A'}</td>
-              <td
-                style={{
-                  color:
-                    Number(schoolfee.balance) < 0
-                      ? "green"
-                      : Number(schoolfee.balance) > 0
-                      ? "red"
-                      : "black"
-                }}
-              >
-                {schoolfee.balance}
-              </td>
-              <td>{schoolfee.createdAt?.substring(0, 10)}</td>
-              <td>
-                <Link to={`/schoolfeedetails/${schoolfee.studentId}`}>
-                  <i className="fa-solid fa-eye" style={{ cursor: 'pointer' }}></i>
-                </Link>
-                <i 
-                  className="fa-solid fa-print mx-2" 
-                  style={{cursor: 'pointer'}} 
-                  onClick={() => generateFeeNote(schoolfee)}
-                ></i>
 
-                {/* <i className="fa-solid fa-pen-to-square mx-1" style={{cursor: 'pointer'}}></i> */}
-                
-                  <i
-                  className="fa-solid fa-pen-to-square mx-1"
-                  style={{ cursor: 'pointer' }}
-                  data-bs-toggle="modal"
-                  data-bs-target="#exampleModal"
-                  onClick={() => {
-                    setForm({
-                      student: schoolfee.student,
-                      studentId: schoolfee.studentId, // <-- add this
-                      amount: schoolfee.amount,
-                      term: schoolfee.term,
-                      year: schoolfee.year,
-                      parent: schoolfee.parent,
-                      // balance: schoolfee.balance
-                    });
-                    setEditingId(schoolfee.id);
-                  }}
-                ></i>
-
-                <i 
-                  className="fa-solid fa-trash" 
-                  style={{cursor: 'pointer'}} 
-                  onClick={() => handleDelete(schoolfee.id)}
-                ></i>
-              </td>
-            </tr>
-          ))):(
+      {/* Scrollable Container for Table */}
+      <div style={{ maxHeight: 'calc(100vh - 280px)', overflowY: 'auto' }}>
+        <table className="table table-striped">
+          <thead>
             <tr>
-              <td colSpan="9" className="text-center">
-                No Fees found.
-              </td>
+              <th>#</th>
+              <th>Student</th>
+              <th>Amount</th>
+              <th>Term</th>
+              <th>Year</th>
+              <th>Parent</th>
+              <th>Balance</th>
+              <th>Created At</th>
+              <th>Actions</th>
             </tr>
-          )}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {schoolfees.length > 0 ? (
+            schoolfees
+              .filter((fee) => 
+                fee.student?.toLowerCase().includes(searchTerm.toLowerCase()) &&
+                (filterTerm ? fee.term === filterTerm : true) &&
+                (filterParent ? fee.parent === filterParent : true)
+              )
+              .map((schoolfee, index) => (
+              <tr key={schoolfee.id || index}>
+                <td>{index + 1}</td>
+                <td>{schoolfee.student}</td>
+                <td>{schoolfee.amount}</td>
+                <td>{schoolfee.term}</td>
+                <td>{schoolfee.year}</td>
+                <td>{schoolfee.studentData?.parentData?.username || schoolfee.parent || 'N/A'}</td>
+                <td
+                  style={{
+                    color:
+                      Number(schoolfee.balance) < 0
+                        ? "green"
+                        : Number(schoolfee.balance) > 0
+                        ? "red"
+                        : "black"
+                  }}
+                >
+                  {schoolfee.balance}
+                </td>
+                <td>{schoolfee.createdAt?.substring(0, 10)}</td>
+                <td>
+                  <Link to={`/schoolfeedetails/${schoolfee.studentId}`}>
+                    <i className="fa-solid fa-eye" style={{ cursor: 'pointer' }}></i>
+                  </Link>
+                  <i 
+                    className="fa-solid fa-print mx-2" 
+                    style={{cursor: 'pointer'}} 
+                    onClick={() => generateFeeNote(schoolfee)}
+                  ></i>
+
+                  <i
+                    className="fa-solid fa-pen-to-square mx-1"
+                    style={{ cursor: 'pointer' }}
+                    data-bs-toggle="modal"
+                    data-bs-target="#exampleModal"
+                    onClick={() => {
+                      setForm({
+                        student: schoolfee.student,
+                        studentId: schoolfee.studentId,
+                        amount: schoolfee.amount,
+                        term: schoolfee.term,
+                        year: schoolfee.year,
+                        parent: schoolfee.parent,
+                      });
+                      setEditingId(schoolfee.id);
+                    }}
+                  ></i>
+
+                  <i 
+                    className="fa-solid fa-trash" 
+                    style={{cursor: 'pointer'}} 
+                    onClick={() => handleDelete(schoolfee.id)}
+                  ></i>
+                </td>
+              </tr>
+            ))):(
+              <tr>
+                <td colSpan="9" className="text-center">
+                  No Fees found.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
       <ToastContainer />
     </div>
   );

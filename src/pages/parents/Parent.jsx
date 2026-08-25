@@ -4,6 +4,7 @@ import ParentModal from './ParentModal';
 import { useAuth } from '../../context/AuthContext';
 import { ToastContainer, toast } from 'react-toastify';
 import { Link } from 'react-router-dom';
+
 export default function Parents() {
   const { user } = useAuth();
   const madrasahId = user?.madrasahId;
@@ -72,39 +73,35 @@ export default function Parents() {
 
     setLoading(true);
     try {
-  if (editingParentId) {
-    const updatedParent = await parentService.updateParent(editingParentId, form);
-    setParents((prev) =>
-      prev.map((p) => (p.id === editingParentId ? updatedParent : p))
-    );
-    toast.success("Parent Updated Successfully");
-  } else {
-    const newParent = await parentService.createParents(form);
-    setParents((prev) => [...prev, newParent]);
-    toast.success("Parent Created Successfully");
-  }
+      if (editingParentId) {
+        const updatedParent = await parentService.updateParent(editingParentId, form);
+        setParents((prev) =>
+          prev.map((p) => (p.id === editingParentId ? updatedParent : p))
+        );
+        toast.success("Parent Updated Successfully");
+      } else {
+        const newParent = await parentService.createParents(form);
+        setParents((prev) => [...prev, newParent]);
+        toast.success("Parent Created Successfully");
+      }
 
-  setForm({ username: '', email: '', phone: '', password: '', address: '', relationshiptostudent: '', madrasahid: madrasahId });
-  setEditingParentId(null);
-  document.getElementById('closeModalBtn')?.click();
-} catch (err) {
-  console.error('Error in parent submit:', err);
+      setForm({ username: '', email: '', phone: '', password: '', address: '', relationshiptostudent: '', madrasahid: madrasahId });
+      setEditingParentId(null);
+      document.getElementById('closeModalBtn')?.click();
+    } catch (err) {
+      console.error('Error in parent submit:', err);
 
-  // 1. Try to get the specific message from backend (err.response.data.error)
-  // 2. Fallback to err.message
-  // 3. Final fallback to a generic string
-  const errorMessage = 
-    err.response?.data?.error || 
-    err.response?.data?.message || 
-    err.message || 
-    "An unexpected error occurred. Please try again.";
+      const errorMessage = 
+        err.response?.data?.error || 
+        err.response?.data?.message || 
+        err.message || 
+        "An unexpected error occurred. Please try again.";
 
-  toast.error(errorMessage);
-} finally {
-  setLoading(false);
-}
+      toast.error(errorMessage);
+    } finally {
+      setLoading(false);
+    }
   };
-
 
   const handleDelete = async (parentId) => {
     if (window.confirm('Are you sure you want to delete this parent?')) {
@@ -114,7 +111,7 @@ export default function Parents() {
         setParents((prev) => prev.filter(parent => parent.id !== parentId));
         toast.success("Parent Deleted Succesfully");
       } catch (err) {
-        toast.success("Error Deleting Parent");
+        toast.error("Error Deleting Parent");
         console.error('Error deleting parent:', err);
       } finally {
         setLoading(false);
@@ -128,13 +125,11 @@ export default function Parents() {
     return matchName && matchRelationship;
   });
 
-
   return (
     <div>  
-
       <div className="card card1">
         <div className="card-body">
-          <h6 className="card-title cardt"> <span><i class="fa-solid fa-circle-dot"></i></span> Parents List</h6>
+          <h6 className="card-title cardt"> <span><i className="fa-solid fa-circle-dot"></i></span> Parents List</h6>
           <button 
               type="button" 
               className="btn btn-light btn-sm float-end" 
@@ -143,7 +138,7 @@ export default function Parents() {
               disabled={loading}
               onClick={() => {
                 setForm({ username: '', email: '', phone: '', password: '', address: '', relationshiptostudent: '', madrasahid: madrasahId });
-                setEditingParentId(parent.id);
+                setEditingParentId(null);
               }}
             >
               Add Parent
@@ -163,20 +158,17 @@ export default function Parents() {
             onChange={(e) => setFilterRelationship(e.target.value)}
           >
             <option value="">All Relationships</option>
-            {/* These should match your actual data values */}
             <option value="Father">Father</option>
             <option value="Mother">Mother</option>
             <option value="Guardian">Guardian</option>
             <option value="Uncle">Uncle</option>
           </select>
 
-
-          <div className=''>
+          <div>
             <p className="my-1">Total number of Parents: <span className="fw-bold">{totalParents}</span></p>
           </div>
         </div>
       </div>
-
 
       <ParentModal
         form={form}
@@ -186,71 +178,73 @@ export default function Parents() {
         isEditing={!!editingParentId}
       />
 
-      <table className="table table-striped">
-        <thead>
-          <tr>
-            <th scope="col">#</th>
-            <th scope="col">Name</th>
-            <th scope="col">Email</th>
-            <th scope="col">Phone</th>
-            <th scope="col">Address</th>
-            <th scope="col">Relationship</th>
-            <th scope="col">Date</th>
-            <th scope="col">Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {filteredParents.length > 0 ? (
-          filteredParents.map((parent, index) => (
-            <tr key={parent.id || index}>
-              <td>{index + 1}</td>
-              <td>{parent.username}</td>
-              <td>{parent.email}</td>
-              <td>{parent.phone}</td>
-              <td>{parent.address}</td>
-              <td>{parent.relationshiptostudent}</td>
-              <td>{parent.createdAt?.substring(0, 10)}</td>
-              <td>
-                <Link to={`/parentdetails/${parent.id}`}>
-                  <i className="fa-solid fa-eye" style={{ cursor: 'pointer' }}></i>
-                </Link>
-                <i
-                  className="fa-solid fa-pen-to-square mx-1"
-                  style={{ cursor: 'pointer' }}
-                  data-bs-toggle="modal"
-                  data-bs-target="#exampleModal"
-                  onClick={() => {
-                    setForm({
-                      username: parent.username,
-                      email: parent.email,
-                      phone: parent.phone,
-                      address: parent.address,
-                      password: "",
-                      relationshiptostudent: parent.relationshiptostudent,
-                      madrasahid: madrasahId,
-                    });
-                    setEditingParentId(parent.id);
-                  }}
-                ></i>
-
-                <i 
-                  className="fa-solid fa-trash" 
-                  style={{cursor: 'pointer'}} 
-                  onClick={() => handleDelete(parent.id)}
-                ></i>
-              </td>
-            </tr>
-          ))): (
+      {/* Scrollable Container for Table */}
+      <div style={{ maxHeight: 'calc(100vh - 280px)', overflowY: 'auto' }}>
+        <table className="table table-striped">
+          <thead>
             <tr>
-              <td colSpan="9" className="text-center">
-                No Parents found.
-              </td>
+              <th scope="col">#</th>
+              <th scope="col">Name</th>
+              <th scope="col">Email</th>
+              <th scope="col">Phone</th>
+              <th scope="col">Address</th>
+              <th scope="col">Relationship</th>
+              <th scope="col">Date</th>
+              <th scope="col">Actions</th>
             </tr>
-          )}
+          </thead>
+          <tbody>
+            {filteredParents.length > 0 ? (
+            filteredParents.map((parent, index) => (
+              <tr key={parent.id || index}>
+                <td>{index + 1}</td>
+                <td>{parent.username}</td>
+                <td>{parent.email}</td>
+                <td>{parent.phone}</td>
+                <td>{parent.address}</td>
+                <td>{parent.relationshiptostudent}</td>
+                <td>{parent.createdAt?.substring(0, 10)}</td>
+                <td>
+                  <Link to={`/parentdetails/${parent.id}`}>
+                    <i className="fa-solid fa-eye" style={{ cursor: 'pointer' }}></i>
+                  </Link>
+                  <i
+                    className="fa-solid fa-pen-to-square mx-1"
+                    style={{ cursor: 'pointer' }}
+                    data-bs-toggle="modal"
+                    data-bs-target="#exampleModal"
+                    onClick={() => {
+                      setForm({
+                        username: parent.username,
+                        email: parent.email,
+                        phone: parent.phone,
+                        address: parent.address,
+                        password: "",
+                        relationshiptostudent: parent.relationshiptostudent,
+                        madrasahid: madrasahId,
+                      });
+                      setEditingParentId(parent.id);
+                    }}
+                  ></i>
 
-        </tbody>
-      </table>
-    <ToastContainer />
+                  <i 
+                    className="fa-solid fa-trash" 
+                    style={{cursor: 'pointer'}} 
+                    onClick={() => handleDelete(parent.id)}
+                  ></i>
+                </td>
+              </tr>
+            ))): (
+              <tr>
+                <td colSpan="8" className="text-center">
+                  No Parents found.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+      <ToastContainer />
     </div>
   );
 }

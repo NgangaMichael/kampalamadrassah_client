@@ -404,6 +404,7 @@ const handleExportReport = () => {
       </div>
 
       {loading && <div className="text-center">Loading...</div>}
+      <div style={{ maxHeight: 'calc(100vh - 280px)', overflowY: 'auto' }}>
       <table className="table table-striped">
         <thead>
           <tr>
@@ -494,6 +495,7 @@ const handleExportReport = () => {
 </tbody>
 
       </table>
+      </div>
       <ToastContainer />
     </div>
   );

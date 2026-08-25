@@ -158,6 +158,7 @@ export default function Attendance() {
         </div>
       </div>
 
+      <div style={{ maxHeight: 'calc(100vh - 280px)', overflowY: 'auto' }}>
       <table className="table table-striped">
         <thead>
           <tr>
@@ -223,7 +224,7 @@ export default function Attendance() {
           )}
         </tbody>
       </table>
-
+      </div>
       <button onClick={handleSubmit} className="btn btn-primary btn-sm">
         Submit Attendance
       </button>

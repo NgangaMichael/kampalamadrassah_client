@@ -48,51 +48,49 @@ export default function Teachers() {
     setForm((prev) => ({ ...prev, [id]: value }));
   };
 
-  // src/pages/Teachers/Teachers.jsx
+  const handleSubmit = async () => {
+    const requiredFields = [
+      { key: 'username', label: 'Name' },
+      { key: 'email', label: 'Email' },
+      { key: 'phone', label: 'Phone' },
+      { key: 'designation', label: 'Designation' },
+    ];
 
-const handleSubmit = async () => {
-  const requiredFields = [
-    { key: 'username', label: 'Name' },
-    { key: 'email', label: 'Email' },
-    { key: 'phone', label: 'Phone' },
-    { key: 'designation', label: 'Designation' },
-  ];
+    const missingFields = requiredFields.filter(field => !form[field.key]?.trim());
 
-  const missingFields = requiredFields.filter(field => !form[field.key]?.trim());
-
-  if (missingFields.length > 0) {
-    const missingNames = missingFields.map(field => field.label).join(', ');
-    toast.error(`Missing: ${missingNames}`);
-    return;
-  }
-
-  setLoading(true);
-
-  try {
-    if (editingId) {
-      await teacherService.updateTeacher(editingId, form);
-      toast.success("Teacher Updated Successfully");
-    } else {
-      await teacherService.createTeachers(form);
-      toast.success("Teacher Created Successfully");
+    if (missingFields.length > 0) {
+      const missingNames = missingFields.map(field => field.label).join(', ');
+      toast.error(`Missing: ${missingNames}`);
+      return;
     }
 
-    setForm({ username: '', phone: '', email: '', subject: '', password: '', designation: '', madrasahid: madrasahId });
-    setEditingId(null);
-    document.getElementById('closeModalBtn')?.click();
+    setLoading(true);
 
-    // Reload the page after a brief delay so the user sees the toast
-    setTimeout(() => {
-      window.location.reload();
-    }, 500);
+    try {
+      if (editingId) {
+        await teacherService.updateTeacher(editingId, form);
+        toast.success("Teacher Updated Successfully");
+      } else {
+        await teacherService.createTeachers(form);
+        toast.success("Teacher Created Successfully");
+      }
 
-  } catch (err) {
-    toast.error("Error saving teacher");
-    console.error(err);
-  } finally {
-    setLoading(false);
-  }
-};
+      setForm({ username: '', phone: '', email: '', subject: '', password: '', designation: '', madrasahid: madrasahId });
+      setEditingId(null);
+      document.getElementById('closeModalBtn')?.click();
+
+      // Reload the page after a brief delay so the user sees the toast
+      setTimeout(() => {
+        window.location.reload();
+      }, 500);
+
+    } catch (err) {
+      toast.error("Error saving teacher");
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleDelete = async (id) => {
     if (!window.confirm('Are you sure you want to delete this teacher?')) return;
@@ -117,9 +115,9 @@ const handleSubmit = async () => {
 
   return (
     <div>
-        <div className="card card1">
+      <div className="card card1">
         <div className="card-body">
-          <h6 className="card-title cardt"> <span><i class="fa-solid fa-circle-dot"></i></span> Teachers List</h6>
+          <h6 className="card-title cardt"> <span><i className="fa-solid fa-circle-dot"></i></span> Teachers List</h6>
           <button
             className="btn btn-sm btn-light float-end"
             data-bs-toggle="modal"
@@ -154,8 +152,7 @@ const handleSubmit = async () => {
             ))}
           </select>
 
-
-          <div className=''>
+          <div>
             <p className="my-1">Total number of Teachers: <span className="fw-bold">{totalTeachers}</span></p>
           </div>
         </div>
@@ -171,65 +168,69 @@ const handleSubmit = async () => {
       />
 
       {loading && <div className="text-center">Loading...</div>}
-      <table className="table table-striped">
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>Name</th>
-            <th>Email</th>
-            <th>Phone</th>
-            <th>Subject</th>
-            <th>Designation</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {filteredTeachers.length > 0 ? (
-          filteredTeachers.map((teacher, index) => (
-            <tr key={teacher.id || index}>
-              <td>{index + 1}</td>
-              <td>{teacher.username}</td>
-              <td>{teacher.email}</td>
-              <td>{teacher.phone}</td>
-              <td>{teacher.subjectData?.subjectname || "No Subject"}</td>
-              <td>{teacher.designation}</td>
-              <td>
-                <Link to={`/teacherdetails/${teacher.id}`}>
-                  <i className="fa-solid fa-eye" style={{ cursor: 'pointer' }}></i>
-                </Link>
-                <i
-                  className="fa-solid fa-pen-to-square mx-1"
-                  style={{ cursor: 'pointer' }}
-                  data-bs-toggle="modal"
-                  data-bs-target="#exampleModal"
-                  onClick={() => {
-                    setForm({
-                      username: teacher.username,
-                      email: teacher.email,
-                      phone: teacher.phone,
-                      subject: teacher.subjectname,
-                      password: '', // Keep empty for update
-                      designation: teacher.designation
-                    });
-                    setEditingId(teacher.id);
-                  }}
-                ></i>
-                <i
-                  className="fa-solid fa-trash"
-                  style={{ cursor: 'pointer' }}
-                  onClick={() => handleDelete(teacher.id)}
-                ></i>
-              </td>
-            </tr>
-          ))):(
+
+      {/* Scrollable Container for Table */}
+      <div style={{ maxHeight: 'calc(100vh - 280px)', overflowY: 'auto' }}>
+        <table className="table table-striped">
+          <thead>
             <tr>
-              <td colSpan="9" className="text-center">
-                No Teachers found.
-              </td>
+              <th>#</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Phone</th>
+              <th>Subject</th>
+              <th>Designation</th>
+              <th>Actions</th>
             </tr>
-          )}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {filteredTeachers.length > 0 ? (
+            filteredTeachers.map((teacher, index) => (
+              <tr key={teacher.id || index}>
+                <td>{index + 1}</td>
+                <td>{teacher.username}</td>
+                <td>{teacher.email}</td>
+                <td>{teacher.phone}</td>
+                <td>{teacher.subjectData?.subjectname || "No Subject"}</td>
+                <td>{teacher.designation}</td>
+                <td>
+                  <Link to={`/teacherdetails/${teacher.id}`}>
+                    <i className="fa-solid fa-eye" style={{ cursor: 'pointer' }}></i>
+                  </Link>
+                  <i
+                    className="fa-solid fa-pen-to-square mx-1"
+                    style={{ cursor: 'pointer' }}
+                    data-bs-toggle="modal"
+                    data-bs-target="#exampleModal"
+                    onClick={() => {
+                      setForm({
+                        username: teacher.username,
+                        email: teacher.email,
+                        phone: teacher.phone,
+                        subject: teacher.subjectname,
+                        password: '', // Keep empty for update
+                        designation: teacher.designation
+                      });
+                      setEditingId(teacher.id);
+                    }}
+                  ></i>
+                  <i
+                    className="fa-solid fa-trash"
+                    style={{ cursor: 'pointer' }}
+                    onClick={() => handleDelete(teacher.id)}
+                  ></i>
+                </td>
+              </tr>
+            ))):(
+              <tr>
+                <td colSpan="9" className="text-center">
+                  No Teachers found.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
      <ToastContainer />
     </div>
   );

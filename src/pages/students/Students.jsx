@@ -295,85 +295,88 @@ export default function Students() {
         isEditing={!!editingStudentId}
       />
 
-      <table className="table table-striped">
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>Name</th>
-            <th>Age</th>
-            <th>Gender</th>
-            <th>Parent</th>
-            <th>Parent 2</th>
-            <th>Grade</th>
-            <th>Class</th>
-            <th>Term</th>
-            <th>Date</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {filteredStudents.length > 0 ? (
-          filteredStudents.map((student, index) => (
-            <tr key={student.id || index}>
-              <td>{index + 1}</td>
-              <td>{student.name}</td>
-              <td>{student.age}</td>
-              <td>{student.gender}</td>
-              
-              {/* Optional Chaining & Fallbacks 🛡️ */}
-              <td>{student.parentData?.username || <span className="text-muted">Unassigned</span>}</td>
-              <td>{student.parent2Data?.username || <span className="text-muted">-</span>}</td>
-              <td>{student.gradeData?.gradename || <span className="badge bg-warning text-dark">Pending</span>}</td>
-              <td>{student.clasData?.clas || <span className="badge bg-warning text-dark">Pending</span>}</td>
-              
-              <td>{student.term || <span className="text-muted">-</span>}</td>
-              <td>{student.createdAt?.substring(0, 10)}</td>
-              <td>
-                <Link to={`/studentdetails/${student.id}`}>
-                  <i className="fa-solid fa-eye" style={{ cursor: 'pointer' }}></i>
-                </Link>
+      {/* Scrollable Container for Table */}
+      <div style={{ maxHeight: 'calc(100vh - 280px)', overflowY: 'auto' }}>
+        <table className="table table-striped">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Name</th>
+              <th>Age</th>
+              <th>Gender</th>
+              <th>Parent</th>
+              <th>Parent 2</th>
+              <th>Grade</th>
+              <th>Class</th>
+              <th>Term</th>
+              <th>Date</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {filteredStudents.length > 0 ? (
+            filteredStudents.map((student, index) => (
+              <tr key={student.id || index}>
+                <td>{index + 1}</td>
+                <td>{student.name}</td>
+                <td>{student.age}</td>
+                <td>{student.gender}</td>
+                
+                {/* Optional Chaining & Fallbacks 🛡️ */}
+                <td>{student.parentData?.username || <span className="text-muted">Unassigned</span>}</td>
+                <td>{student.parent2Data?.username || <span className="text-muted">-</span>}</td>
+                <td>{student.gradeData?.gradename || <span className="badge bg-warning text-dark">Pending</span>}</td>
+                <td>{student.clasData?.clas || <span className="badge bg-warning text-dark">Pending</span>}</td>
+                
+                <td>{student.term || <span className="text-muted">-</span>}</td>
+                <td>{student.createdAt?.substring(0, 10)}</td>
+                <td>
+                  <Link to={`/studentdetails/${student.id}`}>
+                    <i className="fa-solid fa-eye" style={{ cursor: 'pointer' }}></i>
+                  </Link>
 
-                {designation !== "Parent" && (
-                  <>
-                    <i
-                      className="fa-solid fa-pen-to-square mx-1"
-                      style={{ cursor: 'pointer' }}
-                      data-bs-toggle="modal"
-                      data-bs-target="#exampleModal"
-                      onClick={() => {
-                        setForm({
-                          name: student.name,
-                          age: student.age,
-                          gender: student.gender,
-                          grade: student.grade || '',
-                          parent: student.parent || '',
-                          parent2: student.parent2 || '',
-                          clas: student.clas || '',
-                          term: student.term || '',
-                          year: student.createdAt?.substring(0, 10) || '',
-                        });
-                        setEditingStudentId(student.id);
-                      }}
-                    ></i>
+                  {designation !== "Parent" && (
+                    <>
+                      <i
+                        className="fa-solid fa-pen-to-square mx-1"
+                        style={{ cursor: 'pointer' }}
+                        data-bs-toggle="modal"
+                        data-bs-target="#exampleModal"
+                        onClick={() => {
+                          setForm({
+                            name: student.name,
+                            age: student.age,
+                            gender: student.gender,
+                            grade: student.grade || '',
+                            parent: student.parent || '',
+                            parent2: student.parent2 || '',
+                            clas: student.clas || '',
+                            term: student.term || '',
+                            year: student.createdAt?.substring(0, 10) || '',
+                          });
+                          setEditingStudentId(student.id);
+                        }}
+                      ></i>
 
-                    <i
-                      className="fa-solid fa-trash"
-                      style={{ cursor: 'pointer' }}
-                      onClick={() => handleDelete(student.id)}
-                    ></i>
-                  </>
-                )}
+                      <i
+                        className="fa-solid fa-trash"
+                        style={{ cursor: 'pointer' }}
+                        onClick={() => handleDelete(student.id)}
+                      ></i>
+                    </>
+                  )}
+                </td>
+              </tr>))
+            ):(
+            <tr>
+              <td colSpan="11" className="text-center">
+                No students found.
               </td>
-            </tr>))
-          ):(
-          <tr>
-            <td colSpan="11" className="text-center">
-              No students found.
-            </td>
-          </tr>
-        )}
-        </tbody>
-      </table>
+            </tr>
+          )}
+          </tbody>
+        </table>
+      </div>
       <ToastContainer />
     </div>
   );

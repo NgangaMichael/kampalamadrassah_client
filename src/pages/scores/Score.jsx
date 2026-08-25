@@ -240,6 +240,7 @@ export default function Score() {
       />
 
       {loading && <div className="text-center">Loading...</div>}
+      <div style={{ maxHeight: 'calc(100vh - 280px)', overflowY: 'auto' }}>
       <table className="table table-striped">
         <thead>
           <tr>
@@ -299,6 +300,7 @@ export default function Score() {
           )}
         </tbody>
       </table>
+      </div>
       <ToastContainer />
     </div>
   );

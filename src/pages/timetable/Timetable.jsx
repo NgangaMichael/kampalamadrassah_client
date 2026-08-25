@@ -81,7 +81,6 @@ export default function Timetables() {
       return value === "" || value === null || value === undefined;
     });
 
-
     if (missingFields.length > 0) {
       const missingNames = missingFields.map(field => field.label).join(', ');
       toast.error(`Missing: ${missingNames}`);
@@ -91,24 +90,22 @@ export default function Timetables() {
     setLoading(true);
     try {
       // Auto calculate minutes before saving
-const minutes = calculateMinutes(form.starttime, form.closetime);
+      const minutes = calculateMinutes(form.starttime, form.closetime);
 
-const payload = { 
-  ...form,
-  minutes,
-};
+      const payload = { 
+        ...form,
+        minutes,
+      };
 
-if (editingId) {
-  await timetableService.updateTimetable(editingId, payload);
-} else {
-  await timetableService.createTimetable(payload);
-}
-
+      if (editingId) {
+        await timetableService.updateTimetable(editingId, payload);
+      } else {
+        await timetableService.createTimetable(payload);
+      }
 
       // ✅ Re-fetch from server for consistent data
       const refreshed = await timetableService.getAllTimetables();
       setTimetables(refreshed);
-
 
       setForm({ subject: '', clas: '', grade: '', starttime: '', closetime: '', teacher: '', day: '', minutes: '', madrasahid: madrasahId });
       setEditingId(null);
@@ -122,22 +119,21 @@ if (editingId) {
   };
 
   const calculateMinutes = (start, end) => {
-  if (!start || !end) return 0;
+    if (!start || !end) return 0;
 
-  const [sh, sm] = start.split(":").map(Number);
-  const [eh, em] = end.split(":").map(Number);
+    const [sh, sm] = start.split(":").map(Number);
+    const [eh, em] = end.split(":").map(Number);
 
-  const startDate = new Date(0, 0, 0, sh, sm);
-  const endDate = new Date(0, 0, 0, eh, em);
+    const startDate = new Date(0, 0, 0, sh, sm);
+    const endDate = new Date(0, 0, 0, eh, em);
 
-  // Handle crossing midnight (optional but safer)
-  if (endDate < startDate) {
-    endDate.setDate(endDate.getDate() + 1);
-  }
+    // Handle crossing midnight (optional but safer)
+    if (endDate < startDate) {
+      endDate.setDate(endDate.getDate() + 1);
+    }
 
-  return Math.floor((endDate - startDate) / 60000);
-};
-
+    return Math.floor((endDate - startDate) / 60000);
+  };
 
   const handleDelete = async (id) => {
     if (!window.confirm('Delete this timetable entry?')) return;
@@ -233,7 +229,7 @@ if (editingId) {
             </select>
           </div>
 
-          <div className=''>
+          <div>
             <p className="my-1">Total number of Schedules: <span className="fw-bold">{totalSchedules}</span></p>
           </div>
         </div>
@@ -265,57 +261,60 @@ if (editingId) {
 
       <hr />
 
-      <table className="table table-striped">
-        <thead>
-          <tr>
-            <th>#</th><th>Subject</th><th>Class</th><th>Grade</th><th>Teacher</th><th>Day</th>
-            <th>Start</th><th>Close</th><th>Minutes</th><th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {filtered.length > 0 ? (
-          filtered.map((tt, i) => (
-            <tr key={tt.id || i}>
-              <td>{i + 1}</td>
-              <td>{tt.subjectData.subjectname}</td>
-              <td>{tt.subjectData.clasData.clas}</td>
-              <td>{tt.subjectData.gradeData.gradename}</td>
-              <td>{tt.teacher}</td>
-              <td>{tt.day}</td>
-              <td>{tt.starttime}</td>
-              <td>{tt.closetime}</td>
-              <td>{tt.minutes || calculateMinutes(tt.starttime, tt.closetime)}</td>
-              <td>
-                <Link to={`/subjectdetails/${tt.subject}`}>
-                  <i className="fa-solid fa-eye" style={{ cursor: 'pointer' }}></i>
-                </Link>
-                
-                <i
-                  className="fa-solid fa-pen-to-square mx-1"
-                  style={{cursor:'pointer'}}
-                  data-bs-toggle="modal"
-                  data-bs-target="#exampleModal"
-                  onClick={() => {
-                    setForm({ subject: tt.subject, clas: tt.clas, grade: tt.grade, starttime: tt.starttime, closetime: tt.closetime, teacher: tt.teacher, day: tt.day, minutes: tt.minutes });
-                    setEditingId(tt.id);
-                  }}
-                ></i>
-                <i
-                  className="fa-solid fa-trash"
-                  style={{cursor:'pointer'}}
-                  onClick={() => handleDelete(tt.id)}
-                ></i>
-              </td>
-            </tr>
-          ))):(
+      {/* Scrollable Container for Table */}
+      <div style={{ maxHeight: 'calc(100vh - 280px)', overflowY: 'auto' }}>
+        <table className="table table-striped">
+          <thead>
             <tr>
-              <td colSpan="10" className="text-center">
-                No Subjects found.
-              </td>
+              <th>#</th><th>Subject</th><th>Class</th><th>Grade</th><th>Teacher</th><th>Day</th>
+              <th>Start</th><th>Close</th><th>Minutes</th><th>Actions</th>
             </tr>
-          )}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {filtered.length > 0 ? (
+            filtered.map((tt, i) => (
+              <tr key={tt.id || i}>
+                <td>{i + 1}</td>
+                <td>{tt.subjectData?.subjectname}</td>
+                <td>{tt.subjectData?.clasData?.clas}</td>
+                <td>{tt.subjectData?.gradeData?.gradename}</td>
+                <td>{tt.teacher}</td>
+                <td>{tt.day}</td>
+                <td>{tt.starttime}</td>
+                <td>{tt.closetime}</td>
+                <td>{tt.minutes || calculateMinutes(tt.starttime, tt.closetime)}</td>
+                <td>
+                  <Link to={`/subjectdetails/${tt.subject}`}>
+                    <i className="fa-solid fa-eye" style={{ cursor: 'pointer' }}></i>
+                  </Link>
+                  
+                  <i
+                    className="fa-solid fa-pen-to-square mx-1"
+                    style={{cursor:'pointer'}}
+                    data-bs-toggle="modal"
+                    data-bs-target="#exampleModal"
+                    onClick={() => {
+                      setForm({ subject: tt.subject, clas: tt.clas, grade: tt.grade, starttime: tt.starttime, closetime: tt.closetime, teacher: tt.teacher, day: tt.day, minutes: tt.minutes });
+                      setEditingId(tt.id);
+                    }}
+                  ></i>
+                  <i
+                    className="fa-solid fa-trash"
+                    style={{cursor:'pointer'}}
+                    onClick={() => handleDelete(tt.id)}
+                  ></i>
+                </td>
+              </tr>
+            ))):(
+              <tr>
+                <td colSpan="10" className="text-center">
+                  No Schedules found.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
 
       <ToastContainer />
     </div>

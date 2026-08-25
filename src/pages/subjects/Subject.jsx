@@ -52,14 +52,14 @@ export default function Subjects() {
   };
 
   const handleSubmit = async () => {
-  const requiredFields = [
-    { key: 'subjectname', label: 'Subject Name' },
-    { key: 'clas', label: 'Class' },
-    { key: 'grade', label: 'Grade' },
-  ];
+    const requiredFields = [
+      { key: 'subjectname', label: 'Subject Name' },
+      { key: 'clas', label: 'Class' },
+      { key: 'grade', label: 'Grade' },
+    ];
 
-  const missingFields = requiredFields.filter((field) => {
-    const value = form[field.key];
+    const missingFields = requiredFields.filter((field) => {
+      const value = form[field.key];
       return String(value ?? '').trim() === '';
     });
 
@@ -93,7 +93,6 @@ export default function Subjects() {
     }
   };
 
-
   const handleDelete = async (id) => {
     if (!window.confirm('Are you sure you want to delete this subject?')) return;
     setLoading(true);
@@ -102,7 +101,7 @@ export default function Subjects() {
       setSubjects((prev) => prev.filter((s) => s.id !== id));
       toast.success("Subject Deleted Succesfully");
     } catch (err) {
-      toast.success("Error Deleting Subject");
+      toast.error("Error Deleting Subject");
       console.error(err);
     } finally {
       setLoading(false);
@@ -117,12 +116,11 @@ export default function Subjects() {
     return matchSearch && matchClas && matchGrade;
   });
 
-
   return (
     <div>
       <div className="card card1">
         <div className="card-body">
-          <h6 className="card-title cardt"> <span><i class="fa-solid fa-circle-dot"></i></span> Subjects List</h6>
+          <h6 className="card-title cardt"> <span><i className="fa-solid fa-circle-dot"></i></span> Subjects List</h6>
           <button
             className="btn btn-sm btn-light float-end"
             data-bs-toggle="modal"
@@ -144,7 +142,6 @@ export default function Subjects() {
           />
 
           <div className="d-flex gap-2 float-end">
-
             <select className="form-select form-select-sm" value={filterClas} onChange={(e) => setFilterClas(e.target.value)}>
               <option value="">All Classes</option>
               {classes.map((c) => (
@@ -160,8 +157,7 @@ export default function Subjects() {
             </select>
           </div>
 
-
-          <div className=''>
+          <div>
             <p className="my-1">Total number of Subjects: <span className="fw-bold">{totalSubjects}</span></p>
           </div>
         </div>
@@ -179,62 +175,66 @@ export default function Subjects() {
 
       <h6>Subjects List</h6>
       {loading && <div className="text-center">Loading...</div>}
-      <table className="table table-striped">
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>Subject</th>
-            <th>Class</th>
-            <th>Grade</th>
-            <th>Date</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {filteredSubjects.length > 0 ? (
-          filteredSubjects.map((subject, index) => (
-            <tr key={subject.id || index}>
-              <td>{index + 1}</td>
-              <td>{subject.subjectname}</td>
-              <td>{subject.clasData.clas}</td>
-              <td>{subject.gradeData.gradename}</td>
-              <td>{subject.createdAt?.substring(0, 10)}</td>
-              <td>
-                <Link to={`/subjectdetails/${subject.id}`}>
-                  <i className="fa-solid fa-eye" style={{ cursor: 'pointer' }}></i>
-                </Link>
-               
-                <i
-                  className="fa-solid fa-pen-to-square mx-1"
-                  style={{ cursor: 'pointer' }}
-                  data-bs-toggle="modal"
-                  data-bs-target="#exampleModal"
-                  onClick={() => {
-                    setForm({
-                      subjectname: subject.subjectname,
-                      clas: subject.clas,
-                      grade: subject.grade
-                    });
-                    setEditingId(subject.id);
-                  }}
-                ></i>
-                <i
-                  className="fa-solid fa-trash"
-                  style={{ cursor: 'pointer' }}
-                  onClick={() => handleDelete(subject.id)}
-                ></i>
-              </td>
-            </tr>
-          ))): (
+
+      {/* Scrollable Container for Table */}
+      <div style={{ maxHeight: 'calc(100vh - 280px)', overflowY: 'auto' }}>
+        <table className="table table-striped">
+          <thead>
             <tr>
-              <td colSpan="9" className="text-center">
-                No Subjects found.
-              </td>
+              <th>#</th>
+              <th>Subject</th>
+              <th>Class</th>
+              <th>Grade</th>
+              <th>Date</th>
+              <th>Actions</th>
             </tr>
-          )}
-        </tbody>
-      </table>
-    <ToastContainer />
+          </thead>
+          <tbody>
+            {filteredSubjects.length > 0 ? (
+            filteredSubjects.map((subject, index) => (
+              <tr key={subject.id || index}>
+                <td>{index + 1}</td>
+                <td>{subject.subjectname}</td>
+                <td>{subject.clasData?.clas}</td>
+                <td>{subject.gradeData?.gradename}</td>
+                <td>{subject.createdAt?.substring(0, 10)}</td>
+                <td>
+                  <Link to={`/subjectdetails/${subject.id}`}>
+                    <i className="fa-solid fa-eye" style={{ cursor: 'pointer' }}></i>
+                  </Link>
+                 
+                  <i
+                    className="fa-solid fa-pen-to-square mx-1"
+                    style={{ cursor: 'pointer' }}
+                    data-bs-toggle="modal"
+                    data-bs-target="#exampleModal"
+                    onClick={() => {
+                      setForm({
+                        subjectname: subject.subjectname,
+                        clas: subject.clas,
+                        grade: subject.grade
+                      });
+                      setEditingId(subject.id);
+                    }}
+                  ></i>
+                  <i
+                    className="fa-solid fa-trash"
+                    style={{ cursor: 'pointer' }}
+                    onClick={() => handleDelete(subject.id)}
+                  ></i>
+                </td>
+              </tr>
+            ))): (
+              <tr>
+                <td colSpan="6" className="text-center">
+                  No Subjects found.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+      <ToastContainer />
     </div>
   );
 }

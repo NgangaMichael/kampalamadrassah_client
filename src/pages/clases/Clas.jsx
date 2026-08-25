@@ -224,6 +224,7 @@ export default function Clas() {
       />
 
       {loading && <div className="text-center">Loading...</div>}
+      <div style={{ maxHeight: 'calc(100vh - 280px)', overflowY: 'auto' }}>
       <table className="table table-striped">
         <thead>
           <tr>
@@ -296,6 +297,7 @@ export default function Clas() {
           )}
         </tbody>
       </table>
+      </div>
       <ToastContainer />
     </div>
   );
