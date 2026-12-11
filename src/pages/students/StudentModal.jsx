@@ -13,36 +13,51 @@ export default function StudentModal({ form, onChange, onSubmit, loading, grades
           </div>
           <div className="modal-body">
             <form>
+              {/* Name */}
               <div className="mb-2">
                 <label htmlFor="name" className="form-label">Name</label>
                 <input 
                   type="text" 
                   className="form-control" 
                   id="name" 
-                  value={form.name} 
+                  value={form.name || ''} 
                   onChange={onChange} 
                   disabled={loading}
                 />
               </div>
+
+              {/* Age, DOB, Gender, Band */}
               <div className="mb-2">
                 <div className='row'>
-                  <div className='col-md-4'>
+                  <div className='col-md-3'>
                     <label htmlFor="age" className="form-label">Age</label>
                     <input 
                       type="number" 
                       className="form-control" 
                       id="age" 
-                      value={form.age} 
+                      value={form.age || ''} 
                       onChange={onChange} 
                       disabled={loading}
                     />
                   </div>
-                  <div className="col-md-4">
+                  {/* ✅ Added Date of Birth */}
+                  <div className='col-md-3'>
+                    <label htmlFor="dob" className="form-label">Date of Birth</label>
+                    <input 
+                      type="date" 
+                      className="form-control" 
+                      id="dob" 
+                      value={form.dob || ''} 
+                      onChange={onChange} 
+                      disabled={loading}
+                    />
+                  </div>
+                  <div className="col-md-3">
                     <label htmlFor="gender" className="form-label">Gender</label>
                     <select
                       className="form-control"
                       id="gender"
-                      value={form.gender}
+                      value={form.gender || ''}
                       onChange={onChange}
                       disabled={loading}
                     >
@@ -51,12 +66,12 @@ export default function StudentModal({ form, onChange, onSubmit, loading, grades
                       <option value="Female">Female</option>
                     </select>
                   </div>
-                  <div className='col-md-4'>
+                  <div className='col-md-3'>
                     <label htmlFor="grade" className="form-label">Band</label>
                     <select
                       id="grade"
                       className="form-control"
-                      value={form.grade}
+                      value={form.grade || ''}
                       onChange={onChange}
                       disabled={loading}
                     >
@@ -71,14 +86,15 @@ export default function StudentModal({ form, onChange, onSubmit, loading, grades
                 </div>
               </div>
 
+              {/* Parents, Class, Term, Year, Date of Admission */}
               <div className="mb-2">
-                <div className='row'>
+                <div className='row g-2'>
                   <div className='col-md-6'>
                     <label htmlFor="parent" className="form-label">Parent</label>
                     <select
                       id="parent"
                       className="form-control"
-                      value={form.parent}
+                      value={form.parent || ''}
                       onChange={onChange}
                       disabled={loading}
                     >
@@ -90,31 +106,31 @@ export default function StudentModal({ form, onChange, onSubmit, loading, grades
                       ))}
                     </select>
                   </div>
-                  {/* ✅ Added Parent 2 Dropdown */}
-    <div className='col-md-6'>
-      <label htmlFor="parent2" className="form-label">Secondary Parent (Optional)</label>
-      <select
-        id="parent2"
-        className="form-control"
-        value={form.parent2}
-        onChange={onChange}
-        disabled={loading}
-      >
-        <option value="">None</option>
-        {parents.map(parent => (
-          // Optional: Filter out the first parent to avoid selecting the same person twice
-          parent.id !== parseInt(form.parent) && (
-            <option key={parent.id} value={parent.id}>{parent.username}</option>
-          )
-        ))}
-      </select>
-    </div>
+
+                  <div className='col-md-6'>
+                    <label htmlFor="parent2" className="form-label">Secondary Parent (Optional)</label>
+                    <select
+                      id="parent2"
+                      className="form-control"
+                      value={form.parent2 || ''}
+                      onChange={onChange}
+                      disabled={loading}
+                    >
+                      <option value="">None</option>
+                      {parents.map(parent => (
+                        parent.id !== parseInt(form.parent) && (
+                          <option key={parent.id} value={parent.id}>{parent.username}</option>
+                        )
+                      ))}
+                    </select>
+                  </div>
+
                   <div className='col-md-6'>
                     <label htmlFor="clas" className="form-label">Class</label>
                     <select
                       id="clas"
                       className="form-control"
-                      value={form.clas}
+                      value={form.clas || ''}
                       onChange={onChange}
                       disabled={loading}
                     >
@@ -132,7 +148,7 @@ export default function StudentModal({ form, onChange, onSubmit, loading, grades
                     <select
                       className="form-control"
                       id="term"
-                      value={form.term}
+                      value={form.term || ''}
                       onChange={onChange}
                       disabled={loading}
                     >
@@ -149,15 +165,26 @@ export default function StudentModal({ form, onChange, onSubmit, loading, grades
                       type="date" 
                       className="form-control" 
                       id="year" 
-                      value={form.year} 
+                      value={form.year || ''} 
+                      onChange={onChange} 
+                      disabled={loading}
+                    />
+                  </div>
+
+                  {/* ✅ Added Date of Admission */}
+                  <div className="col-md-6">
+                    <label htmlFor="doadm" className="form-label">Date of Admission</label>
+                    <input 
+                      type="date" 
+                      className="form-control" 
+                      id="doadm" 
+                      value={form.doadm || ''} 
                       onChange={onChange} 
                       disabled={loading}
                     />
                   </div>
                 </div>
               </div>
-
-              
             </form>
           </div>
           <div className="modal-footer">

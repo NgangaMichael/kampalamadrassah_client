@@ -111,6 +111,7 @@ export default function ClasDetails() {
       </div>
 
       <hr />
+      <div style={{ maxHeight: 'calc(100vh - 280px)', overflowY: 'auto' }}>
       <table className="table table-striped">
         <thead>
           <tr>
@@ -143,7 +144,7 @@ export default function ClasDetails() {
           )}
         </tbody>
       </table>
-
+      </div>
       <ToastContainer />
     </div>
   );

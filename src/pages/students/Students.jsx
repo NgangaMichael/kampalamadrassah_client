@@ -26,6 +26,8 @@ export default function Students() {
     name: '',
     age: '',
     gender: '',
+    dob: '',  
+    doadm: '',
     grade: '',
     parent: '',
     parent2: '',
@@ -206,7 +208,7 @@ export default function Students() {
             data-bs-target="#exampleModal"
             disabled={loading || uploading}
             onClick={() => {
-              setForm({ name: '', age: '', gender: '', grade: '', parent: '', parent2: '', clas: '', year: '', term: '', madrasahid: madrasahId });
+              setForm({ name: '', age: '', gender: '', grade: '', parent: '', parent2: '', clas: '', dob: '', doadm: '', year: '', term: '', madrasahid: madrasahId });
               setEditingStudentId(null);
             }}
           >
@@ -352,6 +354,8 @@ export default function Students() {
                             parent2: student.parent2 || '',
                             clas: student.clas || '',
                             term: student.term || '',
+                            dob: student.dob || '',
+                            doadm: student.doadm || '',
                             year: student.createdAt?.substring(0, 10) || '',
                           });
                           setEditingStudentId(student.id);

@@ -1,5 +1,4 @@
-// services/api/studentService.js
-import axios from 'axios'; // 👈 1. Add this raw axios import at the very top of your file
+import axios from 'axios';
 import apiClient from './clients/apiClient.js';
 import { STUDENT_ENDPOINTS } from './endpoints/studentEndpoints.js';
 
@@ -22,6 +21,8 @@ export const studentService = {
       const payload = {
         name: studentData.name,
         age: studentData.age,
+        dob: studentData.dob || null,       // ✅ Added Date of Birth
+        doadm: studentData.doadm || null,   // ✅ Added Date of Admission
         gender: studentData.gender,
         grade: studentData.grade || null,
         parent: studentData.parent || null,
@@ -58,6 +59,8 @@ export const studentService = {
       const payload = {
         name: studentData.name,
         age: studentData.age,
+        dob: studentData.dob || null,       // ✅ Added Date of Birth
+        doadm: studentData.doadm || null,   // ✅ Added Date of Admission
         gender: studentData.gender,
         grade: studentData.grade,
         parent: studentData.parent,
@@ -89,29 +92,29 @@ export const studentService = {
   },
 
   // End term for all students
-async endTermForAllStudents() {
-  try {
-    const res = await apiClient.put(STUDENT_ENDPOINTS.END_TERM);
-    return res;
-  } catch (error) {
-    console.error("Error ending term:", error);
-    throw error;
-  }
-},
+  async endTermForAllStudents() {
+    try {
+      const res = await apiClient.put(STUDENT_ENDPOINTS.END_TERM);
+      return res;
+    } catch (error) {
+      console.error("Error ending term:", error);
+      throw error;
+    }
+  },
 
-// End year for all students
-async endYearForAllStudents() {
-  console.log("Calling endYearForAllStudents");
-  try {
-    const res = await apiClient.put(STUDENT_ENDPOINTS.END_YEAR);
-    return res;
-  } catch (error) {
-    console.error("Error ending year:", error);
-    throw error;
-  }
-},
+  // End year for all students
+  async endYearForAllStudents() {
+    console.log("Calling endYearForAllStudents");
+    try {
+      const res = await apiClient.put(STUDENT_ENDPOINTS.END_YEAR);
+      return res;
+    } catch (error) {
+      console.error("Error ending year:", error);
+      throw error;
+    }
+  },
 
-async uploadStudents(formData) {
+  async uploadStudents(formData) {
     try {
       console.log('=== FRONTEND PAYLOAD INSPECTION ===');
       for (let [key, value] of formData.entries()) {
@@ -123,8 +126,6 @@ async uploadStudents(formData) {
       }
       console.log('====================================');
 
-      // 👈 2. Directly call axios to prevent apiClient interceptors from clearing binary boundaries
-      // Replace 'http://localhost:8080' with your actual backend URL path if it differs
       const response = await axios.post('http://localhost:8080/api/students/import', formData, {
         headers: {
           'Content-Type': 'multipart/form-data',
@@ -138,5 +139,4 @@ async uploadStudents(formData) {
       throw error;
     }
   },
-
 };

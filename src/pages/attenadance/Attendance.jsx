@@ -78,21 +78,29 @@ export default function Attendance() {
     }));
   };
 
-  // Change attendance for a specific student (allows multiple selections)
+  // Change attendance for a specific student (min: 1 selection, max: 2 selections)
   const handleStatusChange = (studentId, status) => {
     setAttendance((prev) => {
       const currentStatuses = prev[studentId] || [];
       
-      // Toggle the status
       if (currentStatuses.includes(status)) {
-        // Remove if already selected
-        const updated = currentStatuses.filter(s => s !== status);
+        // Prevent unchecking if it's the last selected item (enforces MINIMUM of 1)
+        if (currentStatuses.length <= 1) {
+          toast.warning("At least one attendance status must be selected.");
+          return prev;
+        }
+        // Otherwise, remove the status
         return {
           ...prev,
-          [studentId]: updated.length > 0 ? updated : ["Present"] // Default back to Present if nothing selected
+          [studentId]: currentStatuses.filter((s) => s !== status)
         };
       } else {
-        // Add the new status
+        // Prevent selecting if already 2 items are selected (enforces MAXIMUM of 2)
+        if (currentStatuses.length >= 2) {
+          toast.warning("You can select a maximum of 2 attendance statuses.");
+          return prev;
+        }
+        // Otherwise, add the new status
         return {
           ...prev,
           [studentId]: [...currentStatuses, status]
